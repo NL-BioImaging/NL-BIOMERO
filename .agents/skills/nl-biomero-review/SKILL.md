@@ -80,7 +80,8 @@ the change fits. Check, in this order:
    For docs with measurements, tables or figures, check the rules in
    omero-biomero-expert `references/documentation.md` (Evidence and
    performance claims): n and dispersion stated, outcome on the Y axis,
-   samples described as Plates, wells and fields, and diagrams readable in the
+   samples described as Plates, wells and fields, and diagrams and figures
+   zoomable and readable in the
    rendered page.
    When the PR adds, moves, renames or removes a file that BIOMERO writes,
    check that the file reference (NL-BIOMERO `docs/developer/biomero-files.md`)
