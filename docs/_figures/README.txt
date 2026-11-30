@@ -23,22 +23,28 @@ Use a new data file without changing the plotting code:
 1.8.0 phase timings
 -------------------
 
-The plate-phases-v1 schema contains a phases map (key to description) and a
-plates list, with full and shallow configurations per Plate. Each run records
-zarr_format, n, stored_mb (retained compressed Zarr, MB = 10^6 bytes),
-elapsed_min and phases_min. Phases are exclusive: they must sum to elapsed_min
-within the 0.1-minute report rounding, and every run lists every phase (0 when a
-phase does not apply). The figure draws one horizontal stacked bar per Plate and
-configuration, with a separate time scale per Plate. Small phases are grouped
-for legibility: input preparation/transfer with input conversion, and result
-registration/import queue with unresolved orchestration time; the grouping is
-defined once in PHASE_GROUPS in shallow_campaign.py. Segment labels are grouped
-sums.
+The plate-phases-v1 schema follows plate-comparison-v1 where the data allow:
+a plates list with full and remote configurations per Plate, and per run
+zarr_format, n, total_min and stages_min. A phases map names and describes the
+stage keys. Sizes were reported in MB rather than exact bytes, so stored_mb
+(retained compressed Zarr, MB = 10^6 bytes) replaces stored_bytes. Stages are
+exclusive: they must sum to total_min within the 0.1-minute report rounding,
+and every run lists every stage (0 when a stage does not apply). The figure
+draws one horizontal stacked bar per Plate and configuration, with a separate
+time scale per Plate. Small stages are grouped for legibility: input
+preparation/transfer with input conversion ("Input preparation"), and result
+registration/import queue with unresolved orchestration time; the grouping and
+colours are defined once in PHASE_GROUPS in shallow_campaign.py. Unlike the
+earlier figure, canonical preparation is shown separately from input
+preparation, and "Result handling" also includes label-store discovery, import
+and cleanup, so it is broader than "Return / packaging / extraction". Segment
+labels are grouped sums.
 
 Optional fields are kept for the guide's text and are not plotted:
 result_handling_detail_min (inclusive import-script wall times, which overlap
-adjacent phases and do not sum to result_handling), result_files,
-canonical_source_read_gb, shallower_helper and slurm. Null means unknown. Each
+adjacent stages and do not sum to result_handling; 0 for label-store discovery
+means about zero), result_files, canonical_source_read_gb, shallower_helper and
+slurm. Null would mean unknown; the current file has no unknown values. Each
 configuration ran once (n=1), so no variation is estimated; the earlier campaign
 below indicates the run-to-run spread. Do not pool its elapsed times with these
 runs: the shallow path and worker queueing changed in between.

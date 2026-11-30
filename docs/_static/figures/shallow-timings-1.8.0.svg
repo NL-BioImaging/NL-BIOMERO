@@ -268,7 +268,7 @@ L 544.655798 134.4
 L 544.655798 165.6 
 L 518.10958 165.6 
 z
-" clip-path="url(#p029d6107e2)" style="fill: #d9a63a; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p029d6107e2)" style="fill: #b58a24; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 544.655798 134.4 
@@ -290,7 +290,7 @@ z
     <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="666.428612" y="152.717285" transform="rotate(-0 666.428612 152.717285)">5.6 min</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 12px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="164.16" y="66" transform="rotate(-0 164.16 66)">Tiny: 18 images</text>
+    <text style="font-size: 12px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="164.16" y="66" transform="rotate(-0 164.16 66)">Small: 18 images</text>
    </g>
    <g id="text_15">
     <text style="font-size: 9.5px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="199.554958" y="100.458496" transform="rotate(-0 199.554958 100.458496)">0.8</text>
@@ -575,7 +575,7 @@ L 450.560173 316.4
 L 450.560173 347.6 
 L 418.602662 347.6 
 z
-" clip-path="url(#p749fb9144f)" style="fill: #d9a63a; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p749fb9144f)" style="fill: #b58a24; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_28">
     <path d="M 450.560173 316.4 
@@ -840,7 +840,7 @@ L 516.721654 498.4
 L 516.721654 529.6 
 L 424.187571 529.6 
 z
-" clip-path="url(#p1367076491)" style="fill: #d9a63a; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p1367076491)" style="fill: #b58a24; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_42">
     <path d="M 516.721654 498.4 
@@ -913,7 +913,7 @@ z
 " style="fill: #9bbbcf; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="text_71">
-    <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="136.658594" y="611.695313" transform="rotate(-0 136.658594 611.695313)">Input transfer and conversion</text>
+    <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="136.658594" y="611.695313" transform="rotate(-0 136.658594 611.695313)">Input preparation</text>
    </g>
    <g id="patch_46">
     <path d="M 291.171094 597.310547 
@@ -943,7 +943,7 @@ L 457.005469 597.310547
 L 457.005469 590.310547 
 L 437.005469 590.310547 
 z
-" style="fill: #d9a63a; stroke: #ffffff; stroke-linejoin: miter"/>
+" style="fill: #b58a24; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="text_74">
     <text style="font-size: 10px; font-family: 'Arial', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="465.005469" y="597.310547" transform="rotate(-0 465.005469 597.310547)">Remote shallower</text>

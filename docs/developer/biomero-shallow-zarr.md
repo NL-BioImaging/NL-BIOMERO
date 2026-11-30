@@ -256,8 +256,9 @@ These measurements ran one cell-segmentation workflow on Plates of 18, 846 and
 2,844 images in an acceptance environment with the released components, one
 run per configuration. **Full** uses a Zarr v3 source and keeps the full
 result; **remote shallow** uses a Zarr v2 source, canonical input and remote
-shallowing. The shallow runs used the workflow's **Skip original-pixel
-comparison** setting, so they include no pixel comparison cost. Elapsed time
+shallowing. The shallow runs used the workflow's
+{ref}`Skip original-pixel comparison <shallow-zarr-admin>` setting, so they
+include no pixel comparison cost. Elapsed time
 runs from submission until the result is registered in OMERO. Storage counts
 retained compressed Zarr data, excluding the shared source and non-Zarr output;
 MB and GB are decimal.
@@ -275,9 +276,11 @@ MB and GB are decimal.
 
 - **Storage.** Shallow results retain **83.7-89.5% less Zarr data**; the
   earlier measurements below found the same sizes to within 0.2%.
-- **End-to-end time is about equal.** The differences between full and shallow
-  (1.2, 17.2 and 5.9 minutes) are within the run-to-run variation seen in the
-  earlier measurements. Shallow storage saves storage, not time.
+- **End-to-end time is about equal.** At 18 and 846 images the differences
+  between full and shallow (1.2 and 17.2 min, 18% and 9%) are within the
+  run-to-run variation of the earlier measurements. The 2,844-image Plate ran
+  once in each campaign, so its spread is unknown; its difference is 5.9 min
+  (1%). Shallow storage saves storage, not time.
 - **Large Plates complete unattended.** The 2,844-image Plate finished in
   about 10 hours in both configurations without intervention.
 - **Data movement dominates.** Analysis execution is about a quarter of the
@@ -285,12 +288,14 @@ MB and GB are decimal.
   rest is result handling: copying the returned ZIP to shared storage and
   extracting it took 182-188 min on the large Plate, and the large full result
   added a 92-min recursive search for label stores among its 427,263 files.
-- **Shallowing moves the work.** It shortens result handling (about 100 min
-  less on the large Plate, 22 min at 846 images) and avoids transferring the
-  v3 source (104 and 28 min). It spends that time on canonical preparation,
-  which reads about the whole source store (27.3 and 7.6 GB; 116 and 19 min),
-  and on remote shallowing (95 and 11 min), mostly file operations that
-  normalize the result (93% of the large helper job).
+- **The shallow configuration moves the work.** Its result handling is
+  shorter (about 100 min less on the large Plate, most of it the 92-min label
+  search that only the full v3 result needed; 22 min less at 846 images), and
+  it does not transfer the v3 source (104 and 28 min). It spends that time on
+  canonical preparation, which builds its input from the whole source store
+  (27.3 and 7.6 GB; 116 and 19 min), and on remote shallowing (95 and 11 min),
+  mostly file operations that normalize the result (about 92% of the large
+  helper job).
 - **Slurm cost.** Both configurations run the same analysis job (18 CPUs,
   64 GB memory requested, one GPU slice; 45.5 allocated CPU-hours and 2.5
   GPU-slice hours on the large Plate). Shallowing adds one small CPU job with
@@ -298,9 +303,7 @@ MB and GB are decimal.
   images, and no GPU.
 
 These are single runs. Times depend on the Slurm queue (waits were seconds
-here) and especially on shared-storage load: with the same result-handling
-code, an earlier campaign spent 3-5 times longer in result handling.
-Verification and cleanup by the test harness are not included. The 18-image
+here) and especially on the load on shared storage. Verification and cleanup by the test harness are not included. The 18-image
 Plate took about half its earlier time because the worker queue fell from
 about 6 minutes to under 1 minute with
 {doc}`detached workflows <../sysadmin/detached-workflows>`.
@@ -312,9 +315,9 @@ result-handling details and Slurm usage per run.
 ### Earlier measurements (pre-release campaign, 3 November 2026)
 
 These runs indicate the run-to-run spread. They used the earlier
-full-resolution comparison path and, for the small Plate, a slower worker queue, so their elapsed
-times are not comparable with the runs above; retained storage and analysis
-execution time match.
+full-resolution comparison path and, for the small Plate, a slower worker
+queue, so their elapsed times are not comparable with the runs above; retained
+storage and analysis execution time are similar.
 
 [![Retained Zarr storage and recorded elapsed time for small, medium and large Plates. Large Full excludes its explicit recovery wait; all other recorded phases remain.](../_static/figures/shallow-results.svg)](../_static/figures/shallow-results.svg)
 

@@ -196,11 +196,11 @@ def plot_campaign(data, output, png=False):
 PHASE_GROUPS = [
     ("Submission and worker queue", "#5f6b78", "white",
      ("submission_worker_queue",)),
-    ("Input transfer and conversion", "#9bbbcf", "#17354a",
+    ("Input preparation", "#9bbbcf", "#17354a",
      ("input_preparation_transfer", "input_conversion")),
     ("Canonical preparation", "#a98fd0", "#17354a", ("canonical_preparation",)),
     ("Analysis execution", "#245b83", "white", ("analysis_execution",)),
-    ("Remote shallower", "#d9a63a", "#17354a", ("remote_shallower",)),
+    ("Remote shallower", "#b58a24", "#17354a", ("remote_shallower_execution",)),
     ("Result handling", "#40957b", "white", ("result_handling",)),
     ("Registration, import queue and other", "#d8dee5", "#17354a",
      ("registration_import_queue", "orchestration_unresolved")),
@@ -216,12 +216,12 @@ def validate_phases(data):
     if not data["plates"]:
         raise ValueError("plates must not be empty")
     for plate in data["plates"]:
-        for mode in ("full", "shallow"):
+        for mode in ("full", "remote"):
             run = plate["runs"][mode]
-            phases = run["phases_min"]
+            phases = run["stages_min"]
             if set(phases) != known:
                 raise ValueError(f"{plate['label']}.{mode}: phases must match the phase list")
-            values = list(phases.values()) + [run["elapsed_min"], run["stored_mb"]]
+            values = list(phases.values()) + [run["total_min"], run["stored_mb"]]
             if any(isinstance(v, bool) or not isinstance(v, (int, float))
                    or not math.isfinite(v) or v < 0 for v in values):
                 raise ValueError(f"{plate['label']}.{mode}: invalid measurement")
@@ -229,7 +229,7 @@ def validate_phases(data):
                 raise ValueError("positive repetition count and Zarr format 2 or 3 required")
             # Each phase is reported rounded to 0.1 minute.
             tolerance = (len(phases) + 1) * .05 + 1e-6
-            if abs(sum(phases.values()) - run["elapsed_min"]) > tolerance:
+            if abs(sum(phases.values()) - run["total_min"]) > tolerance:
                 raise ValueError(f"{plate['label']}.{mode}: phases do not sum to elapsed time")
 
 
@@ -245,14 +245,14 @@ def plot_phases(data, output, png=False):
              f"{data['provenance']['source']}. Scale varies by Plate.",
              fontsize=10, color="#526171", va="top")
     for ax, plate in zip(axes[:, 0], plates):
-        runs = [plate["runs"]["full"], plate["runs"]["shallow"]]
+        runs = [plate["runs"]["full"], plate["runs"]["remote"]]
         labels = [f"Full, Zarr v{runs[0]['zarr_format']}",
                   f"Remote shallow, Zarr v{runs[1]['zarr_format']}"]
-        xmax = max(r["elapsed_min"] for r in runs) * 1.12
+        xmax = max(r["total_min"] for r in runs) * 1.12
         for y, run in enumerate(runs):
             left = 0
             for name, color, ink, keys in PHASE_GROUPS:
-                minutes = sum(run["phases_min"][k] for k in keys)
+                minutes = sum(run["stages_min"][k] for k in keys)
                 if minutes <= 0:
                     continue
                 ax.barh(y, minutes, left=left, height=.6, color=color,
@@ -261,7 +261,7 @@ def plot_phases(data, output, png=False):
                     ax.text(left + minutes / 2, y, f"{minutes:.1f}", ha="center",
                             va="center", fontsize=9.5, color=ink, zorder=4)
                 left += minutes
-            ax.text(run["elapsed_min"] + xmax * .01, y, f"{run['elapsed_min']:.1f} min",
+            ax.text(run["total_min"] + xmax * .01, y, f"{run['total_min']:.1f} min",
                     ha="left", va="center", fontsize=10.5, weight="bold")
         ax.set_title(f"{plate['label']}: {plate['images']:,} images", loc="left",
                      fontsize=12, pad=6)
