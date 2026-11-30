@@ -77,6 +77,11 @@ the change fits. Check, in this order:
    than skip in CI when it is missing.
 5. **Configuration and documentation:** feature-flag and settings rules,
    docs and guidance updated with the behavior.
+   For docs with measurements, tables or figures, check the rules in
+   omero-biomero-expert `references/documentation.md` (Evidence and
+   performance claims): n and dispersion stated, outcome on the Y axis,
+   samples described as Plates, wells and fields, and diagrams readable in the
+   rendered page.
    When the PR adds, moves, renames or removes a file that BIOMERO writes,
    check that the file reference (NL-BIOMERO `docs/developer/biomero-files.md`)
    changes with it; a PR in another repository names the NL-BIOMERO docs PR

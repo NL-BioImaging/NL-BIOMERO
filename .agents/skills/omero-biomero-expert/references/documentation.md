@@ -63,6 +63,19 @@ allocated HPC resources and monetary cost. State material comparison limits;
 do not turn smoke timings into controlled speedup claims or extrapolate large
 Plate performance linearly from image count alone.
 
+Report measurements with the rigour of a paper:
+- Every table and figure states n per condition. When n > 1, give the
+  dispersion (mean with SD or a 95% confidence interval, and say which); mark
+  n = 1 as a single run without an interval. Never leave a reader guessing
+  whether a number is one run or an average.
+- Figures put the measured outcome (time, size) on the Y axis and the
+  categories or conditions (Plate, configuration, stage) on the X axis, with
+  units on the axis.
+- Describe samples the way biologists know them: Plate format and wells used,
+  fields per well, channels, Z and T, and not only the total image count.
+- Check diagrams in the rendered page at normal browser zoom. If one is not
+  readable, enable zooming or split it into smaller diagrams.
+
 Preserve detailed measurements outside the published docs before removing them,
 in the maintainers' private evidence store (ask for its location); private,
 environment-specific raw artifacts remain there. Keep
