@@ -274,7 +274,7 @@ MB and GB are decimal.
 [![Elapsed time by phase for full and remote-shallow results on 18-, 846- and 2,844-image Plates, one run per configuration.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
 
 - **Storage.** Shallow results retain **83.7-89.5% less Zarr data**; the
-  earlier measurements below found the same sizes.
+  earlier measurements below found the same sizes to within 0.2%.
 - **End-to-end time is about equal.** The differences between full and shallow
   (1.2, 17.2 and 5.9 minutes) are within the run-to-run variation seen in the
   earlier measurements. Shallow storage saves storage, not time.
@@ -309,7 +309,7 @@ about 6 minutes to under 1 minute with
 [reproduction instructions](../_figures/README.txt) keep the exclusive phases,
 result-handling details and Slurm usage per run.
 
-### Earlier measurements (1.8 betas)
+### Earlier measurements (pre-release campaign, 3 November 2026)
 
 These runs indicate the run-to-run spread. They used the earlier
 full-resolution comparison path and, for the small Plate, a slower worker queue, so their elapsed
