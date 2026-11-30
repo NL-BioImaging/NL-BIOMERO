@@ -1,0 +1,232 @@
+{
+  "schema": "plate-phases-v1",
+  "title": "Elapsed time by phase: full v3 versus remote-shallow v2 (NL-BIOMERO 1.8.0)",
+  "provenance": {
+    "source": "NL-BIOMERO 1.8.0 acceptance environment, 25-26 Nov 2026, n=1 per configuration",
+    "workflow": "cisegmentation v0.7.0",
+    "components": {
+      "biomero": "2.9.0",
+      "biomero_importer": "1.5.0",
+      "remote_shallower_helper": "0.1.0"
+    }
+  },
+  "notes": [
+    "One run per configuration; no variation is estimated.",
+    "Full uses a v3 source and keeps the full result. Shallow uses a v2 source, canonical input and remote shallowing. This compares configurations, not the isolated effect of shallowing.",
+    "The shallow runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.",
+    "Elapsed time runs from submission until the result is registered. Phases are exclusive and sum to elapsed time within rounding to 0.1 minute. Verification and cleanup by the test harness are not included.",
+    "Storage: retained compressed Zarr data, excluding the existing shared source and non-Zarr outputs. MB = 10^6 bytes. Values match the earlier 1.8 beta campaign.",
+    "result_handling_detail_min gives inclusive import-script wall times. They overlap adjacent phases and do not sum to result_handling.",
+    "Timings depend on the Slurm queue and especially on shared-storage load: with unchanged result-handling code, an earlier campaign spent 3-5 times longer in result handling."
+  ],
+  "phases": {
+    "submission_worker_queue": "Submission/startup and worker queue",
+    "input_preparation_transfer": "Input preparation and transfer",
+    "input_conversion": "Input conversion",
+    "canonical_preparation": "Canonical preparation",
+    "analysis_execution": "Analysis execution, including queue and supervision",
+    "remote_shallower": "Remote shallower execution, including setup",
+    "result_handling": "Result handling",
+    "registration_import_queue": "Result registration and import queue",
+    "orchestration_unresolved": "Orchestration, unresolved"
+  },
+  "plates": [
+    {
+      "label": "Tiny",
+      "images": 18,
+      "runs": {
+        "full": {
+          "zarr_format": 3,
+          "n": 1,
+          "stored_mb": 164.3,
+          "elapsed_min": 6.8,
+          "phases_min": {
+            "submission_worker_queue": 0.8,
+            "input_preparation_transfer": 0.8,
+            "input_conversion": 0.1,
+            "canonical_preparation": 0,
+            "analysis_execution": 3.4,
+            "remote_shallower": 0,
+            "result_handling": 1.4,
+            "registration_import_queue": 0.2,
+            "orchestration_unresolved": 0.1
+          }
+        },
+        "shallow": {
+          "zarr_format": 2,
+          "n": 1,
+          "stored_mb": 25.5,
+          "elapsed_min": 5.6,
+          "phases_min": {
+            "submission_worker_queue": 0.8,
+            "input_preparation_transfer": 0,
+            "input_conversion": 0.1,
+            "canonical_preparation": 0.6,
+            "analysis_execution": 2.5,
+            "remote_shallower": 0.3,
+            "result_handling": 0.9,
+            "registration_import_queue": 0.3,
+            "orchestration_unresolved": 0.1
+          }
+        }
+      }
+    },
+    {
+      "label": "Medium",
+      "images": 846,
+      "runs": {
+        "full": {
+          "zarr_format": 3,
+          "n": 1,
+          "stored_mb": 7902,
+          "elapsed_min": 197.7,
+          "phases_min": {
+            "submission_worker_queue": 0.6,
+            "input_preparation_transfer": 28.2,
+            "input_conversion": 0.1,
+            "canonical_preparation": 0,
+            "analysis_execution": 63.1,
+            "remote_shallower": 0,
+            "result_handling": 101.6,
+            "registration_import_queue": 3.8,
+            "orchestration_unresolved": 0.3
+          },
+          "result_handling_detail_min": {
+            "zip_creation_on_cluster": 5.4,
+            "return_transfer_zip_validation": 1.4,
+            "copy_to_shared_storage_extraction": 82.4,
+            "label_store_discovery": 9.8,
+            "import": 4.3,
+            "cleanup": 1.0
+          },
+          "result_files": 127123,
+          "slurm": {
+            "analysis_cpu_hours_allocated": 19.1,
+            "analysis_cpu_hours_used": 5.1,
+            "gpu_slice_hours": 1.05
+          }
+        },
+        "shallow": {
+          "zarr_format": 2,
+          "n": 1,
+          "stored_mb": 1288,
+          "elapsed_min": 180.5,
+          "phases_min": {
+            "submission_worker_queue": 0.6,
+            "input_preparation_transfer": 0,
+            "input_conversion": 0.1,
+            "canonical_preparation": 19.3,
+            "analysis_execution": 63.6,
+            "remote_shallower": 10.5,
+            "result_handling": 79.6,
+            "registration_import_queue": 6.6,
+            "orchestration_unresolved": 0.2
+          },
+          "result_handling_detail_min": {
+            "zip_creation_on_cluster": 2.5,
+            "return_transfer_zip_validation": 0.2,
+            "copy_to_shared_storage_extraction": 74.1,
+            "label_store_discovery": 0,
+            "import": 7.3,
+            "cleanup": 0.9
+          },
+          "result_files": 101750,
+          "canonical_source_read_gb": 7.6,
+          "shallower_helper": {
+            "job_min": 10.3,
+            "identity_s": 121,
+            "normalization_s": 468,
+            "cpu_hours_allocated": 0.34,
+            "cpu_hours_used": 0.17
+          },
+          "slurm": {
+            "analysis_cpu_hours_allocated": 19.1,
+            "analysis_cpu_hours_used": 5.1,
+            "gpu_slice_hours": 1.05
+          }
+        }
+      }
+    },
+    {
+      "label": "Large",
+      "images": 2844,
+      "runs": {
+        "full": {
+          "zarr_format": 3,
+          "n": 1,
+          "stored_mb": 26438,
+          "elapsed_min": 613.8,
+          "phases_min": {
+            "submission_worker_queue": 0.7,
+            "input_preparation_transfer": 104.4,
+            "input_conversion": 0.1,
+            "canonical_preparation": 0,
+            "analysis_execution": 151.8,
+            "remote_shallower": 0,
+            "result_handling": 349.2,
+            "registration_import_queue": 7.5,
+            "orchestration_unresolved": 0.1
+          },
+          "result_handling_detail_min": {
+            "zip_creation_on_cluster": 56.7,
+            "return_transfer_zip_validation": 6.2,
+            "copy_to_shared_storage_extraction": 187.5,
+            "label_store_discovery": 91.6,
+            "import": 8.3,
+            "cleanup": 3.6
+          },
+          "result_files": 427263,
+          "slurm": {
+            "analysis_cpu_hours_allocated": 45.5,
+            "analysis_cpu_hours_used": null,
+            "gpu_slice_hours": 2.53
+          }
+        },
+        "shallow": {
+          "zarr_format": 2,
+          "n": 1,
+          "stored_mb": 2768,
+          "elapsed_min": 619.7,
+          "phases_min": {
+            "submission_worker_queue": 0.5,
+            "input_preparation_transfer": 0,
+            "input_conversion": 0.1,
+            "canonical_preparation": 115.6,
+            "analysis_execution": 151.6,
+            "remote_shallower": 95.3,
+            "result_handling": 245.8,
+            "registration_import_queue": 10.5,
+            "orchestration_unresolved": 0.3
+          },
+          "result_handling_detail_min": {
+            "zip_creation_on_cluster": 55.5,
+            "return_transfer_zip_validation": 0.6,
+            "copy_to_shared_storage_extraction": 182.4,
+            "label_store_discovery": 0,
+            "import": 11.3,
+            "cleanup": 3.2
+          },
+          "result_files": 341950,
+          "canonical_source_read_gb": 27.3,
+          "shallower_helper": {
+            "job_min": 95.1,
+            "identity_s": 375,
+            "normalization_s": 5226,
+            "cpu_hours_allocated": 3.17,
+            "cpu_hours_used": 1.56
+          },
+          "slurm": {
+            "analysis_cpu_hours_allocated": 45.5,
+            "analysis_cpu_hours_used": null,
+            "gpu_slice_hours": 2.53
+          }
+        }
+      }
+    }
+  ],
+  "slurm_notes": [
+    "Analysis job: 18 CPUs, 64 GB memory requested and one GPU slice. Large analysis used 11.5-12.1 CPU-hours (per configuration not separated in the supplied summary).",
+    "Shallower helper: 2 CPUs, 1 GB memory, no GPU.",
+    "Queue waits were seconds on a quiet cluster."
+  ]
+}

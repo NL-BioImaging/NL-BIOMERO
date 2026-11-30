@@ -1,4 +1,4 @@
-"""Plot reported Plate-scale comparisons; measurements remain in JSON."""
+"""Plot reported Plate-scale comparisons and phase timings; measurements remain in JSON."""
 import math
 
 import matplotlib.pyplot as plt
@@ -187,6 +187,98 @@ def plot_campaign(data, output, png=False):
     fig.text(.075, .018, footnote + "Shared source excluded.", fontsize=9)
     fig.subplots_adjust(left=.075, right=.98, top=.86, bottom=.18,
                         hspace=.87, wspace=.3)
+    fig.savefig(output, metadata={"Date": None, "Title": data["title"]})
+    if png:
+        fig.savefig(output.with_suffix(".png"), dpi=150)
+    plt.close(fig)
+
+
+PHASE_GROUPS = [
+    ("Submission and worker queue", "#5f6b78", "white",
+     ("submission_worker_queue",)),
+    ("Input transfer and conversion", "#9bbbcf", "#17354a",
+     ("input_preparation_transfer", "input_conversion")),
+    ("Canonical preparation", "#a98fd0", "#17354a", ("canonical_preparation",)),
+    ("Analysis execution", "#245b83", "white", ("analysis_execution",)),
+    ("Remote shallower", "#d9a63a", "#17354a", ("remote_shallower",)),
+    ("Result handling", "#40957b", "white", ("result_handling",)),
+    ("Registration, import queue and other", "#d8dee5", "#17354a",
+     ("registration_import_queue", "orchestration_unresolved")),
+]
+
+
+def validate_phases(data):
+    """Check that every run's exclusive phases reconcile with its elapsed time."""
+    known = set(data["phases"])
+    grouped = {key for *_, keys in PHASE_GROUPS for key in keys}
+    if grouped != known:
+        raise ValueError("every phase must belong to exactly one plotted group")
+    if not data["plates"]:
+        raise ValueError("plates must not be empty")
+    for plate in data["plates"]:
+        for mode in ("full", "shallow"):
+            run = plate["runs"][mode]
+            phases = run["phases_min"]
+            if set(phases) != known:
+                raise ValueError(f"{plate['label']}.{mode}: phases must match the phase list")
+            values = list(phases.values()) + [run["elapsed_min"], run["stored_mb"]]
+            if any(isinstance(v, bool) or not isinstance(v, (int, float))
+                   or not math.isfinite(v) or v < 0 for v in values):
+                raise ValueError(f"{plate['label']}.{mode}: invalid measurement")
+            if run["zarr_format"] not in (2, 3) or run["n"] < 1:
+                raise ValueError("positive repetition count and Zarr format 2 or 3 required")
+            # Each phase is reported rounded to 0.1 minute.
+            tolerance = (len(phases) + 1) * .05 + 1e-6
+            if abs(sum(phases.values()) - run["elapsed_min"]) > tolerance:
+                raise ValueError(f"{plate['label']}.{mode}: phases do not sum to elapsed time")
+
+
+def plot_phases(data, output, png=False):
+    """Plot exclusive phases per Plate and configuration as horizontal stacked bars."""
+    validate_phases(data)
+    plates = data["plates"]
+    fig, axes = plt.subplots(len(plates), 1, figsize=(12, 2.35 * len(plates) + 1.6),
+                             squeeze=False)
+    fig.text(.02, .985, "Elapsed time by phase, submission to registered result",
+             fontsize=14, weight="bold", va="top")
+    fig.text(.02, .985 - .33 / fig.get_figheight(),
+             f"{data['provenance']['source']}. Scale varies by Plate.",
+             fontsize=10, color="#526171", va="top")
+    for ax, plate in zip(axes[:, 0], plates):
+        runs = [plate["runs"]["full"], plate["runs"]["shallow"]]
+        labels = [f"Full, Zarr v{runs[0]['zarr_format']}",
+                  f"Remote shallow, Zarr v{runs[1]['zarr_format']}"]
+        xmax = max(r["elapsed_min"] for r in runs) * 1.12
+        for y, run in enumerate(runs):
+            left = 0
+            for name, color, ink, keys in PHASE_GROUPS:
+                minutes = sum(run["phases_min"][k] for k in keys)
+                if minutes <= 0:
+                    continue
+                ax.barh(y, minutes, left=left, height=.6, color=color,
+                        edgecolor="white", linewidth=1.5, zorder=3)
+                if minutes >= xmax * .035:
+                    ax.text(left + minutes / 2, y, f"{minutes:.1f}", ha="center",
+                            va="center", fontsize=9.5, color=ink, zorder=4)
+                left += minutes
+            ax.text(run["elapsed_min"] + xmax * .01, y, f"{run['elapsed_min']:.1f} min",
+                    ha="left", va="center", fontsize=10.5, weight="bold")
+        ax.set_title(f"{plate['label']}: {plate['images']:,} images", loc="left",
+                     fontsize=12, pad=6)
+        ax.set_yticks([0, 1], labels, fontsize=10)
+        ax.invert_yaxis()
+        ax.set(xlim=(0, xmax), ylim=(1.5, -.5))
+        ax.set_xlabel("Minutes", fontsize=10)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", alpha=.15)
+        ax.set_axisbelow(True)
+    fig.legend(handles=[Patch(facecolor=c, edgecolor="white", label=n)
+                        for n, c, _, _ in PHASE_GROUPS],
+               loc="lower center", bbox_to_anchor=(.5, 0), ncol=4,
+               frameon=False, fontsize=10)
+    fig.subplots_adjust(left=.19, right=.97, top=1 - 1.0 / fig.get_figheight(),
+                        bottom=1.15 / fig.get_figheight(), hspace=.75)
     fig.savefig(output, metadata={"Date": None, "Title": data["title"]})
     if png:
         fig.savefig(output.with_suffix(".png"), dpi=150)

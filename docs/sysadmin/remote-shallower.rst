@@ -149,14 +149,18 @@ Choosing local or remote shallowing
 
 A Plate-scale comparison of full v3 and remote-shallow v2 results retained
 84.5%, 83.7% and 89.5% less compressed Zarr data for 18, 846 and 2,844 images,
-respectively. These figures exclude the existing shared source. Storage savings
-do not guarantee faster result delivery: the 846-image workflow took
-175.3 minutes full versus 190.2 minutes remote-shallow. At 2,844 images, remote
-shallowing itself took 110.4 minutes and canonical preparation took 180.1 minutes.
-The large full run required recovery; its recorded stages remain available,
-with the explicit recovery wait removed from the plotted elapsed time.
-See :doc:`../developer/biomero-shallow-zarr` for the scale comparison, phase
-breakdown and measurement limits.
+respectively. These figures exclude the existing shared source. Choose shallow
+storage to save storage, not time: from submission to registered result, the
+846-image workflow took 197.7 minutes full versus 180.5 minutes remote-shallow,
+and the 2,844-image workflow 613.8 versus 619.7 minutes, one run each. Shallow
+results spend less time in result handling but add canonical preparation and
+remote shallowing. Both 2,844-image runs completed unattended in about
+10 hours. Remote shallowing adds one small CPU job, configured in these runs
+with 2 CPUs, 1 GB memory and no GPU: 0.34 allocated CPU-hours at 846 images
+and 3.17 at 2,844 images. Times depend on the Slurm queue and the load on
+shared storage.
+See :doc:`../developer/biomero-shallow-zarr` for the phase breakdown and
+measurement limits.
 
 The following **earlier cached-input comparison** isolates local versus remote
 placement more closely. Its storage scope includes non-Zarr output files and

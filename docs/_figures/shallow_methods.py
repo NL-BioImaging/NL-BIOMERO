@@ -69,6 +69,10 @@ try:
         from shallow_campaign import plot_campaign
         plot_campaign(data, args.output, args.png)
         raise SystemExit(0)
+    if data.get("schema") == "plate-phases-v1":
+        from shallow_campaign import plot_phases
+        plot_phases(data, args.output, args.png)
+        raise SystemExit(0)
     data = load_measurements(args.data)
 except (OSError, ValueError, KeyError, TypeError) as exc:
     parser.error(f"Invalid measurement data: {exc}")

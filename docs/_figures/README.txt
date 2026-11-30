@@ -1,21 +1,50 @@
-Shallow-Zarr results figure
-==========================
+Shallow-Zarr results figures
+============================
 
-Data:       data/shallow-plate-comparison.json (current Plate-scale campaign)
+Data:       data/shallow-plate-timings-1.8.0.json (1.8.0 phase timings)
+            data/shallow-plate-comparison.json (earlier Plate-scale campaign)
             data/shallow-846-image.json (historical local/remote pair)
 Processing: shallow_methods.py, shallow_campaign.py
-Published:  ../_static/figures/shallow-results.svg
+Published:  ../_static/figures/shallow-timings-1.8.0.svg
+            ../_static/figures/shallow-results.svg
 
-With matplotlib and scipy installed, regenerate the current figure from the repository root:
+With matplotlib and scipy installed, regenerate the figures from the repository root:
 
+    python docs/_figures/shallow_methods.py --data docs/_figures/data/shallow-plate-timings-1.8.0.json --output docs/_static/figures/shallow-timings-1.8.0.svg
     python docs/_figures/shallow_methods.py
+
+The script selects the plot from the data file's schema; the second command uses
+the default data and output (the earlier campaign).
 
 Use a new data file without changing the plotting code:
 
     python docs/_figures/shallow_methods.py --data new-run.json --output comparison.svg --png
 
-Current Plate-scale campaign
----------------------------
+1.8.0 phase timings
+-------------------
+
+The plate-phases-v1 schema contains a phases map (key to description) and a
+plates list, with full and shallow configurations per Plate. Each run records
+zarr_format, n, stored_mb (retained compressed Zarr, MB = 10^6 bytes),
+elapsed_min and phases_min. Phases are exclusive: they must sum to elapsed_min
+within the 0.1-minute report rounding, and every run lists every phase (0 when a
+phase does not apply). The figure draws one horizontal stacked bar per Plate and
+configuration, with a separate time scale per Plate. Small phases are grouped
+for legibility: input preparation/transfer with input conversion, and result
+registration/import queue with unresolved orchestration time; the grouping is
+defined once in PHASE_GROUPS in shallow_campaign.py. Segment labels are grouped
+sums.
+
+Optional fields are kept for the guide's text and are not plotted:
+result_handling_detail_min (inclusive import-script wall times, which overlap
+adjacent phases and do not sum to result_handling), result_files,
+canonical_source_read_gb, shallower_helper and slurm. Null means unknown. Each
+configuration ran once (n=1), so no variation is estimated; the earlier campaign
+below indicates the run-to-run spread. Do not pool its elapsed times with these
+runs: the shallow path and worker queueing changed in between.
+
+Earlier Plate-scale campaign
+----------------------------
 
 The plate-comparison-v1 schema contains a plates list, with full and remote
 configurations per Plate. stored_bytes counts retained compressed Zarr files,

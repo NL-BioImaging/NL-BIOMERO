@@ -252,9 +252,69 @@ enough disk space for the full copy.
 (shallow-results-measured)=
 ## Results: measured benefits and costs
 
-These measurements used the earlier full-resolution comparison path. They
-describe the recorded storage and execution costs, not the speed of the
-selected-resolution comparison or declaration shortcuts above.
+These measurements ran one cell-segmentation workflow on Plates of 18, 846 and
+2,844 images in an acceptance environment with the released components, one
+run per configuration. **Full** uses a Zarr v3 source and keeps the full
+result; **remote shallow** uses a Zarr v2 source, canonical input and remote
+shallowing. The shallow runs used the workflow's **Skip original-pixel
+comparison** setting, so they include no pixel comparison cost. Elapsed time
+runs from submission until the result is registered in OMERO. Storage counts
+retained compressed Zarr data, excluding the shared source and non-Zarr output;
+MB and GB are decimal.
+
+| Plate | Configuration | Elapsed | Retained Zarr storage | Storage saving |
+| --- | --- | --- | --- | --- |
+| 18 images | Full, v3 | 6.8 min | 164.3 MB | |
+| 18 images | Remote shallow, v2 | 5.6 min | 25.5 MB | 84.5% |
+| 846 images | Full, v3 | 197.7 min | 7,902 MB | |
+| 846 images | Remote shallow, v2 | 180.5 min | 1,288 MB | 83.7% |
+| 2,844 images | Full, v3 | 613.8 min | 26,438 MB | |
+| 2,844 images | Remote shallow, v2 | 619.7 min | 2,768 MB | 89.5% |
+
+[![Elapsed time by phase for full and remote-shallow results on 18-, 846- and 2,844-image Plates, one run per configuration.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
+
+- **Storage.** Shallow results retain **83.7-89.5% less Zarr data**; the
+  earlier measurements below found the same sizes.
+- **End-to-end time is about equal.** The differences between full and shallow
+  (1.2, 17.2 and 5.9 minutes) are within the run-to-run variation seen in the
+  earlier measurements. Shallow storage saves storage, not time.
+- **Large Plates complete unattended.** The 2,844-image Plate finished in
+  about 10 hours in both configurations without intervention.
+- **Data movement dominates.** Analysis execution is about a quarter of the
+  large-Plate elapsed time (152 min) and a third at 846 images. Most of the
+  rest is result handling: copying the returned ZIP to shared storage and
+  extracting it took 182-188 min on the large Plate, and the large full result
+  added a 92-min recursive search for label stores among its 427,263 files.
+- **Shallowing moves the work.** It shortens result handling (about 100 min
+  less on the large Plate, 22 min at 846 images) and avoids transferring the
+  v3 source (104 and 28 min). It spends that time on canonical preparation,
+  which reads about the whole source store (27.3 and 7.6 GB; 116 and 19 min),
+  and on remote shallowing (95 and 11 min), mostly file operations that
+  normalize the result (93% of the large helper job).
+- **Slurm cost.** Both configurations run the same analysis job (18 CPUs,
+  64 GB memory requested, one GPU slice; 45.5 allocated CPU-hours and 2.5
+  GPU-slice hours on the large Plate). Shallowing adds one small CPU job with
+  2 CPUs and 1 GB memory: 0.34 and 3.17 allocated CPU-hours at 846 and 2,844
+  images, and no GPU.
+
+These are single runs. Times depend on the Slurm queue (waits were seconds
+here) and especially on shared-storage load: with the same result-handling
+code, an earlier campaign spent 3-5 times longer in result handling.
+Verification and cleanup by the test harness are not included. The 18-image
+Plate took about half its earlier time because the worker queue fell from
+about 6 minutes to under 1 minute with
+{doc}`detached workflows <../sysadmin/detached-workflows>`.
+
+[Data](../_figures/data/shallow-plate-timings-1.8.0.json) and
+[reproduction instructions](../_figures/README.txt) keep the exclusive phases,
+result-handling details and Slurm usage per run.
+
+### Earlier measurements (1.8 betas)
+
+These runs indicate the run-to-run spread. They used the earlier
+full-resolution comparison path and, for the small Plate, a slower worker queue, so their elapsed
+times are not comparable with the runs above; retained storage and analysis
+execution time match.
 
 [![Retained Zarr storage and recorded elapsed time for small, medium and large Plates. Large Full excludes its explicit recovery wait; all other recorded phases remain.](../_static/figures/shallow-results.svg)](../_static/figures/shallow-results.svg)
 
@@ -266,18 +326,13 @@ individual timings**; headings give the unpaired Welch 95% CI for shallow minus
 Full. No CI is estimated for n = 1. These intervals assume independent workflow
 executions; shared load and cache history limit that assumption. Formats also differ.
 
-Shallow results retain **83.7-89.5% less Zarr data**. At medium scale,
-return/packaging/extraction falls by **12.11 min**, but observed mean waiting increases
-by **14.87 min (+8.5%)**. At large scale, canonical preparation (**180.1 min**),
-shallowing (**110.4 min**) and result return (**168.8 min**) each approach or
-exceed analysis execution (**154.0 min**). Both estimated runtime-difference CIs
-include zero; these runs do not establish a timing advantage.
-
-**Large Full (*)** removes only the explicit recovery wait:
-4,012.72 - 2,846.23 = **1,166.49 min**. Its ZIP retrieval was interrupted;
-the green return stage records only **0.12 min**, while grey includes long
-polling and orchestration gaps. This adjusted record is not an uninterrupted-run
-speedup comparison. **Large shallow (†)** used repaired source provenance.
+At medium scale, return/packaging/extraction fell by **12.11 min**, but observed
+mean waiting increased by **14.87 min (+8.5%)**. At large scale, canonical
+preparation (**180.1 min**), shallowing (**110.4 min**) and result return
+(**168.8 min**) each approached or exceeded analysis execution (**154.0 min**).
+Both estimated runtime-difference CIs include zero. **Large Full (*)** needed
+manual recovery; the figure omits only its recovery wait. **Large shallow (†)**
+used repaired source provenance.
 
 [Data](../_figures/data/shallow-plate-comparison.json) and
 [reproduction instructions](../_figures/README.txt) preserve the full phase
