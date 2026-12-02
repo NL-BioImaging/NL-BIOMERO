@@ -7,7 +7,8 @@ description: Independent pull request review procedure for NL-BIOMERO component 
 
 Every PR gets an independent review before the user is asked to review it.
 The standards are the shared
-[engineering rules](../nl-biomero-engineering/SKILL.md) and the component's
+[contributing guide](https://github.com/NL-BioImaging/NL-BIOMERO/blob/master/CONTRIBUTING.md),
+the [engineering rules](../nl-biomero-engineering/SKILL.md) and the component's
 `<repo>-dev` skill; this skill is only the procedure. When a review exposes a
 missing standard, note it in the findings and add it to those skills in a
 follow-up guidance PR.
@@ -27,13 +28,13 @@ follow-up guidance PR.
 
 ## Reviewing (reviewer)
 
-Read the shared engineering rules and the component's `<repo>-dev` skill from
-the default branch, the documentation for the area the PR changes, then the diff and enough surrounding code to judge whether
+Read `CONTRIBUTING.md`, the shared engineering rules and the component's
+`<repo>-dev` skill from the default branch, the documentation for the area the PR changes, then the diff and enough surrounding code to judge whether
 the change fits. Check, in this order:
 
 1. **Correctness:** wrong behavior, data loss, broken contracts between
    components, missing error handling, security problems.
-2. **Engineering principles** from the shared rules. Developers focus on
+2. **Engineering principles** from `CONTRIBUTING.md`. Developers focus on
    functionality, so reviewers own readability and maintainability: reuse
    instead of parallel code, descriptive names, small functions built from
    named steps, no hardcoded values, comments where needed, and the
@@ -118,9 +119,14 @@ cannot substantiate. Report findings ranked as **blocking**, **should fix** or
 **nit**, each with `file:line`, what is wrong, why it matters and a suggested
 fix. Say explicitly when you found nothing in a category. List behaviour that only
 a real stack can confirm (UI calls, cluster commands, upgrades of existing
-data) separately, so it can be added to the release test checklist. Return the findings to
-whoever dispatched you; post PR comments only when asked to. Do not push
-changes to the branch.
+data) separately, so it can be added to the release test checklist. Post the findings on the
+pull request as a GitHub review, so the review is visible there, and return
+them to whoever dispatched you. Agents run under the maintainer's account and
+cannot approve, so post a comment review, not an approval or a request for
+changes: `gh pr review <n> --comment --body-file <file>`, or the reviews API
+(`POST /repos/{owner}/{repo}/pulls/{n}/reviews` with `event: "COMMENT"` and
+`comments` for inline findings on specific lines). Start the body with the
+reviewer's identity and the ranked findings. Do not push changes to the branch.
 
 ## Responding (author)
 
@@ -146,7 +152,7 @@ the touched files against core `biomero.constants`, not only the changed
 lines.
 Then add a PR comment
 summarizing the review (reviewer, findings, how each was resolved, what remains
-open), wait until CI passes, and ask the user to review. Test-only PRs (for
+open; the review itself stays on the PR as the reviewer posted it), wait until CI passes, and ask the user to review. Test-only PRs (for
 example into the biomero-scripts `test-suite` branch) are the exception: the
 user does not review them, so a passing independent review is their approval
 and the coordinating agent merges them once the paired production change
