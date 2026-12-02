@@ -1,0 +1,45 @@
+{
+  // EXPERIMENTAL spike for NL-BioImaging/NL-BIOMERO#155. Not tested in a
+  // Codespace, not linked from the README, not a supported deployment.
+  // Opt-in: select "NL-BIOMERO demo (experimental)" when creating a Codespace
+  // (there is deliberately no .devcontainer/devcontainer.json default).
+  // See plans/spikes/codespaces-demo.md for the sizing and the open questions.
+  "name": "NL-BIOMERO demo (experimental)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  // Filters the machine picker to types that fit (8-core: 32 GB RAM, 64 GB disk).
+  "hostRequirements": {
+    "cpus": 8,
+    "memory": "32gb",
+    "storage": "64gb"
+  },
+  "features": {
+    // Docker-in-Docker: the Local-Slurm containers need privileged mode, which
+    // this feature enables. Docker-outside-of-Docker would start them on the
+    // Codespace VM's daemon, where bind mounts refer to VM paths instead of
+    // the workspace; host.docker.internal is missing in both cases.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "privileged": true,
+  // Only OMERO.web is forwarded; the compose files also publish 4063, 4064 and
+  // Slurm's SSH port 2222, which must not be exposed.
+  "forwardPorts": [4080],
+  "portsAttributes": {
+    "4080": {
+      "label": "OMERO.web (login: root / omero)",
+      "onAutoForward": "notify",
+      "protocol": "http"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  // Runs once at creation: keys, Local-Slurm checkout, image pulls (small variant, about 10 GB compressed).
+  // A prebuild would run onCreateCommand, not this; whether it keeps the
+  // Docker-in-Docker image store is unverified (see the write-up).
+  "postCreateCommand": "bash .devcontainer/codespaces-demo/post-create.sh",
+  // Runs on every start: bring the stack up, import the example data once, check Slurm.
+  "postStartCommand": "bash .devcontainer/codespaces-demo/post-start.sh"
+}

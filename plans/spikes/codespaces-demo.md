@@ -7,17 +7,18 @@ unmeasured and must be checked in one real Codespace before the design is commit
 
 ## Recommendation
 
-**Conditional go, as a smaller variant.** It fits only an **8-core / 32 GB RAM / 64 GB disk** Codespace.
-The 2- and 4-core machines are out (disk and RAM). On the free allowance that is about 15 hours per month
-on GitHub Free (120 core-hours) and 22 hours on Pro or Education (180), including a first start of roughly
-25 to 45 minutes (estimate), so it is a "try it" demo, not a classroom tool for many students.
+**Conditional go, as a smaller variant.** It fits only an **8-core / 32 GB RAM / 64 GB disk** Codespace
+(machine specs verified through GitHub's REST API, see below). The 2- and 4-core machines are out (disk and RAM).
+The free allowance is about 14 hours per month on GitHub Free (120 core-hours) and 22 hours on Pro or for verified students (180),
+after a first start of roughly 25 to 45 minutes (an **estimate**, as are the RAM figures; nothing was run), so it is a "try it" demo, not a classroom tool for many students.
+Whether a prebuild can cache the image pulls is **unverified** (probably not).
 
 The variant (implemented as the experimental `.devcontainer/` in this PR):
 
 - OMERO.server, OMERO worker, BIOMERO processor, OMERO.web, two Postgres, Local-Slurm (database, slurmdbd, slurmctld, 2 nodes).
 - Without BIOMERO.importer and Metabase, and with detached workflows and shallow Zarr off. Saves 3.75 GB compressed and about 2 GB RAM (estimate).
   Data goes in with `omero import` instead of the importer UI.
-- Example data and a Cellpose workflow image that is pre-installed (needs the demo image proposed below to be worth it).
+- Example data (six BBBC039 images). Today the Cellpose workflow image is pulled by Slurm Init on first use; pre-installing it needs the Local-Slurm demo image proposed below (planned, not built).
 
 If the one-Codespace measurement shows the first start is above about 45 minutes or the stack swaps, the answer
 becomes no-go for Codespaces and a recorded screencast plus the local quickstart is the fallback.
@@ -40,11 +41,11 @@ becomes no-go for Codespaces and a recorded screencast plus the local quickstart
 | `slurm-docker-cluster-slurmctld` | 630 MB | 1.66 GB |
 | `mariadb:10.10` | 122 MB | 0.4 GB |
 | **Local-Slurm subtotal** | **1.4 GB** | about 3.7 GB |
-| **Stack total** | **13.9 GB** | about 26 GB (upper bound: layers shared between the NL-BIOMERO images are stored once) |
+| **Stack total** | **13.9 GB (upper bound)** | about 26 GB (upper bound) |
 | Smaller variant (no importer, no Metabase) | 10.1 GB | about 18 GB |
 | Cellpose workflow `torecluik/w_nucleisegmentation-cellpose:v1.4.1` | 4,970 MB | a SIF of similar size, plus the Apptainer cache |
 
-The local uncompressed sizes come from images built from this repository (1.8.0-era builds); Docker Hub exposes only compressed sizes.
+The compressed sizes are a plain sum and therefore an **upper bound**: Docker pulls shared layers once and the NL-BIOMERO images share their OMERO base layers, so the real pull is smaller (not measured). The uncompressed column is a single reading (n = 1) from `docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}'` on one Windows Docker Desktop host, for locally built images of this repository (the 1.8.0 era; the `biomero` processor image ranged 4.8 to 6.1 GB across local builds). Docker Desktop counts shared layers once per image, so the sums are upper bounds. Docker Hub exposes only compressed sizes.
 
 ### RAM (estimate, not measured: no stack was started for this spike)
 
@@ -70,28 +71,26 @@ That exceeds 32 GB for the full stack and is tight for the small one; the 64 GB 
 
 ### Codespaces machine types and quota
 
-Machine specs below are as I know them from GitHub's machine list (2/4/8/16/32 cores) and are **not re-verified**: the docs page that lists RAM and disk could not be fetched.
-Re-check them on GitHub's machine type page before relying on them.
+Machine specs come from GitHub's REST API, `gh api repos/NL-BioImaging/NL-BIOMERO/codespaces/machines` (`GET /repos/{owner}/{repo}/codespaces/machines`; read-only, queried 2 December 2026; it creates nothing and costs no quota). The documentation pages do not list RAM or disk per type. The API returned the four types below for this repository; a 32-core type was not offered for it. Organisation owners can restrict machine types, so a visitor's own account or organisation may offer less. Setting `hostRequirements` in the devcontainer filters the picker to types that meet it ([docs](https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/configuring-dev-containers/setting-a-minimum-specification-for-codespace-machines)).
 
-| Cores | RAM | Disk | Core-hour multiplier | Paid price per hour | Fits? |
-| --- | --- | --- | --- | --- | --- |
-| 2 | 8 GB | 32 GB | 2 | $0.18 | No |
-| 4 | 16 GB | 32 GB | 4 | $0.36 | No (disk, marginal RAM) |
-| 8 | 32 GB | 64 GB | 8 | $0.72 | **Yes, small variant** |
-| 16 | 64 GB | 128 GB | 16 | $1.44 | Yes, not needed |
-| 32 | 128 GB | 128 GB | 32 | $2.88 | Yes, not needed |
+| API name | Cores | RAM | Disk | Core-hour multiplier | Paid price per hour | Fits? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `basicLinux32gb` | 2 | 8 GB | 32 GB | 2 | $0.18 | No |
+| `standardLinux32gb` | 4 | 16 GB | 32 GB | 4 | $0.36 | No (disk, marginal RAM) |
+| `premiumLinux` | 8 | 32 GB | 64 GB | 8 | $0.72 | **Yes, small variant** |
+| `largePremiumLinux` | 16 | 64 GB | 128 GB | 16 | $1.44 | Yes, not needed |
 
 Quota ([billing docs](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)): GitHub Free 120 core-hours and 15 GB-month storage per month; GitHub Pro 180 core-hours and 20 GB-month.
-Verified students get the Pro amount (180 core-hours) on their personal account ([GitHub Classroom docs](https://docs.github.com/en/education/manage-coursework-with-github-classroom/integrate-github-classroom-with-an-ide/using-github-codespaces-with-github-classroom)).
-Organisation and enterprise accounts have no free quota, and the Education benefit policy can restrict an organisation's Codespaces to 2-core machines, which rules this demo out in a classroom organisation.
+Verified students get the Pro amount on their personal account: "up to 180 core hours per month", equivalent to GitHub Pro ([GitHub Education for students](https://docs.github.com/en/education/about-github-education/github-education-for-students/about-github-education-for-students)).
+Organisation and enterprise accounts have no free quota (billing page above), so the demo is for visitors' personal accounts.
 Overage storage is $0.07 per GB-month.
 
 | Account | Core-hours | Hours on 8-core | First start (estimate 0.5 to 0.75 h = 4 to 6 core-hours) |
 | --- | --- | --- | --- |
-| Free | 120 | 15 | leaves about 13 to 14 h |
-| Pro or Education | 180 | 22.5 | leaves about 21 h |
+| Free | 120 | 15 | 114 to 116 core-hours left, 14.25 to 14.5 h |
+| Pro or verified student | 180 | 22.5 | 174 to 176 core-hours left, 21.75 to 22 h |
 
-Storage is a second limit: a 64 GB Codespace kept, even stopped, uses 64 GB-month per month, so the 15 GB-month Free allowance lasts about 7 days. The demo must say "delete the Codespace when done".
+Storage is a second limit: a 64 GB Codespace kept, even stopped, uses 64 GB-month per month, so the 15 GB-month Free allowance lasts about 7 days (15 / 64 of a month). The demo must say "delete the Codespace when done".
 The default idle timeout (30 minutes) stops the Codespace, so a Slurm job in flight can die unless the visitor keeps the tab active; the stack restarts from its volumes on resume.
 
 ### Prebuilds
@@ -114,7 +113,7 @@ Options if it does not cache pulls: (a) a compose-based devcontainer, where the 
 
 ## 3. Start time and a pre-installed demo image
 
-Estimates. The README says "wait ~10 min for download" for the stack pull on a normal connection; Codespaces' network is probably faster, but extracting 14 GB of layers dominates.
+Estimates (the pull row is built on the upper-bound size). The README says "wait ~10 min for download" for the stack pull on a normal connection; Codespaces' network is probably faster, but extracting 14 GB of layers dominates.
 
 | Step | Cold start estimate |
 | --- | --- |
@@ -141,7 +140,7 @@ A Local-Slurm "demo" image with the workflow pre-installed:
 | Cellpose sample images (MouseLand/cellpose) | code is BSD-3; image licences not stated per file | few MB | Not chosen: image licence unclear; the old `test_images.zip` URL returns 404 |
 | IDR (for example idr0002) | mostly CC BY 4.0, per study | GB, needs Aspera/FTP or an OMERO client | Not chosen: heavier, more setup |
 
-Import: `post-start.sh` downloads the zip once, extracts six fields (well A02, fields 1 to 6) into `web/L-Drive/codespaces-demo/` (git-ignored through `web/L-Drive/*`), and runs `omero import -T "Dataset:name:BBBC039 nuclei"` inside `omeroserver`.
+Import: `post-start.sh` downloads the zip once and takes the first six image files of its sorted listing (`images/IXMtest_*.tif`; the zip holds 200 images, one to three fields per well, so this is a mixed set of wells, not six fields of one well). It stops with a message if the zip has no `.tif` files. The files go into `web/L-Drive/codespaces-demo/` (git-ignored through `web/L-Drive/*`) and are imported with `omero import -T "Dataset:name:BBBC039 nuclei"` inside `omeroserver`, with a marker file per image so a re-run after a partial failure does not import duplicates.
 `omero import` ships in the server image and needs no importer service. Alternative: the BIOMERO.importer UI (more representative, but adds the importer and its conversion step).
 The walkthrough then follows the existing flow: select the dataset in OMERO.biomero, run the Cellpose workflow with the default settings, and open the resulting label images and ROIs. The expected output (labels per image) must be recorded from one real run; none is claimed here. Cite the dataset as the BBBC039 page asks (Caicedo et al., 2019, Nature Methods).
 
@@ -149,7 +148,7 @@ The walkthrough then follows the existing flow: select the dataset in OMERO.biom
 
 - OMERO.web listens on 4080 (`BIOMERO_WEB_HOST_PORT`); the devcontainer forwards it and opens it in the browser. The URL is `https://<codespace-name>-4080.app.github.dev`, private to the Codespace owner by default; leave it private.
   The demo has no HTTPS of its own (`OMERO_WEB_ENV=TEST`); the Codespaces proxy terminates TLS. Check that OMERO.web accepts the `app.github.dev` origin (Django CSRF trusted origins); this is a likely first failure. If so, set `CONFIG_omero_web_csrf__trusted__origins` in the override (unverified setting name).
-- Login: `root` / `omero` as in the README. Nothing secret is committed: the SSH key is generated inside the Codespace, the passwords are the repository's existing demo placeholders, and `demo.env` holds no secrets. Do not forward 4063/4064 publicly; OMERO.insight is not needed.
+- Login: `root` / `omero` as in the README. Nothing secret is committed: the SSH key is generated inside the Codespace, the passwords are the repository's existing demo placeholders, and `demo.env` holds no secrets. The compose files also publish 4063, 4064 and Slurm's 2222; the devcontainer sets `otherPortsAttributes.onAutoForward` to `ignore` so only 4080 is forwarded, with `notify` (not `openBrowser`), and `post-start.sh` prints the URL once OMERO.web answers. OMERO.insight is not needed.
 - Port 3000 (Metabase) is not started in the small variant.
 
 ## 6. Hosted public demo, for comparison
@@ -158,21 +157,23 @@ A hosted demo gives a one-click experience and no per-visitor quota, but we woul
 
 ## Open questions for the maintainer
 
-1. Is a 25 to 45 minute first start acceptable for a demo, given an 8-core minimum and 15 free hours per month?
+1. Is a 25 to 45 minute first start acceptable for a demo, given an 8-core minimum and about 14 free hours per month?
 2. May we spend one 8-core Codespace session (about 2 hours, 16 core-hours) to measure pull time, `docker stats` RAM and nested Apptainer?
 3. Is the Local-Slurm demo image (and a smaller CPU-only Cellpose image) worth building and publishing under `cellularimagingcf`?
 4. Should the demo use the importer (more representative, more RAM and nesting) or the `omero import` shortcut?
 5. Who carries prebuild storage if prebuilds help (repository owner storage and Actions minutes)?
 
-## Proposed follow-up stories
+## Proposed follow-up stories (under #151; the maintainer decides which to create)
+
+No issues were filed from this spike.
 
 1. **Measure in a real Codespace** (8-core): pull time, cold start, `docker stats`, nested Apptainer, OMERO.web through `app.github.dev`, whether a prebuild keeps the Docker-in-Docker image store. Update this page with n and ranges.
-2. **Local-Slurm demo image** with the pre-installed Cellpose workflow and scripts; release job and tags in NL-BIOMERO-Local-Slurm; use it in the local quickstart.
+2. **Local-Slurm demo image** with the pre-installed Cellpose workflow and scripts; release job and tags in NL-BIOMERO-Local-Slurm (which has no release yet: [NL-BIOMERO-Local-Slurm#3](https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm/issues/3)). It shortens the local quickstart, but the quickstart text itself is owned by [#154](https://github.com/NL-BioImaging/NL-BIOMERO/issues/154) (Quickstart from the latest release), which also tracks referencing Local-Slurm by release; this story only supplies the image. [#75](https://github.com/NL-BioImaging/NL-BIOMERO/issues/75) (rewrite of the installation instructions and compose scenarios, blocked) would absorb both later.
 3. **Small CPU-only Cellpose workflow image** (or smaller SIF) to cut the 5 GB pull.
-4. **Cellpose walkthrough** (item 6.3): user-guide page on BBBC039 with the expected output recorded from a real run.
-5. **Promote `.devcontainer/` out of experimental**: README link, administrator docs page, CSRF origin setting, pinned Local-Slurm ref, idle-timeout guidance.
+4. **Cellpose walkthrough** (FAIR item 6.3, already an item of #151): user-guide page on BBBC039 with the expected output recorded from a real run.
+5. **Promote `.devcontainer/codespaces-demo/` out of experimental**: README link, administrator docs page, CSRF origin setting, pin Local-Slurm to a release tag and image versions instead of the default branch and `:latest` (last pushed June 2025), idle-timeout guidance.
 6. **Decide on a hosted demo** only if the Codespaces start time proves unacceptable; start with a risk review.
 
 ## Files in this PR
 
-`.devcontainer/devcontainer.json`, `post-create.sh`, `post-start.sh`, `demo.env`, `docker-compose.codespaces.yml`: experimental, untested in a Codespace, not linked from the README.
+`.devcontainer/codespaces-demo/devcontainer.json`, `post-create.sh`, `post-start.sh`, `demo.env`, `docker-compose.codespaces.yml`: experimental, untested in a Codespace, not linked from the README. The config is a named, opt-in one: there is no `.devcontainer/devcontainer.json`, so "Create codespace" and "Reopen in Container" do not apply it by default; the picker offers it by name. `demo.env` only overrides demo flags on top of the repository `.env`, which keeps the pinned versions.
