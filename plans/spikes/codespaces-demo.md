@@ -167,7 +167,7 @@ A hosted demo gives a one-click experience and no per-visitor quota, but we woul
 
 No issues were filed from this spike.
 
-1. **Measure in a real Codespace** (8-core): pull time, cold start, `docker stats`, nested Apptainer, OMERO.web through `app.github.dev`, whether a prebuild keeps the Docker-in-Docker image store. Update this page with n and ranges.
+1. **Measure in a real Codespace** (8-core): pull time, cold start, `docker stats`, nested Apptainer, OMERO.web through `app.github.dev`, whether a prebuild keeps the Docker-in-Docker image store, and that the six separate `omero import -T "Dataset:name:BBBC039 nuclei"` runs land in one dataset (not six). Update this page with n and ranges.
 2. **Local-Slurm demo image** with the pre-installed Cellpose workflow and scripts; release job and tags in NL-BIOMERO-Local-Slurm (which has no release yet: [NL-BIOMERO-Local-Slurm#3](https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm/issues/3)). It shortens the local quickstart, but the quickstart text itself is owned by [#154](https://github.com/NL-BioImaging/NL-BIOMERO/issues/154) (Quickstart from the latest release), which also tracks referencing Local-Slurm by release; this story only supplies the image. [#75](https://github.com/NL-BioImaging/NL-BIOMERO/issues/75) (rewrite of the installation instructions and compose scenarios, blocked) would absorb both later.
 3. **Small CPU-only Cellpose workflow image** (or smaller SIF) to cut the 5 GB pull.
 4. **Cellpose walkthrough** (FAIR item 6.3, already an item of #151): user-guide page on BBBC039 with the expected output recorded from a real run.

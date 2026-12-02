@@ -14,20 +14,24 @@ COMPOSE=(docker compose --env-file .env --env-file "$HERE/demo.env"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-# retry <tries> <sleep seconds> <description> <command...>: bounded wait, non-zero exit with a message.
+# retry <tries> <sleep seconds> <description> <command...>: bounded wait. On timeout it prints the
+# failing command's last stderr and the logs chosen by LOGS_CMD (a command string, default: the
+# NL-BIOMERO compose logs; set LOGS_CMD="docker logs --tail 20 slurmctld" for Slurm waits), then exits non-zero.
 retry() {
   local tries=$1 pause=$2 what=$3; shift 3
-  local i
+  local i err
   for ((i = 1; i <= tries; i++)); do
-    if "$@" >/dev/null 2>&1; then return 0; fi
+    if err=$("$@" 2>&1 >/dev/null); then return 0; fi
     sleep "$pause"
   done
-  "${COMPOSE[@]}" logs --tail 20 >&2 || true  # last log lines for the diagnosis
+  echo "Last error: $(printf '%s' "$err" | tail -n 3)" >&2
+  echo "--- logs ---" >&2
+  if [ -n "${LOGS_CMD:-}" ]; then bash -c "$LOGS_CMD" >&2 || true; else "${COMPOSE[@]}" logs --tail 20 >&2 || true; fi
   die "timed out after $((tries * pause))s waiting for: $what"
 }
 
 (cd "$SLURM_DIR" && docker compose -f docker-compose-from-dockerhub.yml up -d)
-retry 30 4 "slurmctld authorized_keys" docker exec slurmctld test -f /home/slurm/.ssh/authorized_keys
+LOGS_CMD="docker logs --tail 20 slurmctld" retry 30 4 "slurmctld authorized_keys" docker exec slurmctld test -f /home/slurm/.ssh/authorized_keys
 docker exec slurmctld bash -c \
   "chown -R slurm:slurm /home/slurm/.ssh && chmod 700 /home/slurm/.ssh && chmod 600 /home/slurm/.ssh/authorized_keys"
 
@@ -60,9 +64,11 @@ fi
 
 # Final checks: OMERO.web answers and the worker reaches Slurm over SSH.
 retry 30 10 "OMERO.web on port 4080" curl -fsS -o /dev/null http://localhost:4080/webclient/login/
-retry 12 10 "SSH from biomeroworker to localslurm and sinfo" \
-  docker exec biomeroworker ssh -o BatchMode=yes localslurm /usr/bin/sinfo
-echo "Slurm nodes:"; docker exec biomeroworker ssh -o BatchMode=yes localslurm /usr/bin/sinfo
+# The worker has no container_name: address it as a compose service.
+LOGS_CMD="docker logs --tail 20 slurmctld" retry 12 10 "SSH from biomeroworker to localslurm and sinfo" \
+  "${COMPOSE[@]}" exec -T biomeroworker ssh -o BatchMode=yes localslurm /usr/bin/sinfo
+echo "Slurm nodes:"
+"${COMPOSE[@]}" exec -T biomeroworker ssh -o BatchMode=yes localslurm /usr/bin/sinfo
 
 if [ -n "${CODESPACE_NAME:-}" ]; then
   URL="https://${CODESPACE_NAME}-4080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
