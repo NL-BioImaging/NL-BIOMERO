@@ -47,26 +47,27 @@ For Ubuntu/Linux deployments (with SSL support), see our dedicated guide:
 
 ---
 
-## Quickstart (Windows)
+## Quickstart
 
 **Note**: This quickstart is based on Windows Docker Desktop and uses `host.docker.internal` to communicate between local clusters. Linux users should refer to the [Ubuntu/Linux guide](https://nl-bioimaging.github.io/NL-BIOMERO/latest/sysadmin/linux-deployment.html).
 
 ### 0. Prerequisites
 
 - Docker Desktop
-- Git for Windows
+- Git (Git for Windows on Windows)
 - a SSH keypair (@ ~/.ssh/id_rsa)
-- Powershell
+- a terminal: bash (Linux, macOS, WSL) or PowerShell (Windows)
 
-Then do all these steps in Powershell:
+All commands below run unchanged in bash and PowerShell (paths use `/`, which
+both accept), except where a bash and a PowerShell variant are shown.
 
 ### 1. Get the latest release
 Install a released, tested version, not `master`. Either download and unzip the
 source of the [latest release](https://github.com/NL-BioImaging/NL-BIOMERO/releases/latest)
-and open the unzipped folder in PowerShell, or clone its tag (use the tag shown
+and open a terminal in the unzipped folder, or clone its tag (use the tag shown
 on that page for `<tag>`):
 
-```powershell
+```bash
 git clone --branch <tag> --depth 1 https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 ```
@@ -79,7 +80,7 @@ refer to this folder as your NL-BIOMERO folder.
 ### 2. Configure Environment
 First, customize your environment file `.env`:
 
-```powershell
+```bash
 # Edit .env with your secure passwords and configuration
 # Edit web/slurm-config.ini if you need different BIOMERO settings
 # Toggle UI components (both default to TRUE):
@@ -138,22 +139,22 @@ details.
 ### 3. Setup Slurm Connection (Optional)
 For local testing with a containerized Slurm cluster:
 
-```powershell
+```bash
 # Setup local Slurm cluster next to your NL-BIOMERO folder
-Push-Location ..
+pushd ..
 git clone https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm
 cd NL-BIOMERO-Local-Slurm
 # (or use NL-BIOMERO-Local-Slurm-GPU for GPU support on WSL2/Docker Desktop:
 #  https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO-Local-Slurm-GPU)
 cp ~/.ssh/id_rsa.pub .
-docker-compose -f .\docker-compose-from-dockerhub.yml up -d --build
-Pop-Location
+docker-compose -f docker-compose-from-dockerhub.yml up -d --build
+popd
 ```
 
 ### 4. Configure SSH Access
 Test Slurm connectivity:
 
-```powershell
+```bash
 # from your host machine:
 ssh -i ~/.ssh/id_rsa -p 2222 -o StrictHostKeyChecking=no slurm@localhost
 # or from inside your biomeroworker container:
@@ -163,14 +164,21 @@ exit
 
 If successful, create an SSH alias:
 
+Append it to your SSH config (do not overwrite an existing one). In bash:
+
+```bash
+cat ssh.config.example >> ~/.ssh/config
+```
+
+In PowerShell:
+
 ```powershell
-# append (do not overwrite an existing ~/.ssh/config)
 Get-Content ssh.config.example | Add-Content ~/.ssh/config
 ```
 
 If not successful, try forcing ownership and permissions (and then try ssh again):
 
-```powershell
+```bash
 # from your host machine:
 docker exec -it slurmctld bash -c "chown -R slurm:slurm /home/slurm/.ssh && chmod 700 /home/slurm/.ssh && chmod 600 /home/slurm/.ssh/authorized_keys" 
 ```
@@ -178,23 +186,23 @@ docker exec -it slurmctld bash -c "chown -R slurm:slurm /home/slurm/.ssh && chmo
 ### 5. Deploy NL-BIOMERO
 Launch the full stack from the images pinned in `.env`:
 
-```powershell
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml pull
+```bash
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml pull
 # wait ~10 min for download
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml up -d
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml up -d
 ```
 
 Monitor the deployment (exit with CTRL + C):
 
-```powershell
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml logs -f
+```bash
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml logs -f
 ```
 
 Verify the alias works:
 
-```powershell
+```bash
 # go inside your biomeroworker container:
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml exec biomeroworker bash
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml exec biomeroworker bash
 
 # from inside your biomeroworker container:
 ssh localslurm
