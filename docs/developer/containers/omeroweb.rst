@@ -191,14 +191,14 @@ You can customize the OMERO.web login page without rebuilding the container by m
 
 **Example: Custom Institution Banner**
 
-Mount your custom banner image to replace the default AmsterdamUMC logo:
+Mount your own banner image (here ``your-banner.png``, which you supply) to replace the default NL-BioImaging banner:
 
 .. code-block:: yaml
 
    services:
      omeroweb:
        volumes:
-         - "../web/local_omeroweb_edits/pretty_login/login_page_images/bioimaging.png:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/AmsterdamUMC-logo.png:ro"
+         - "../web/your-banner.png:/opt/omero/web/venv3/lib/python3.12/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/nl-bioimaging-banner.png:ro"
 
 **Example: Custom Footer Images**
 
