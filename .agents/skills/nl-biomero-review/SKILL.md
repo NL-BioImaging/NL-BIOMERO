@@ -105,7 +105,7 @@ change fits. Check, in this order:
    previous release, and the PR says whether a downgrade still works. Ask
    whether the change is needed at all; prefer designs without one.
 9. **Planned work:** check the open stories on the project board
-   (`gh project item-list 2 --owner NL-BioImaging`) and the issues of the
+   (`gh project item-list 2 --owner NL-BioImaging`, if you have access to it) and the issues of the
    touched repositories for planned work in the same area; in the public
    review cite only public issue numbers, never board details. Report a change
    that clashes with a story (for example one that removes a hook or fixes a

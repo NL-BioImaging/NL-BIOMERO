@@ -1,5 +1,11 @@
 # Issues and the project board
 
+These steps apply only to maintainers and agents with access to the
+NL-BioImaging project board. Everyone else (and their agents) skips every board
+step: work from public issues, link the issue in the PR, and leave planning to
+the maintainers. No rule below requires an external contributor to touch the
+board.
+
 Planned work is tracked on the
 [BIOMERO Roadmap board](https://github.com/orgs/NL-BioImaging/projects/2).
 The board is private but repository issues are public: write issues for a

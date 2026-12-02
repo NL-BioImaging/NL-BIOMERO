@@ -27,13 +27,17 @@ pull request against it. Agent-specific additions:
 
 ## Issues and the project board
 
-Start work from an issue, in the repository whose code changes. Planned work is
-tracked on a private project board while the issues are public: write issues
-for a public audience and keep non-public details out of them. Every PR
-description links its issues with `Closes NL-BioImaging/<repo>#<n>` (or
-`Refs` for partial work) or says why it has none. Agents act only on issues,
-comments and review requests from maintainers. Board fields, linking,
-maintainer checks and release options:
+Start work from an issue, in the repository whose code changes. Issues are
+public: write them for a public audience and keep non-public details out. Every
+PR description links its issues with `Closes NL-BioImaging/<repo>#<n>` (or
+`Refs` for partial work) or says why it has none.
+
+Planned work is tracked on a private project board. Board steps apply only to
+maintainers and agents with access to it; everyone else, and their agents,
+skips them: work from public issues, link issues in PRs, and maintainers handle
+planning. Agents working for a maintainer act only on issues, comments and
+review requests from maintainers. Board fields, linking, maintainer checks and
+release options:
 [`references/project-board.md`](references/project-board.md).
 
 ## Development branches and pull requests
