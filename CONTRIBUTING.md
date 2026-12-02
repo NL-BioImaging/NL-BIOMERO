@@ -64,6 +64,12 @@ it will follow our style and process and add the tests. Whoever opens the pull
 request is accountable for it: you understand the change and can explain it.
 Never paste credentials or non-public data into an AI tool.
 
+The skills also contain procedures for maintainers, such as planning on the
+private NL-BioImaging project board and releases. Those steps apply only to
+maintainers (and their agents) with access to that board; everyone else, and
+their agents, skips them: work from public issues, link the issue in your pull
+request, and maintainers handle planning and releases.
+
 ## Code style
 
 Reviewers check every pull request against these principles. Readable code is
@@ -234,6 +240,15 @@ style; reviewers comment on deviations.
 - READMEs and user documentation do not state component versions (no `>=`
   floors, never prereleases): they are for users, and the release pins define
   which versions work together. Say what is needed, not which version has it.
+- Every NL-BIOMERO component's README points back to the starting point.
+  Directly under the title (after its badge line, if any), put the BIOMERO 2.0
+  banner exactly as the other components have it:
+
+  > 🚀 **This package is part of <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** — For complete deployment and FAIR infrastructure setup, start with the [**NL-BIOMERO Documentation**](https://nl-bioimaging.github.io/NL-BIOMERO/) 📖
+
+  and add a new component to the front page of the NL-BIOMERO documentation
+  (`docs/index.rst`: version badge, repository link and licence), so readers
+  find every component from one place.
 - Document every file BIOMERO writes (sidecars, manifests, markers,
   journals) in the file reference (NL-BIOMERO
   `docs/developer/biomero-files.md`), so someone who finds such a file can
