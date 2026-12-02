@@ -13,3 +13,6 @@ Dockerfile text eol=lf
 
 *.db binary
 *.svg binary
+# Citation metadata (codemeta.json is generated from CITATION.cff)
+CITATION.cff text eol=lf
+codemeta.json text eol=lf
