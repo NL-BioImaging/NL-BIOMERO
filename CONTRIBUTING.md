@@ -7,10 +7,14 @@ Thanks for helping! This guide applies to all NL-BIOMERO repositories:
 [OMERO.biomero](https://github.com/NL-BioImaging/OMERO.biomero),
 [BIOMERO.importer](https://github.com/NL-BioImaging/BIOMERO.importer),
 [BIOMERO.shallower](https://github.com/NL-BioImaging/BIOMERO.shallower),
-[biomero-schema](https://github.com/NL-BioImaging/biomero-schema) and
-[BIOMERO.ZarrViewer](https://github.com/NL-BioImaging/BIOMERO.ZarrViewer).
-Each repository's own `CONTRIBUTING.md` (where it has one) adds its setup and
-test commands.
+[biomero-schema](https://github.com/NL-BioImaging/biomero-schema),
+[BIOMERO.ZarrViewer](https://github.com/NL-BioImaging/BIOMERO.ZarrViewer),
+[OMERO.forms](https://github.com/NL-BioImaging/OMERO.forms),
+[NL-BIOMERO-Local-Slurm](https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm) and
+[biomero-converter](https://github.com/NL-BioImaging/biomero-converter).
+A repository may add its own `CONTRIBUTING.md` with its setup and test
+commands; until it does, find how to build and test in its `README.md` and
+`AGENTS.md`.
 
 ## TL;DR
 
@@ -18,11 +22,14 @@ test commands.
   with `Closes #<n>` in the description.
 - Add or update tests with every fix and feature; CI must pass, and coverage
   should go up, not down.
+- Follow the [code style](#code-style) below; AI agents can apply it for you.
 - Every pull request gets an independent review, then a maintainer approves
   and merges it.
 - AI agents are welcome and encouraged; you are accountable for what you
   submit.
 - Releases are cut by maintainers; the GitHub release tag is the version.
+- Your contribution is licensed under the licence of the repository you
+  contribute to (see the [table](#licence-of-contributions)); there is no CLA.
 
 ## Issues and questions
 
@@ -38,8 +45,8 @@ the issue. Questions about using BIOMERO are welcome on the
    open the pull request ready for review. One pull request covers one piece
    of functionality in one repository; logging, readability fixes and tests
    for that functionality belong in the same pull request.
-2. CI runs the tests and reports lint findings and coverage on the pull
-   request.
+2. CI runs on the pull request and must pass; where configured (currently
+   biomero) it also reports lint findings and coverage.
 3. An independent reviewer (a colleague or an AI agent that did not write the
    change) posts a review on the pull request; the author resolves every
    blocking and should-fix point.
@@ -113,12 +120,13 @@ is a requirement, not polish.
   reusing `matches[0]`; store a repeated expression once in a named variable.
   Give non-trivial commands and queries a named variable before running them.
 - Define every name that scripts and components call each other by once, in
-  core `biomero.constants`: script parameter and output names, launcher
-  parameters, file names, namespaces. Scripts, the NL-BIOMERO processor and
-  OMERO.biomero address each other's parameters by these string names, and
-  `biomero.constants` exists to give them one place to reference. Never repeat
-  such a name as a string literal; reviewers flag every literal that names
-  another script's or component's parameter, output or key. biomero-schema
+  the `biomero.constants` module of the biomero core library: script
+  parameter and output names, launcher parameters, file names, namespaces.
+  Scripts, the NL-BIOMERO processor and OMERO.biomero address each other's
+  parameters by these names as plain strings, so `biomero.constants` gives them
+  one place to look them up. Never repeat such a name as a string literal in
+  your code; import the constant instead. Reviewers flag every literal that
+  names another script's or component's parameter, output or key. biomero-schema
   holds cross-component data models. Copies kept in step by a test still
   drift.
 - Do not hardcode values that may change, such as versions, contract numbers,
@@ -129,8 +137,8 @@ is a requirement, not polish.
   it is passed down from the public entry point; a parameter no caller can
   reach is dead code.
 - Comment what a reader cannot infer: why a branch exists, and what an
-  unfamiliar tool or system call does (for example `flock`) and whether its
-  availability is checked at setup.
+  unfamiliar tool or system call does (for example `flock`, the Linux file-locking
+  command) and whether its availability is checked at setup.
 - Log every decision. Each branch that chooses a path (enabled or disabled,
   reuse or fresh, keep or remove, retry or fail, local or remote) logs what it
   decided and why, at least at DEBUG; actions that change or delete data, or
@@ -150,9 +158,9 @@ is a requirement, not polish.
   refactoring or style must not change behavior; list any deliberate change in
   the description.
 - Start every source file with the licence header used by its repository,
-  naming the licence in `LICENSE`: Apache-2.0 (BIOMERO core), GNU GPL
-  version 2 (biomero-scripts) or BSD 2-Clause (NL-BIOMERO). A new file
-  carries the year it was written and points to the existing `LICENSE` file.
+  naming the licence in the repository's `LICENSE` file (see the
+  [table](#licence-of-contributions)). A new file carries the year it was
+  written and points to the existing `LICENSE` file.
 
 ### Python
 
@@ -235,16 +243,16 @@ style; reviewers comment on deviations.
 
 ### Finish what you release
 
-Code added since the last stable release must meet these rules before that
-release ships; review findings on it are fixed in the release, not deferred to
-a quick patch release. A stable release should mean that its new features and
-support can be relied on.
+Code added since the last stable release must meet these rules before the next
+stable release ships; fix review findings before that release instead of
+deferring them to a quick patch release. A stable release should mean that its
+new features can be relied on.
 
 ## Releases and versions
 
-Maintainers publish GitHub releases; the tag sets the version (no version
-numbers in source files). Dependencies are pinned exactly so every build is
-reproducible.
+Maintainers publish GitHub releases. Python packages derive their version from
+the release tag, so do not write version numbers in source files. Releases pin
+the component versions they ship with, so every build is reproducible.
 
 ## Licence of contributions
 
@@ -254,10 +262,24 @@ right to submit it, including any rights of your employer. There is no
 contributor licence agreement. Contributions to upstream OME repositories
 follow OME's own rules, including its CLA.
 
+| Repository | Purpose | Licence |
+| --- | --- | --- |
+| NL-BIOMERO | Docker Compose demonstration stack and images | BSD 2-Clause |
+| biomero | Python library connecting OMERO and Slurm (analyzer) | Apache-2.0 |
+| biomero-scripts | OMERO scripts used with BIOMERO | GPL-2.0 |
+| OMERO.biomero | OMERO.web plugin for uploads and workflows | AGPL-3.0 |
+| BIOMERO.importer | Automatic import of datasets | GPL-2.0 |
+| BIOMERO.shallower | OME-Zarr normalization library and container | Apache-2.0 |
+| biomero-schema | Specification for BIOMERO workflows | Apache-2.0 |
+| BIOMERO.ZarrViewer | OME-Zarr viewer extension | AGPL-3.0 |
+| OMERO.forms | OMERO.web extension for metadata input and provenance | AGPL-3.0 |
+| NL-BIOMERO-Local-Slurm | Local Slurm cluster for the demo | MIT |
+| biomero-converter | Converts images to OME-TIFF and OME-Zarr | Apache-2.0 |
+
 ## Credit
 
 Contributors are credited in the git history and release notes; the software
-is cited via `CITATION.cff` and Zenodo. Papers about NL-BIOMERO are
+is cited via `CITATION.cff` (where a repository has one) and Zenodo. Papers about NL-BIOMERO are
 coordinated by NL-BioImaging, the consortium behind this organisation.
 Authorship is decided per paper following common scientific criteria
 ([ICMJE](https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html)):
