@@ -66,7 +66,7 @@ For quick development setup on Windows with Docker Desktop:
 4. **Access**: OMERO.web through Nginx at http://localhost:4080
 
 .. seealso::
-   **📖 Complete Setup Instructions**: See the `main README <https://github.com/NL-BioImaging/NL-BIOMERO>`_ for detailed Windows setup steps, including SSH configuration and local SLURM cluster setup for testing.
+   **📖 Complete Setup Instructions**: See the `main README <https://github.com/NL-BioImaging/NL-BIOMERO>`_ for the Windows setup from the latest release (published images, no build), including SSH configuration and local SLURM cluster setup for testing. The steps above build from ``master`` instead.
 
 Container Management
 --------------------
