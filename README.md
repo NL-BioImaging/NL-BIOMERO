@@ -60,13 +60,19 @@ For Ubuntu/Linux deployments (with SSL support), see our dedicated guide:
 
 Then do all these steps in Powershell:
 
-### 1. Clone and Setup
-Clone this repository locally:
+### 1. Get the latest release
+Install a released, tested version, not `master`. Either download and unzip the
+source of the [latest release](https://github.com/NL-BioImaging/NL-BIOMERO/releases/latest),
+or clone its tag (use the tag shown on that page for `<tag>`):
 
 ```bash
-git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+git clone --branch <tag> --depth 1 https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 ```
+
+The released images are pulled from Docker Hub, so no submodules are needed
+(a release zip has none). To build from source instead, see
+[Building from source](#building-from-source).
 
 ### 2. Configure Environment
 First, customize your environment file `.env`:
@@ -135,6 +141,7 @@ For local testing with a containerized Slurm cluster:
 cd ..
 git clone https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm
 cd NL-BIOMERO-Local-Slurm
+# (no release yet: this is its default branch; use its latest release once published)
 # (or use NL-BIOMERO-Local-Slurm-GPU for GPU support on WSL2/Docker Desktop:
 #  https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO-Local-Slurm-GPU)
 cp ~/.ssh/id_rsa.pub .
@@ -167,40 +174,25 @@ docker exec -it slurmctld bash -c "chown -R slurm:slurm /home/slurm/.ssh && chmo
 ```
 
 ### 5. Deploy NL-BIOMERO
-Launch the full stack:
+Launch the full stack from the images pinned in `.env`:
 
 ```bash
-# For development (with local builds)
-docker-compose build --no-cache
-# Then run in the background
-docker-compose up -d
-
-# OR 
-
-# For production (using pre-built images)
 docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml pull
 # wait ~10 min for download
 docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml up -d
 ```
 
-Monitor the deployment:
+Monitor the deployment (exit with CTRL + C):
 
 ```bash
-docker-compose logs -f
-
-# OR
-
 docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml logs -f
 ```
-Exit w/ CTRL + C
 
 Verify the alias works:
 
 ```bash
 # go inside your biomeroworker container:
-docker-compose exec biomeroworker bash
-# OR
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml exec biomeroworker bash 
+docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml exec biomeroworker bash
 
 # from inside your biomeroworker container:
 ssh localslurm
@@ -352,6 +344,21 @@ More details in [web/README.md](web/README.md).
 ---
 
 ## � Development
+
+### Building from source
+
+To change NL-BIOMERO itself, clone `master` with its submodules and build the
+images locally with `docker-compose.yml`:
+
+```bash
+git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+cd NL-BIOMERO
+docker-compose build --no-cache
+docker-compose up -d
+```
+
+`master` can contain unreleased changes. See the
+[development setup](https://nl-bioimaging.github.io/NL-BIOMERO/latest/sysadmin/development-setup.html).
 
 ### Building Documentation
 
