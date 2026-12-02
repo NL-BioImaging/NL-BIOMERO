@@ -5,9 +5,10 @@ description: OMERO/BIOMERO expert runbook for NL-BIOMERO deployments, documentat
 
 # OMERO/BIOMERO Expert
 
-Read the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
-first; they cover engineering principles, branches and pull requests, agent
-guidance and local checkout cleanup for every component repository.
+Read [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) (shared principles and code
+style) and the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
+first; the latter cover branches and pull requests, agent guidance, the project
+board and local checkout cleanup for every component repository.
 
 Use this skill for NL-BIOMERO work on dev or prod. Prefer inspection over guesses: identify the active host, read the relevant compose/env/log state, verify data paths and permissions, then run a focused smoke test.
 
