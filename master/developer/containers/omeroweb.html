@@ -196,7 +196,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/slurm-integration.html#deployment-specific-examples">Deployment-Specific Examples</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../sysadmin/slurm-integration.html#local-development-docker-compose">Local Development (docker-compose)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sysadmin/slurm-integration.html#local-development-building-from-source">Local Development (building from source)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/slurm-integration.html#production-podman-with-secrets">Production (Podman with Secrets)</a></li>
 </ul>
 </li>
@@ -1025,11 +1025,11 @@ the UUIDs submitted to the script.</p>
 <h3>Customizing Login Page with Volume Mounts<a class="headerlink" href="#customizing-login-page-with-volume-mounts" title="Permalink to this heading"></a></h3>
 <p>You can customize the OMERO.web login page without rebuilding the container by mounting custom files over the default ones. This is particularly useful for branding and institutional customization.</p>
 <p><strong>Example: Custom Institution Banner</strong></p>
-<p>Mount your custom banner image to replace the default AmsterdamUMC logo:</p>
+<p>Mount your own banner image (here <code class="docutils literal notranslate"><span class="pre">your-banner.png</span></code>, which you supply) to replace the default NL-BioImaging banner:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">omeroweb</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"../web/local_omeroweb_edits/pretty_login/login_page_images/bioimaging.png:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/AmsterdamUMC-logo.png:ro"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"../web/your-banner.png:/opt/omero/web/venv3/lib/python3.12/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/nl-bioimaging-banner.png:ro"</span>
 </pre></div>
 </div>
 <p><strong>Example: Custom Footer Images</strong></p>

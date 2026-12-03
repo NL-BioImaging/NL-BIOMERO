@@ -328,10 +328,12 @@ Your SLURM service account needs:
 
 ## Deployment-Specific Examples
 
-### Local Development (docker-compose)
+### Local Development (building from source)
+
+For the released, pre-built stack, follow the Quickstart in the main README instead.
 
 ```bash
-# Clone and setup as per main README
+# Clone master with submodules and build locally (see "Building from source" in the main README)
 git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 
@@ -345,7 +347,7 @@ docker-compose -f docker-compose-from-dockerhub.yml up -d --build
 
 # Back to NL-BIOMERO
 cd ../NL-BIOMERO
-cp ssh.config.example ~/.ssh/config
+cat ssh.config.example >> ~/.ssh/config   # appends; keeps an existing config
 docker-compose up -d
 ```
 

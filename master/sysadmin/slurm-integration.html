@@ -561,7 +561,7 @@ window.addEventListener("load", load);
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#deployment-specific-examples">Deployment-Specific Examples</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#local-development-docker-compose">Local Development (docker-compose)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#local-development-building-from-source">Local Development (building from source)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#production-podman-with-secrets">Production (Podman with Secrets)</a></li>
 </ul>
 </li>
@@ -1516,9 +1516,10 @@ iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> 
 </section>
 <section id="deployment-specific-examples">
 <h2>Deployment-Specific Examples<a class="headerlink" href="#deployment-specific-examples" title="Permalink to this heading"></a></h2>
-<section id="local-development-docker-compose">
-<h3>Local Development (docker-compose)<a class="headerlink" href="#local-development-docker-compose" title="Permalink to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Clone and setup as per main README</span>
+<section id="local-development-building-from-source">
+<h3>Local Development (building from source)<a class="headerlink" href="#local-development-building-from-source" title="Permalink to this heading"></a></h3>
+<p>For the released, pre-built stack, follow the Quickstart in the main README instead.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Clone master with submodules and build locally (see "Building from source" in the main README)</span>
 git<span class="w"> </span>clone<span class="w"> </span>--recursive<span class="w"> </span>https://github.com/NL-BioImaging/NL-BIOMERO.git
 <span class="nb">cd</span><span class="w"> </span>NL-BIOMERO
 
@@ -1532,7 +1533,7 @@ docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose-f
 
 <span class="c1"># Back to NL-BIOMERO</span>
 <span class="nb">cd</span><span class="w"> </span>../NL-BIOMERO
-cp<span class="w"> </span>ssh.config.example<span class="w"> </span>~/.ssh/config
+cat<span class="w"> </span>ssh.config.example<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.ssh/config<span class="w">   </span><span class="c1"># appends; keeps an existing config</span>
 docker-compose<span class="w"> </span>up<span class="w"> </span>-d
 </pre></div>
 </div>

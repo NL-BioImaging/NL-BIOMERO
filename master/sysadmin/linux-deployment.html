@@ -196,7 +196,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="slurm-integration.html#deployment-specific-examples">Deployment-Specific Examples</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#local-development-docker-compose">Local Development (docker-compose)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#local-development-building-from-source">Local Development (building from source)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#production-podman-with-secrets">Production (Podman with Secrets)</a></li>
 </ul>
 </li>
@@ -975,7 +975,8 @@ METABASE_SECRET_KEY=...
 <hr class="docutils" />
 <section id="quick-start-ubuntu">
 <h3>✅ Quick Start (Ubuntu)<a class="headerlink" href="#quick-start-ubuntu" title="Permalink to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO.git<span class="w"> </span>/opt/omero/NL-BIOMERO
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># use the tag of the latest release: https://github.com/NL-BioImaging/NL-BIOMERO/releases/latest</span>
+git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>&lt;tag&gt;<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/NL-BioImaging/NL-BIOMERO.git<span class="w"> </span>/opt/omero/NL-BIOMERO
 
 <span class="c1"># Prepare .env with secure values</span>
 nano<span class="w"> </span>/opt/omero/.env

@@ -196,7 +196,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="slurm-integration.html#deployment-specific-examples">Deployment-Specific Examples</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#local-development-docker-compose">Local Development (docker-compose)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#local-development-building-from-source">Local Development (building from source)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slurm-integration.html#production-podman-with-secrets">Production (Podman with Secrets)</a></li>
 </ul>
 </li>
@@ -901,7 +901,8 @@
 <li><p>No existing OMERO data required</p></li>
 </ul>
 <p><strong>Usage</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose-from-dockerhub.yml<span class="w"> </span>up<span class="w"> </span>-d
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># from the NL-BIOMERO root folder; images are pinned in .env</span>
+docker-compose<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>-f<span class="w"> </span>deployment_scenarios/docker-compose-from-dockerhub.yml<span class="w"> </span>up<span class="w"> </span>-d
 </pre></div>
 </div>
 </section>
