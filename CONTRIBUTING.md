@@ -256,6 +256,25 @@ style; reviewers comment on deviations.
   remove. Adding, moving or removing a file updates that reference in the same
   change.
 
+### FAIR research software
+
+Every NL-BIOMERO repository meets a FAIR baseline, following the
+[FAIR toolbox framework](https://fair-toolbox.github.io/framework/):
+
+- a licence that GitHub detects;
+- `CITATION.cff` and `codemeta.json`;
+- a README with the BIOMERO 2.0 banner (see [Documentation](#documentation)),
+  a "How to cite" section and a [repostatus.org](https://www.repostatus.org/)
+  badge;
+- tagged releases archived on Zenodo;
+- CI tests that must pass before anything is published;
+- `CONTRIBUTING.md` and `AGENTS.md`;
+- an entry on the Research Software Directory and bio.tools where it fits.
+
+A new repository starts with all of it. When you work in an existing
+repository and notice a gap, fix it in a separate small pull request or file
+an issue, as the boy scout rule in the [principles](#principles) asks.
+
 ### Finish what you release
 
 Code added since the last stable release must meet these rules before the next
