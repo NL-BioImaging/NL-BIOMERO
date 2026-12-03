@@ -60,9 +60,13 @@ The key mappings are:
    * - Bilayers type
      - biomero-schema type
      - Notes
-   * - ``image``, ``file``, ``array``
-     - ``image`` / ``file`` / ``array``
+   * - ``image``
+     - ``image``
      - Treated as server-managed (see below). Never shown to the user.
+   * - ``file``, ``array``, ``measurement``, ``executable`` (inputs)
+     - same type, marked ``file-attachment``
+     - The user picks an OMERO file annotation in the script UI; BIOMERO
+       transfers it to the cluster (see :ref:`bilayers-file-inputs`).
    * - ``integer``
      - ``integer``
      - Maps to ``omero.scripts.Int``.
@@ -95,9 +99,10 @@ and output directories. BIOMERO reads those flags directly from the descriptor a
 injects the correct Slurm paths at job submission time — the user never sees or
 configures them.
 
-**Input directories** — ``inputs`` entries with ``type: image``, ``file``, ``array``,
-``measurement``, or ``executable`` that are **not optional** are automatically wired to
-``$DATA_PATH/data/in``.  Their ``cli_tag`` becomes the ``INPARAMS`` block in the Slurm
+**Input directories** — ``inputs`` entries with ``type: image`` that are **not optional**
+are automatically wired to ``$DATA_PATH/data/in``.  Inputs of type ``file``, ``array``,
+``measurement`` or ``executable`` are not wired this way; they are file inputs (see
+:ref:`bilayers-file-inputs`).  Their ``cli_tag`` becomes the ``INPARAMS`` block in the Slurm
 job script.
 
 **Output directories** — ``outputs`` entries with a ``cli_tag`` are automatically wired
@@ -126,20 +131,29 @@ override it.
 
 **What BIOMERO sends and receives** — when a job runs, BIOMERO exports the
 user-selected images from OMERO to ``$DATA_PATH/data/in`` in the format declared by
-the descriptor (TIFF, OME-Zarr, Zarr plate, …) and passes that path to every ``inputs``
-entry.  Results are collected from ``$DATA_PATH/data/out``, which is the path passed to
-every ``outputs`` entry and every ``output_dir_set`` parameter.  All required ``inputs``
-entries share the same ``data/in`` directory; all outputs share ``data/out``.
+the descriptor (TIFF, OME-Zarr, Zarr plate, …) and passes that path to every required
+``image`` input.  Results are collected from ``$DATA_PATH/data/out``, which is the path
+passed to every ``outputs`` entry and every ``output_dir_set`` parameter.  All required
+``image`` inputs share the same ``data/in`` directory; all outputs share ``data/out``.
 
 For OME-Zarr workflows, the directory contains a conventional OME-Zarr rather
 than a BIOMERO-specific interchange format. See :doc:`zarr-workflow-development`
 for the image and label data contract.
 
-.. note::
-   Extra files such as model weights or CSV files are not yet supported as inputs.
-   For now, workflows that need additional files should either download them at runtime
-   or package them inside the container image.  Support for sending non-image files
-   from OMERO (e.g. attachments) to the workflow will be added in a future release.
+.. _bilayers-file-inputs:
+
+File Inputs (model weights, CSVs, …)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Inputs of type ``file``, ``array``, ``measurement`` or ``executable`` are supported.
+They appear in the OMERO script UI as a file-annotation input (a required one must
+be filled in; an optional one may be left empty).  Before submitting the job,
+``SLURM_Run_Workflow`` runs the ``_SLURM_File_Transfer.py`` script (from
+biomero-scripts, which must be installed) for each selected annotation.  It
+downloads the file from OMERO, checks its extension against the input's ``format``
+list, and uploads it to ``{slurm_data_path}/{job folder}/data/in/p<N>/``.  The
+directory of the transferred file is then passed as the input's ``cli_tag`` value,
+so the workflow finds the file there.  If ``_SLURM_File_Transfer.py`` is not
+installed, the transfer is skipped with a warning.
 
 Parameter Choices (radio / dropdown)
 --------------------------------------
@@ -225,11 +239,11 @@ Adding a Bilayers Workflow to Your BIOMERO Instance
 -----------------------------------------------------
 
 The process is the same as for BIAFLOWS workflows — register the GitHub repository
-URL via the OMERO.biomero admin UI or in ``slurm-config.ini`` under ``[workflows]``:
+URL via the OMERO.biomero admin UI or in ``slurm-config.ini`` under ``[WORKFLOWS]`` (the legacy ``[MODELS]`` section is read too):
 
 .. code-block:: ini
 
-   [workflows]
+   [WORKFLOWS]
    W_MyWorkflow = https://github.com/myorg/W_MyWorkflow
 
 BIOMERO will auto-detect the ``config.yaml`` (or ``descriptor.yaml`` / ``descriptor.json``),
@@ -249,7 +263,7 @@ GitHub file URL as the workflow value:
 
 .. code-block:: ini
 
-   [workflows]
+   [WORKFLOWS]
    W_MyWorkflow_Bilayers  = https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config.yaml
    W_MyWorkflow_BIAFLOWS  = https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/descriptor.json
 
@@ -271,7 +285,7 @@ registers it as a normal workflow.
 
   .. code-block:: ini
 
-     [workflows]
+     [WORKFLOWS]
      W_MyWorkflow           = https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config.yaml
      W_MyWorkflow_Plate     = https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config_plate.yaml
 
@@ -280,7 +294,7 @@ registers it as a normal workflow.
 
   .. code-block:: ini
 
-     [workflows]
+     [WORKFLOWS]
      W_Segment   = https://raw.githubusercontent.com/myorg/workflows/main/segment/config.yaml
      W_Classify  = https://raw.githubusercontent.com/myorg/workflows/main/classify/config.yaml
 
@@ -319,14 +333,6 @@ Bilayers lets you control whether a boolean flag is emitted as ``--flag True`` /
 ``--flag False`` or as a presence/absence flag via ``append_value``.  BIOMERO always
 emits booleans as ``--flag="True"`` or ``--flag="False"``; ``append_value`` is ignored.
 Design your workflow's CLI to accept the ``--flag=True`` / ``--flag=False`` form.
-
-**Extra file inputs** (model weights, CSVs, …)
-
-As described in the I/O section above, BIOMERO currently only sends images to
-``data/in``.  Non-image files referenced as ``inputs`` entries (model weights, CSV
-files, etc.) are not forwarded to the HPC job.  Bundle such files in the container
-image or have the workflow download them at runtime.  User-selectable file inputs are
-planned for a future release.
 
 **``exec_function`` / ``cli_command``**
 
