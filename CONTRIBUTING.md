@@ -252,8 +252,8 @@ style; reviewers comment on deviations.
 
   > 🧩 **Standalone tool, also integrated in <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** — Use it on its own (see below), or as part of a complete FAIR infrastructure: see the [**NL-BIOMERO Documentation**](https://nl-bioimaging.github.io/NL-BIOMERO/) 📖
 
-  The component's code owner decides which type applies. Also
-  add a new component to the front page of the NL-BIOMERO documentation
+  The component's code owner decides which type applies. Add a new component
+  to the front page of the NL-BIOMERO documentation
   (`docs/index.rst`: version badge, repository link and licence), so readers
   find every component from one place.
 - Document every file BIOMERO writes (sidecars, manifests, markers,
@@ -270,9 +270,9 @@ Every NL-BIOMERO repository meets a FAIR baseline, following the
 
 - a licence that GitHub detects;
 - `CITATION.cff` and `codemeta.json`;
-- a README with the BIOMERO 2.0 banner of its type (see [Documentation](#documentation)),
-  a "How to cite" section and a [repostatus.org](https://www.repostatus.org/)
-  badge;
+- a README with the BIOMERO 2.0 banner of its type (see
+  [Documentation](#documentation)), a "How to cite" section and a
+  [repostatus.org](https://www.repostatus.org/) badge;
 - tagged releases archived on Zenodo;
 - CI tests that must pass before anything is published;
 - `CONTRIBUTING.md` and `AGENTS.md`;
