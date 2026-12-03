@@ -1,8 +1,9 @@
 # <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="28" style="height:28px; width:auto; vertical-align:middle;"> Containerized OMERO with BIOMERO
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 NL‑BIOMERO delivers a full containerized stack to run **OMERO** together with the **<img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** framework. It provides Docker/Podman configurations and Compose files to deploy OMERO + BIOMERO subsystems (importer, analyzer, OMERO.web plugin, databases, and auxiliary services) — the recommended starting point for a FAIR‑oriented bioimaging setup.
 
-BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance”](https://doi.org/10.1111/jmi.70114). See the [citation guide](https://nl-bioimaging.github.io/NL-BIOMERO/master/citing.html) for the full reference and guidance on citing the BIOMERO ecosystem. It transforms OMERO into a provenance‑aware, FAIR (findable, accessible, interoperable, reusable) platform by combining:
+BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance”](https://doi.org/10.1111/jmi.70114). It transforms OMERO into a provenance‑aware, FAIR (findable, accessible, interoperable, reusable) platform by combining:
 - containerized data import and preprocessing (importer subsystem),  
 - containerized or HPC‑based analysis workflows (analyzer subsystem),  
 - metadata enrichment, versioning, and provenance tracking,  
@@ -13,6 +14,14 @@ BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FA
 👉 [Conceptual introduction and short technical clips](https://nl-bioimaging.github.io/NL-BIOMERO/latest/overview.html)
 
 Using NL‑BIOMERO yields a unified environment where image data import, preprocessing, analysis, and provenance tracking are managed end-to-end — from raw data to processed results — in a reproducible, shareable, FAIR‑compliant infrastructure.
+
+## How to cite
+
+If you use NL‑BIOMERO or BIOMERO 2.0, please cite the paper:
+
+> Luik, T. T., de Folter, J., Rosas-Bertolini, R., Reits, E. A. J., Hoebe, R. A., & Krawczyk, P. M. (2026). BIOMERO 2.0: End-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance. *Journal of Microscopy*. <https://doi.org/10.1111/jmi.70114>
+
+The [citation guide](https://nl-bioimaging.github.io/NL-BIOMERO/master/citing.html) says which paper to cite for which part of the BIOMERO ecosystem and has BibTeX. GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff).
 
 ## Architecture Overview
 
