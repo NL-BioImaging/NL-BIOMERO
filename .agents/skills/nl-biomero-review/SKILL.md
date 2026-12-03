@@ -138,11 +138,10 @@ private notes. Do not push changes to the branch.
 ## Responding (author)
 
 Fix or reply to every blocking and should-fix finding; nits are optional.
-Maintainer feedback can arrive as a review (approve, request changes,
-comment), as an inline review comment, or as a plain comment in the PR
-conversation (for example one that mentions `@claude`). Read all three before
-concluding there is no feedback. Treat a change request in any of them as a
-review finding, and an approval in a plain comment as approval.
+Maintainer feedback can be a review, an inline review comment or a plain PR
+comment (for example one mentioning `@claude`): read all three before deciding
+there is none. A change request in any of them is a review finding; an approval
+in a plain comment is approval.
 Verify each suggestion against the code before applying it, as reviewers can
 be wrong too.
 Resolve a review comment's intent, not only the line it is attached to: apply
