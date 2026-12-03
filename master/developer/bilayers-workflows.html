@@ -523,7 +523,10 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Bilayers Workflows in BIOMERO</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#why-bilayers">Why Bilayers?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#how-biomero-reads-a-bilayers-descriptor">How BIOMERO Reads a Bilayers Descriptor</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#i-o-directory-handling">I/O Directory Handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#i-o-directory-handling">I/O Directory Handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#file-inputs-model-weights-csvs">File Inputs (model weights, CSVs, …)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#parameter-choices-radio-dropdown">Parameter Choices (radio / dropdown)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#minimal-working-example">Minimal Working Example</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#adding-a-bilayers-workflow-to-your-biomero-instance">Adding a Bilayers Workflow to Your BIOMERO Instance</a><ul>
@@ -879,27 +882,32 @@ operate on.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">array</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">image</span></code> / <code class="docutils literal notranslate"><span class="pre">file</span></code> / <code class="docutils literal notranslate"><span class="pre">array</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
 <td><p>Treated as server-managed (see below). Never shown to the user.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">integer</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">array</span></code>, <code class="docutils literal notranslate"><span class="pre">measurement</span></code>, <code class="docutils literal notranslate"><span class="pre">executable</span></code> (inputs)</p></td>
+<td><p>same type, marked <code class="docutils literal notranslate"><span class="pre">file-attachment</span></code></p></td>
+<td><p>The user enters OMERO file annotation IDs in the script UI; BIOMERO
+transfers the files to the cluster (see <a class="reference internal" href="#bilayers-file-inputs"><span class="std std-ref">File Inputs (model weights, CSVs, …)</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">integer</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">integer</span></code></p></td>
 <td><p>Maps to <code class="docutils literal notranslate"><span class="pre">omero.scripts.Int</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
 <td><p>Maps to <code class="docutils literal notranslate"><span class="pre">omero.scripts.Float</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checkbox</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checkbox</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">boolean</span></code></p></td>
 <td><p>Maps to <code class="docutils literal notranslate"><span class="pre">omero.scripts.Bool</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">radio</span></code>, <code class="docutils literal notranslate"><span class="pre">dropdown</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">radio</span></code>, <code class="docutils literal notranslate"><span class="pre">dropdown</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
 <td><p>Options become <code class="docutils literal notranslate"><span class="pre">value-choices</span></code>; maps to <code class="docutils literal notranslate"><span class="pre">omero.scripts.String</span></code> with a dropdown.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textbox</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textbox</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
 <td><p>Free-text. If <code class="docutils literal notranslate"><span class="pre">output_dir_set:</span> <span class="pre">True</span></code>, server-managed (see below).</p></td>
 </tr>
@@ -919,10 +927,11 @@ operate on.</p>
 and output directories. BIOMERO reads those flags directly from the descriptor and
 injects the correct Slurm paths at job submission time — the user never sees or
 configures them.</p>
-<p><strong>Input directories</strong> — <code class="docutils literal notranslate"><span class="pre">inputs</span></code> entries with <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">image</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">array</span></code>,
-<code class="docutils literal notranslate"><span class="pre">measurement</span></code>, or <code class="docutils literal notranslate"><span class="pre">executable</span></code> that are <strong>not optional</strong> are automatically wired to
-<code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/in</span></code>.  Their <code class="docutils literal notranslate"><span class="pre">cli_tag</span></code> becomes the <code class="docutils literal notranslate"><span class="pre">INPARAMS</span></code> block in the Slurm
-job script.</p>
+<p><strong>Input directories</strong> — <code class="docutils literal notranslate"><span class="pre">inputs</span></code> entries with <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">image</span></code> that are <strong>not optional</strong>
+are automatically wired to <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/in</span></code>.  The <code class="docutils literal notranslate"><span class="pre">cli_tag</span></code> of these <code class="docutils literal notranslate"><span class="pre">image</span></code>
+inputs becomes the <code class="docutils literal notranslate"><span class="pre">INPARAMS</span></code> block in the Slurm job script.  Inputs of type <code class="docutils literal notranslate"><span class="pre">file</span></code>,
+<code class="docutils literal notranslate"><span class="pre">array</span></code>, <code class="docutils literal notranslate"><span class="pre">measurement</span></code> or <code class="docutils literal notranslate"><span class="pre">executable</span></code> are not wired this way; they are file
+inputs (see <a class="reference internal" href="#bilayers-file-inputs"><span class="std std-ref">File Inputs (model weights, CSVs, …)</span></a>).</p>
 <p><strong>Output directories</strong> — <code class="docutils literal notranslate"><span class="pre">outputs</span></code> entries with a <code class="docutils literal notranslate"><span class="pre">cli_tag</span></code> are automatically wired
 to <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/out</span></code>.  Additionally, any <code class="docutils literal notranslate"><span class="pre">parameters</span></code> entry with
 <code class="docutils literal notranslate"><span class="pre">output_dir_set:</span> <span class="pre">True</span></code> is <em>also</em> wired to <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/out</span></code>.</p>
@@ -945,20 +954,29 @@ results from that path.  The parameter is hidden from the OMERO UI
 override it.</p>
 <p><strong>What BIOMERO sends and receives</strong> — when a job runs, BIOMERO exports the
 user-selected images from OMERO to <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/in</span></code> in the format declared by
-the descriptor (TIFF, OME-Zarr, Zarr plate, …) and passes that path to every <code class="docutils literal notranslate"><span class="pre">inputs</span></code>
-entry.  Results are collected from <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/out</span></code>, which is the path passed to
-every <code class="docutils literal notranslate"><span class="pre">outputs</span></code> entry and every <code class="docutils literal notranslate"><span class="pre">output_dir_set</span></code> parameter.  All required <code class="docutils literal notranslate"><span class="pre">inputs</span></code>
-entries share the same <code class="docutils literal notranslate"><span class="pre">data/in</span></code> directory; all outputs share <code class="docutils literal notranslate"><span class="pre">data/out</span></code>.</p>
+the descriptor (TIFF, OME-Zarr, Zarr plate, …) and passes that path to every required
+<code class="docutils literal notranslate"><span class="pre">image</span></code> input.  Results are collected from <code class="docutils literal notranslate"><span class="pre">$DATA_PATH/data/out</span></code>, which is the path
+passed to every <code class="docutils literal notranslate"><span class="pre">outputs</span></code> entry and every <code class="docutils literal notranslate"><span class="pre">output_dir_set</span></code> parameter.  All required
+<code class="docutils literal notranslate"><span class="pre">image</span></code> inputs share the same <code class="docutils literal notranslate"><span class="pre">data/in</span></code> directory; all outputs share <code class="docutils literal notranslate"><span class="pre">data/out</span></code>.</p>
 <p>For OME-Zarr workflows, the directory contains a conventional OME-Zarr rather
 than a BIOMERO-specific interchange format. See <a class="reference internal" href="zarr-workflow-development.html"><span class="doc">Developing OME-Zarr workflows</span></a>
 for the image and label data contract.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Extra files such as model weights or CSV files are not yet supported as inputs.
-For now, workflows that need additional files should either download them at runtime
-or package them inside the container image.  Support for sending non-image files
-from OMERO (e.g. attachments) to the workflow will be added in a future release.</p>
-</div>
+<section id="file-inputs-model-weights-csvs">
+<span id="bilayers-file-inputs"></span><h3>File Inputs (model weights, CSVs, …)<a class="headerlink" href="#file-inputs-model-weights-csvs" title="Permalink to this heading"></a></h3>
+<p>Inputs of type <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">array</span></code>, <code class="docutils literal notranslate"><span class="pre">measurement</span></code> or <code class="docutils literal notranslate"><span class="pre">executable</span></code> are supported.
+In the OMERO script UI each one is a list of OMERO FileAnnotation IDs that the user
+types in (there is no file picker).  The UI always shows them as optional; a required
+input that is left empty makes the run fail with an error before the job is submitted.</p>
+<p>Before submitting the job, <code class="docutils literal notranslate"><span class="pre">SLURM_Run_Workflow</span></code> runs the
+<code class="docutils literal notranslate"><span class="pre">_SLURM_File_Transfer.py</span></code> script (from biomero-scripts) for each annotation.  It
+downloads the file from OMERO, checks its extension against the input’s <code class="docutils literal notranslate"><span class="pre">format</span></code>
+list, and uploads it to <code class="docutils literal notranslate"><span class="pre">{slurm_data_path}/{job</span> <span class="pre">folder}/data/in/p&lt;N&gt;/</span></code>, where
+<code class="docutils literal notranslate"><span class="pre">p&lt;N&gt;</span></code> is the 1-based position of the input among the workflow’s file inputs.
+The directory of the first transferred file is passed as the value of the input’s
+<code class="docutils literal notranslate"><span class="pre">cli_tag</span></code>, so the workflow finds its files there.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">_SLURM_File_Transfer.py</span></code> is not installed in OMERO, the transfer is skipped
+with a warning and the job is still submitted without the file.</p>
+</section>
 </section>
 <section id="parameter-choices-radio-dropdown">
 <h2>Parameter Choices (radio / dropdown)<a class="headerlink" href="#parameter-choices-radio-dropdown" title="Permalink to this heading"></a></h2>
@@ -1037,8 +1055,8 @@ automatically and expose only <code class="docutils literal notranslate"><span c
 <section id="adding-a-bilayers-workflow-to-your-biomero-instance">
 <h2>Adding a Bilayers Workflow to Your BIOMERO Instance<a class="headerlink" href="#adding-a-bilayers-workflow-to-your-biomero-instance" title="Permalink to this heading"></a></h2>
 <p>The process is the same as for BIAFLOWS workflows — register the GitHub repository
-URL via the OMERO.biomero admin UI or in <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code> under <code class="docutils literal notranslate"><span class="pre">[workflows]</span></code>:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[workflows]</span>
+URL via the OMERO.biomero admin UI or in <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code> under <code class="docutils literal notranslate"><span class="pre">[WORKFLOWS]</span></code> (the legacy <code class="docutils literal notranslate"><span class="pre">[MODELS]</span></code> section is read too):</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[WORKFLOWS]</span>
 <span class="na">W_MyWorkflow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">https://github.com/myorg/W_MyWorkflow</span>
 </pre></div>
 </div>
@@ -1051,7 +1069,7 @@ configuration.</p>
 <p>Instead of registering the repository root, you can point directly at a specific
 <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">descriptor.json</span></code> file inside the repository.  Use the raw
 GitHub file URL as the workflow value:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[workflows]</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[WORKFLOWS]</span>
 <span class="na">W_MyWorkflow_Bilayers</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config.yaml</span>
 <span class="na">W_MyWorkflow_BIAFLOWS</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/descriptor.json</span>
 </pre></div>
@@ -1069,7 +1087,7 @@ repo — one for single-image analysis and one for HCS plate analysis (using
 <code class="docutils literal notranslate"><span class="pre">subtype:</span> <span class="pre">plate</span></code>) — and register them as distinct workflows.  Users see two
 separate entries in the OMERO script menu, each with its own parameter set, but
 both run the same underlying container image.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[workflows]</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[WORKFLOWS]</span>
 <span class="na">W_MyWorkflow</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config.yaml</span>
 <span class="na">W_MyWorkflow_Plate</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/W_MyWorkflow/main/config_plate.yaml</span>
 </pre></div>
@@ -1077,7 +1095,7 @@ both run the same underlying container image.</p>
 </li>
 <li><p><strong>Mono-repo layout.</strong> If you maintain multiple workflows in a single repository
 (each in its own subdirectory), you can register them individually:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[workflows]</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[WORKFLOWS]</span>
 <span class="na">W_Segment</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/workflows/main/segment/config.yaml</span>
 <span class="na">W_Classify</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">https://raw.githubusercontent.com/myorg/workflows/main/classify/config.yaml</span>
 </pre></div>
@@ -1115,12 +1133,6 @@ instead.</p>
 <code class="docutils literal notranslate"><span class="pre">--flag</span> <span class="pre">False</span></code> or as a presence/absence flag via <code class="docutils literal notranslate"><span class="pre">append_value</span></code>.  BIOMERO always
 emits booleans as <code class="docutils literal notranslate"><span class="pre">--flag=&quot;True&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">--flag=&quot;False&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">append_value</span></code> is ignored.
 Design your workflow’s CLI to accept the <code class="docutils literal notranslate"><span class="pre">--flag=True</span></code> / <code class="docutils literal notranslate"><span class="pre">--flag=False</span></code> form.</p>
-<p><strong>Extra file inputs</strong> (model weights, CSVs, …)</p>
-<p>As described in the I/O section above, BIOMERO currently only sends images to
-<code class="docutils literal notranslate"><span class="pre">data/in</span></code>.  Non-image files referenced as <code class="docutils literal notranslate"><span class="pre">inputs</span></code> entries (model weights, CSV
-files, etc.) are not forwarded to the HPC job.  Bundle such files in the container
-image or have the workflow download them at runtime.  User-selectable file inputs are
-planned for a future release.</p>
 <p><strong>``exec_function`` / ``cli_command``</strong></p>
 <p>Bilayers uses <code class="docutils literal notranslate"><span class="pre">exec_function.cli_command</span></code> to specify the command that runs inside the
 container (e.g. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">myworkflow</span></code>).  BIOMERO does not read or use this field.
