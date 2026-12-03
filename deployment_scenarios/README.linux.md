@@ -156,7 +156,8 @@ This removes the need for `docker-compose exec ...` to read logs, and keeps hist
 ## ✅ Quick Start (Ubuntu)
 
 ```bash
-git clone https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO.git /opt/omero/NL-BIOMERO
+# use the tag of the latest release: https://github.com/NL-BioImaging/NL-BIOMERO/releases/latest
+git clone --branch <tag> --depth 1 https://github.com/NL-BioImaging/NL-BIOMERO.git /opt/omero/NL-BIOMERO
 
 # Prepare .env with secure values
 nano /opt/omero/.env

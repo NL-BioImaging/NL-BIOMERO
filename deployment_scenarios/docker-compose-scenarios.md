@@ -75,7 +75,8 @@ docker-compose up -d
 
 **Usage**:
 ```bash
-docker-compose -f docker-compose-from-dockerhub.yml up -d
+# from the NL-BIOMERO root folder; images are pinned in .env
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml up -d
 ```
 
 ### Scenario 1.2: Production with SSL (Ubuntu)
