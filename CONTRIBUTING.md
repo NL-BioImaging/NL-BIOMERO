@@ -313,7 +313,7 @@ follow OME's own rules, including its CLA.
 ## Credit
 
 Contributors are credited in the git history and release notes; the software
-is cited via `CITATION.cff` (where a repository has one) and Zenodo. Papers about NL-BIOMERO are
+is cited via `CITATION.cff` and Zenodo. Papers about NL-BIOMERO are
 coordinated by NL-BioImaging, the consortium behind this organisation.
 Authorship is decided per paper following common scientific criteria
 ([ICMJE](https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html)):
