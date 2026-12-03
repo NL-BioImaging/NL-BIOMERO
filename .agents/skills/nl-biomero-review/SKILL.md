@@ -115,6 +115,11 @@ change fits. Check, in this order:
    uses yet; mention larger preparations in the story instead.
 10. **Traceability:** the PR links its issue with `Closes` or `Refs`, or says
    why it has none.
+11. **FAIR baseline (never blocking):** for a PR that creates a repository or
+   prepares a release, check the
+   [FAIR research software baseline](../../../CONTRIBUTING.md#fair-research-software)
+   and list gaps as findings. For any other PR, report a gap as a suggested
+   issue, not as a finding on the PR.
 
 Verify each finding against the code before reporting it; drop what you
 cannot substantiate. Report findings ranked as **blocking**, **should fix** or
