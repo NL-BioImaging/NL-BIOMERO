@@ -93,11 +93,11 @@ submodules, including hotfixes and guidance changes.
   restarts and deployments still need their own explicit authorization (see
   the prerelease rules in `omero-biomero-expert`). Do not push directly to
   `main`/`master` unless the user explicitly asks.
-- The maintainer named in a repository's `CODEOWNERS` approves pull requests
-  there; where there is none, ask the NL-BIOMERO maintainer.
-- A new public NL-BIOMERO repository starts with a `CODEOWNERS` file and with
-  private vulnerability reporting switched on (Settings → Code security);
-  `CONTRIBUTING.md` describes how security problems are reported.
+- The maintainer named in a repository's `CODEOWNERS` approves its pull
+  requests; where there is none, ask the NL-BIOMERO maintainer.
+- A new public repository starts with a `CODEOWNERS` file and private
+  vulnerability reporting on (Settings → Code security); `CONTRIBUTING.md`
+  links the security policy.
 - Before creating a PR, verify the intended repository, head branch and base
   branch; local clones may also reference upstream forks. If the GitHub CLI is
   unavailable, use the REST API with the configured Git credential, keeping it
