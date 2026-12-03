@@ -347,9 +347,11 @@ time, so that BIOMERO asks again instead of failing. Blank uses the default::
 
    flock -w {wait_seconds} -E {busy_exit_code} {lock_file}
 
-Change it only when the HPC has no ``flock``. **Slurm Init** and **Slurm Check
-Setup** warn when the lock command or ``sacct`` is missing on the cluster. A
-nonempty ``BIOMERO_SLURM_LOCK_CMD`` environment override takes precedence over
+Change it only when the HPC has no ``flock``. BIOMERO core's ``setup_slurm()``
+logs a warning when the lock command or ``sacct`` is missing on the cluster and
+continues. The **Slurm Init** and **Slurm Check Setup** scripts do not run that
+check and do not report these commands, so verify them on the cluster yourself
+(``command -v flock sacct``). A nonempty ``BIOMERO_SLURM_LOCK_CMD`` environment override takes precedence over
 the saved value.
 
 Global Sbatch Parameters
