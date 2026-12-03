@@ -35,6 +35,5 @@ the project's Docker Hub images. Not a site's production deployment.
 
 ## Related repositories
 
-biomero (core), biomero-scripts, BIOMERO.importer, OMERO.biomero,
-BIOMERO.shallower, biomero-schema, BIOMERO.ZarrViewer, all under
-<https://github.com/NL-BioImaging>. Each has its own `AGENTS.md`.
+All NL-BIOMERO repositories, their purpose and licence are listed in
+[`CONTRIBUTING.md`](CONTRIBUTING.md#licence-of-contributions).

@@ -148,8 +148,9 @@ Guidance must work for any agent or tool, from any provider.
 - The guidance on the default branch is authoritative. When working on an
   older branch or checkout, compare its guidance with the default branch
   before design or review work and follow the newer rules.
-- Change guidance through a pull request like code. Guidance-only changes do
-  not need a package release.
+- Guidance-only changes follow the guidance rule under "Development branches
+  and pull requests" (show the diff, commit on approval) and do not need a
+  package release.
 
 ## Local checkouts
 

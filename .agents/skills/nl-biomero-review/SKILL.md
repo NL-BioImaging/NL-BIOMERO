@@ -10,8 +10,8 @@ The standards are the shared
 [contributing guide](../../../CONTRIBUTING.md),
 the [engineering rules](../nl-biomero-engineering/SKILL.md) and the component's
 `<repo>-dev` skill; this skill is only the procedure. When a review exposes a
-missing standard, note it in the findings and add it to those skills in a
-follow-up guidance PR.
+missing standard, note it in the findings and propose it as a guidance change
+(see the shared engineering rules).
 
 ## Dispatching a reviewer (author)
 
@@ -168,5 +168,5 @@ example into the biomero-scripts `test-suite` branch) are the exception: the
 user does not review them, so a passing independent review is their approval
 and the coordinating agent merges them once the paired production change
 allows it. When a finding or
-the user's review exposes a general standard, add it to the shared or
-component skill on the open guidance PR.
+the user's review exposes a general standard, propose it as a guidance change
+to `CONTRIBUTING.md` or the shared or component skill.
