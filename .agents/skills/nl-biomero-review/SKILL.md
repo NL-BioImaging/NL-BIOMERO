@@ -122,18 +122,28 @@ change fits. Check, in this order:
    issue, not as a finding on the PR.
 
 Verify each finding against the code before reporting it; drop what you
-cannot substantiate. Report findings ranked as **blocking**, **should fix** or
-**nit**, each with `file:line`, what is wrong, why it matters and a suggested
-fix. Say explicitly when you found nothing in a category. List behaviour that only
-a real stack can confirm (UI calls, cluster commands, upgrades of existing
-data) separately, so it can be added to the release test checklist. Post a comment review
-on the pull request, so the review is visible there, and return the findings to
-whoever dispatched you. Agents run under the maintainer's account and cannot
-approve, so post a comment review, never an approval or a request for changes;
-attach line-level findings as inline comments. Start the body with the
-reviewer's identity and the ranked findings. The review is public: cite planned
-work by its public issue number only, never project board fields, priorities or
-private notes. Do not push changes to the branch.
+cannot substantiate. Post one comment review on the pull request (never an
+approval or a request for changes: agents run under the maintainer's
+account), written for the maintainer and the author, and keep it in
+proportion to the change:
+
+- Put each finding as an inline comment on its line in that review, starting
+  with **Blocking**, **Should fix** or **Nit**, then what is wrong and the
+  fix in one or two sentences. Add why only when it is not obvious.
+- The body is one line: who reviewed (an AI agent that did not write the
+  change) and the count per rank, for example "no findings" or "1 should
+  fix, 2 nits (inline)". Findings without a line go below it as a short list.
+- Leave out empty ranks, categories with nothing found and restated facts.
+  When the maintainer needs to see what was checked to trust the result, add
+  at most a few bullets inside a collapsed `<details>` block.
+- Put behaviour that only a real stack can confirm (UI calls, cluster
+  commands, upgrades of existing data) and work outside the PR's scope in a
+  comment on the linked issue or a new issue, not in the review, so it
+  reaches the release checklist.
+
+The review is public: cite planned work by its public issue number only,
+never project board fields, priorities or private notes. Return the findings
+to whoever dispatched you. Do not push changes to the branch.
 
 ## Responding (author)
 
@@ -145,8 +155,8 @@ in a plain comment is approval.
 Verify each suggestion against the code before applying it, as reviewers can
 be wrong too.
 Resolve a review comment's intent, not only the line it is attached to: apply
-it everywhere in the change where the same point holds, and say in the reply
-which places changed. GitHub moves a comment to a nearby line when its line
+it everywhere in the change where the same point holds, and when that is more
+than the commented line, say in the thread which places changed. GitHub moves a comment to a nearby line when its line
 disappears, so a narrow fix can leave the comment pointing at code it also
 meant.
 One review round is the default; request a second round only when fixing a
@@ -161,9 +171,11 @@ anyway, otherwise propose a follow-up pull request on the default branch.
 To find shared names typed out as strings, compare every string literal in
 the touched files against core `biomero.constants`, not only the changed
 lines.
-Then add a PR comment
-summarizing the review (reviewer, findings, how each was resolved, what remains
-open; the review itself stays on the PR as the reviewer posted it), wait until CI passes, and ask the user to review. Test-only PRs (for
+React 👍 to each finding you applied and resolve its thread; reply in the
+thread only when you did not apply it or applied it differently, saying why.
+React 👍 to the review itself once every finding is handled. Do not add a
+summary comment. Then wait until CI passes and ask the user to review.
+Test-only PRs (for
 example into the biomero-scripts `test-suite` branch) are the exception: the
 user does not review them, so a passing independent review is their approval
 and the coordinating agent merges them once the paired production change

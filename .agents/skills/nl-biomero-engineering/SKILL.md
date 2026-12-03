@@ -80,8 +80,8 @@ submodules, including hotfixes and guidance changes.
   work) unless the user asks.
 - Before asking the user to review, have the open PR reviewed independently
   following the [independent review procedure](../nl-biomero-review/SKILL.md),
-  which posts the review on the PR as a GitHub review; address the findings,
-  and summarize the outcome in the PR. Any capable agent
+  which posts the review on the PR as a GitHub review; address the findings
+  in their threads as that procedure describes. Any capable agent
   that did not write the change can be the reviewer.
 - The user's unconditional "approved" or "accepted" of a specific PR (in
   conversation or as a PR comment) authorizes only the squash-merge of that PR:
