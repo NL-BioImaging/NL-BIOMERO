@@ -65,8 +65,8 @@ The key mappings are:
      - Treated as server-managed (see below). Never shown to the user.
    * - ``file``, ``array``, ``measurement``, ``executable`` (inputs)
      - same type, marked ``file-attachment``
-     - The user picks an OMERO file annotation in the script UI; BIOMERO
-       transfers it to the cluster (see :ref:`bilayers-file-inputs`).
+     - The user enters OMERO file annotation IDs in the script UI; BIOMERO
+       transfers the files to the cluster (see :ref:`bilayers-file-inputs`).
    * - ``integer``
      - ``integer``
      - Maps to ``omero.scripts.Int``.
@@ -100,10 +100,10 @@ injects the correct Slurm paths at job submission time — the user never sees o
 configures them.
 
 **Input directories** — ``inputs`` entries with ``type: image`` that are **not optional**
-are automatically wired to ``$DATA_PATH/data/in``.  Inputs of type ``file``, ``array``,
-``measurement`` or ``executable`` are not wired this way; they are file inputs (see
-:ref:`bilayers-file-inputs`).  Their ``cli_tag`` becomes the ``INPARAMS`` block in the Slurm
-job script.
+are automatically wired to ``$DATA_PATH/data/in``.  The ``cli_tag`` of these ``image``
+inputs becomes the ``INPARAMS`` block in the Slurm job script.  Inputs of type ``file``,
+``array``, ``measurement`` or ``executable`` are not wired this way; they are file
+inputs (see :ref:`bilayers-file-inputs`).
 
 **Output directories** — ``outputs`` entries with a ``cli_tag`` are automatically wired
 to ``$DATA_PATH/data/out``.  Additionally, any ``parameters`` entry with
@@ -145,15 +145,20 @@ for the image and label data contract.
 File Inputs (model weights, CSVs, …)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Inputs of type ``file``, ``array``, ``measurement`` or ``executable`` are supported.
-They appear in the OMERO script UI as a file-annotation input (a required one must
-be filled in; an optional one may be left empty).  Before submitting the job,
-``SLURM_Run_Workflow`` runs the ``_SLURM_File_Transfer.py`` script (from
-biomero-scripts, which must be installed) for each selected annotation.  It
+In the OMERO script UI each one is a list of OMERO FileAnnotation IDs that the user
+types in (there is no file picker).  The UI always shows them as optional; a required
+input that is left empty makes the run fail with an error before the job is submitted.
+
+Before submitting the job, ``SLURM_Run_Workflow`` runs the
+``_SLURM_File_Transfer.py`` script (from biomero-scripts) for each annotation.  It
 downloads the file from OMERO, checks its extension against the input's ``format``
-list, and uploads it to ``{slurm_data_path}/{job folder}/data/in/p<N>/``.  The
-directory of the transferred file is then passed as the input's ``cli_tag`` value,
-so the workflow finds the file there.  If ``_SLURM_File_Transfer.py`` is not
-installed, the transfer is skipped with a warning.
+list, and uploads it to ``{slurm_data_path}/{job folder}/data/in/p<N>/``, where
+``p<N>`` is the 1-based position of the input among the workflow's file inputs.
+The directory of the first transferred file is passed as the value of the input's
+``cli_tag``, so the workflow finds its files there.
+
+If ``_SLURM_File_Transfer.py`` is not installed in OMERO, the transfer is skipped
+with a warning and the job is still submitted without the file.
 
 Parameter Choices (radio / dropdown)
 --------------------------------------
