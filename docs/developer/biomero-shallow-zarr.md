@@ -14,6 +14,7 @@ managed input**. The result remains a distinct OMERO Image or Plate with its
 own provenance. Storage is saved on the shared filesystem, without deleting the
 source or suppressing result registration.
 
+(shallow-why)=
 ## Why BIOMERO shallows results
 
 BIOMERO gives a workflow one input folder and collects its results only from
@@ -252,93 +253,67 @@ enough disk space for the full copy.
 (shallow-results-measured)=
 ## Results: measured benefits and costs
 
-These measurements ran one cell-segmentation workflow on Plates of 18, 846 and
-2,844 images in an acceptance environment with the released components, one
-run per configuration. **Full** uses a Zarr v3 source and keeps the full
-result; **remote shallow** uses a Zarr v2 source, canonical input and remote
-shallowing. The shallow runs used the workflow's
-{ref}`Skip original-pixel comparison <shallow-zarr-admin>` setting, so they
-include no pixel comparison cost. Elapsed time
-runs from submission until the result is registered in OMERO. Storage counts
+The question is whether shallow storage costs the user noticeably more run
+time. In these measurements it did not: shallow results retained **83.7-89.5%
+less Zarr data** with no measurable change in elapsed time. The trade-off is
+interoperability: a shallow result is fully usable only under BIOMERO's control
+({ref}`see above <shallow-why>`) and must be
+{ref}`reconstructed <shallow-reconstruct-standalone>` for use elsewhere.
+
+One cell-segmentation workflow ran on three Plates from 384-well screens in our
+acceptance environment with the released components, one run at a time. Every
+Plate has 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1 and
+2008 × 2008 uint16 images with 0.345 µm pixels.
+
+| Plate | Wells | Images |
+| --- | --- | --- |
+| Small | 2 (A1, B1) | 18 |
+| Medium | 94, from the same screen as Small | 846 |
+| Large | 316, from a different screen | 2,844 |
+
+**Full** uses a Zarr v3 source and keeps the full result; **remote shallow**
+uses a Zarr v2 source, canonical input and remote shallowing, so the comparison
+is between configurations, not of shallowing alone. The shallow runs used the
+workflow's {ref}`Skip original-pixel comparison <shallow-zarr-admin>` setting,
+so they include no pixel comparison cost. Elapsed time runs from submission
+until the result is registered in OMERO; the table gives the mean, the sample
+SD and the Student-t 95% confidence interval of the mean. Storage counts
 retained compressed Zarr data, excluding the shared source and non-Zarr output;
-MB and GB are decimal.
+it was the same in every run. GB is decimal.
 
-| Plate | Configuration | Elapsed | Retained Zarr storage | Storage saving |
-| --- | --- | --- | --- | --- |
-| 18 images | Full, v3 | 6.8 min | 164.3 MB | |
-| 18 images | Remote shallow, v2 | 5.6 min | 25.5 MB | 84.5% |
-| 846 images | Full, v3 | 197.7 min | 7,902 MB | |
-| 846 images | Remote shallow, v2 | 180.5 min | 1,288 MB | 83.7% |
-| 2,844 images | Full, v3 | 613.8 min | 26,438 MB | |
-| 2,844 images | Remote shallow, v2 | 619.7 min | 2,768 MB | 89.5% |
+| Plate | Configuration | n | Mean elapsed | SD | 95% CI | Retained Zarr storage | Storage saving |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Small | Full, v3 | 9 | 6.8 min | 0.3 min | 6.5-7.0 min | 0.164 GB | |
+| Small | Remote shallow, v2 | 9 | 6.8 min | 0.8 min | 6.2-7.3 min | 0.026 GB | 84.5% |
+| Medium | Full, v3 | 3 | 154.8 min | 15.9 min | 115.3-194.4 min | 7.90 GB | |
+| Medium | Remote shallow, v2 | 3 | 135.4 min | 7.3 min | 117.3-153.6 min | 1.29 GB | 83.7% |
+| Large | Full, v3 | 3 | 537.0 min | 9.7 min | 512.9-561.1 min | 26.44 GB | |
+| Large | Remote shallow, v2 | 3 | 506.6 min | 9.7 min | 482.5-530.7 min | 2.77 GB | 89.5% |
 
-[![Elapsed time by phase for full and remote-shallow results on 18-, 846- and 2,844-image Plates, one run per configuration.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
+[![Mean elapsed time per stage for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the total and the individual runs.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
 
-- **Storage.** Shallow results retain **83.7-89.5% less Zarr data**; the
-  earlier measurements below found the same sizes to within 0.2%.
-- **End-to-end time is about equal.** At 18 and 846 images the differences
-  between full and shallow (1.2 and 17.2 min, 18% and 9%) are within the
-  run-to-run variation of the earlier measurements. The 2,844-image Plate ran
-  once in each campaign, so its spread is unknown; its difference is 5.9 min
-  (1%). Shallow storage saves storage, not time.
-- **Large Plates complete unattended.** The 2,844-image Plate finished in
-  about 10 hours in both configurations without intervention.
-- **Data movement dominates.** Analysis execution is about a quarter of the
-  large-Plate elapsed time (152 min) and a third at 846 images. Most of the
-  rest is result handling: copying the returned ZIP to shared storage and
-  extracting it took 182-188 min on the large Plate, and the large full result
-  added a 92-min recursive search for label stores among its 427,263 files.
-- **The shallow configuration moves the work.** Its result handling is
-  shorter (about 100 min less on the large Plate, most of it the 92-min label
-  search that only the full v3 result needed; 22 min less at 846 images), and
-  it does not transfer the v3 source (104 and 28 min). It spends that time on
-  canonical preparation, which builds its input from the whole source store
-  (27.3 and 7.6 GB; 116 and 19 min), and on remote shallowing (95 and 11 min),
-  mostly file operations that normalize the result (about 92% of the large
-  helper job).
+- **Run time.** On the Small Plate both configurations took the same time. On
+  the Medium and Large Plates the shallow runs were on average a little faster
+  (19.4 and 30.4 min), but the 95% intervals overlap, so this is no measured
+  speedup.
+- **Where the time goes.** Full transfers its v3 source to the cluster (26 and
+  94 min on the Medium and Large Plates); shallow instead builds canonical
+  input from the source store (19 and 73 min) and runs the remote shallower
+  (10 and 97 min). Shallow result handling is shorter (37 versus 62 min and
+  169 versus 278 min): fewer files are returned and extracted, and no
+  label-store search is needed (9 and 31 min for full). Analysis execution is
+  the same for both.
 - **Slurm cost.** Both configurations run the same analysis job (18 CPUs,
-  64 GB memory requested, one GPU slice; 45.5 allocated CPU-hours and 2.5
-  GPU-slice hours on the large Plate). Shallowing adds one small CPU job with
-  2 CPUs and 1 GB memory: 0.34 and 3.17 allocated CPU-hours at 846 and 2,844
-  images, and no GPU.
+  64 GB memory requested, one GPU slice; about 19 and 47 allocated CPU-hours
+  and 1.0-1.1 and 2.6 GPU-slice hours on the Medium and Large Plates).
+  Shallowing adds one small CPU job with 2 CPUs and 1 GB memory and no GPU:
+  0.34 and 3.22 allocated CPU-hours.
 
-These are single runs. Times depend on the Slurm queue (waits were seconds
-here) and especially on the load on shared storage. Verification and cleanup by the test harness are not included. The 18-image
-Plate took about half its earlier time because the worker queue fell from
-about 6 minutes to under 1 minute with
-{doc}`detached workflows <../sysadmin/detached-workflows>`.
+A first run per configuration, made alongside the other configurations while
+the shared storage was busy, was slower and is excluded. Times depend on the
+Slurm queue (waits were seconds here) and especially on the load on shared
+storage. Verification and cleanup by the test harness are not included.
 
 [Data](../_figures/data/shallow-plate-timings-1.8.0.json) and
-[reproduction instructions](../_figures/README.txt) keep the exclusive phases,
-result-handling details and Slurm usage per run.
-
-### Earlier measurements (pre-release campaign, 3 November 2026)
-
-These runs indicate the run-to-run spread. They used the earlier
-full-resolution comparison path and, for the small Plate, a slower worker
-queue, so their elapsed times are not comparable with the runs above; retained
-storage and analysis execution time are similar.
-
-[![Retained Zarr storage and recorded elapsed time for small, medium and large Plates. Large Full excludes its explicit recovery wait; all other recorded phases remain.](../_static/figures/shallow-results.svg)](../_static/figures/shallow-results.svg)
-
-**Full v3 versus remote-shallow v2**, with 10, 3 and 1 technical repetitions per
-configuration for small, medium and large Plates. Storage excludes the existing
-shared source and non-Zarr output; GB is decimal. **A: mean ± SD** (storage
-variation is too small to distinguish). **B: mean with 95% Student-t CI and
-individual timings**; headings give the unpaired Welch 95% CI for shallow minus
-Full. No CI is estimated for n = 1. These intervals assume independent workflow
-executions; shared load and cache history limit that assumption. Formats also differ.
-
-At medium scale, return/packaging/extraction fell by **12.11 min**, but observed
-mean waiting increased by **14.87 min (+8.5%)**. At large scale, canonical
-preparation (**180.1 min**), shallowing (**110.4 min**) and result return
-(**168.8 min**) each approached or exceeded analysis execution (**154.0 min**).
-Both estimated runtime-difference CIs include zero. **Large Full (*)** needed
-manual recovery; the figure omits only its recovery wait. **Large shallow (†)**
-used repaired source provenance.
-
-[Data](../_figures/data/shallow-plate-comparison.json) and
-[reproduction instructions](../_figures/README.txt) preserve the full phase
-breakdown. An [earlier local/remote comparison](../sysadmin/remote-shallower.rst)
-measured **87.6% less return ZIP data** remotely; its combined copy/validation
-stage took **81.0 to 11.1 s**. That comparison uses a different storage scope.
+[reproduction instructions](../_figures/README.txt) keep the per-run totals,
+stages and Slurm allocations.
