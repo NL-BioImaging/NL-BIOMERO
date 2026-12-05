@@ -9,9 +9,9 @@
       "biomero_importer": "1.5.0",
       "remote_shallower_helper": "0.1.0"
     },
-    "plates": "384-well Plates, 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1, 2008 x 2008 uint16 pixels, pixel size 0.345 (NGFF scale). Small and Medium are 2 wells (A1, B1) and 94 wells of one screen; Large is 316 wells of another screen."
+    "plates": "384-well Plates, 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1, 2008 x 2008 uint16 pixels, pixel size 0.345 in the NGFF scale (unit not recorded). Small and Medium are 2 wells (A1, B1) and 94 wells of one screen; Large is 316 wells of another screen."
   },
-  "notes": ["Full uses a v3 source and keeps the full result. Remote uses a v2 source, canonical input and remote shallowing. This compares configurations, not the isolated effect of shallowing.", "The remote runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.", "Only runs made one at a time are included (n = 9, 3 and 3 per configuration). A first run per configuration, made alongside the other configurations while the shared storage was busy, was slower and is excluded.", "Per-run values are unrounded. total_min holds the mean, sample SD and Student-t 95% CI on n-1 degrees of freedom of total_samples_min, which runs from submission until the result is registered. Stages are exclusive and sum to each run's total. Verification and cleanup by the test harness are not included.", "stored_gb is retained compressed Zarr data (GB = 10^9 bytes), excluding the existing shared source and non-Zarr outputs; it was identical across runs. result_files counts the result's files.", "CPU-hours and GPU-slice hours are allocated Slurm resources per run. The analysis job requested 18 CPUs, 64 GB memory and one GPU slice; the shallower helper 2 CPUs and 1 GB memory, no GPU.", "Timings depend on the Slurm queue (waits were seconds here) and especially on the load on shared storage."],
+  "notes": ["Full uses a v3 source and keeps the full result. Remote uses a v2 source, canonical input and remote shallowing. This compares configurations, not the isolated effect of shallowing.", "The remote runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.", "Only runs made one at a time are included (n = 9, 3 and 3 per configuration). A first run per configuration, made alongside the other configurations while the shared storage was busy, was slower and is excluded.", "One Large full run, the slowest (547.6 min), had an extra storage scan running during it; it is included. Without it the Large full mean is 531.7 min.", "Per-run values are unrounded. total_min holds the mean, sample SD and Student-t 95% CI on n-1 degrees of freedom of total_samples_min, which runs from submission until the result is registered. Stages are exclusive and sum to each run's total. Verification and cleanup by the test harness are not included.", "stored_gb is retained compressed Zarr data (GB = 10^9 bytes), excluding the existing shared source and non-Zarr outputs; it was identical across runs. result_files counts the result's files.", "result_handling_samples_min gives two steps inside result_handling per run: return_transfer_validation (return transfer and ZIP validation) and label_store_discovery (recursive search for label stores; 0 when none is needed). They are not exclusive stages and are not plotted.", "CPU-hours and GPU-slice hours are allocated Slurm resources per run. The analysis job requested 18 CPUs, 64 GB memory and one GPU slice; the shallower helper 2 CPUs and 1 GB memory, no GPU.", "Timings depend on the Slurm queue (waits were seconds here) and especially on the load on shared storage."],
   "stages": {
     "submission_worker_queue": "Submission/startup and worker queue",
     "input_preparation_transfer": "Input preparation and transfer",
@@ -54,7 +54,11 @@
             "submission_worker_queue": [0.7612052996953328, 0.642997932434082, 0.6188157677650452, 0.7859257181485494, 0.6185328006744385, 0.6938716491063436, 0.6801721970240275, 0.6148467342058818, 0.5800726970036825]
           },
           "analysis_cpu_hours_allocated": [1.005, 1.04, 0.895, 0.955, 1.025, 0.99, 0.91, 1.04, 0.965],
-          "analysis_gpu_slice_hours": [0.05583333333333333, 0.057777777777777775, 0.04972222222222222, 0.05305555555555556, 0.05694444444444444, 0.055, 0.050555555555555555, 0.057777777777777775, 0.05361111111111111]
+          "analysis_gpu_slice_hours": [0.05583333333333333, 0.057777777777777775, 0.04972222222222222, 0.05305555555555556, 0.05694444444444444, 0.055, 0.050555555555555555, 0.057777777777777775, 0.05361111111111111],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.029249999999999998, 0.021483333333333333, 0.029033333333333335, 0.022283333333333332, 0.0211, 0.04201666666666667, 0.043000000000000003, 0.03225, 0.03481666666666667],
+            "label_store_discovery": [0.17891666666666667, 0.21158333333333335, 0.17046666666666666, 0.18181666666666668, 0.20558333333333334, 0.16968333333333332, 0.16873333333333335, 0.20965, 0.20681666666666668]
+          }
         },
         "remote": {
           "zarr_format": 2,
@@ -82,7 +86,11 @@
           },
           "analysis_cpu_hours_allocated": [1.025, 0.905, 0.975, 1.0, 0.995, 1.005, 0.995, 1.0, 1.0],
           "analysis_gpu_slice_hours": [0.05694444444444444, 0.050277777777777775, 0.05416666666666667, 0.05555555555555555, 0.05527777777777778, 0.05583333333333333, 0.05527777777777778, 0.05555555555555555, 0.05555555555555555],
-          "shallower_cpu_hours_allocated": [0.005, 0.005, 0.0077777777777777776, 0.005555555555555556, 0.0077777777777777776, 0.009444444444444445, 0.007222222222222222, 0.0038888888888888888, 0.0038888888888888888]
+          "shallower_cpu_hours_allocated": [0.005, 0.005, 0.0077777777777777776, 0.005555555555555556, 0.0077777777777777776, 0.009444444444444445, 0.007222222222222222, 0.0038888888888888888, 0.0038888888888888888],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.0038, 0.00345, 0.00405, 0.0038833333333333337, 0.00415, 0.0037333333333333333, 0.009366666666666667, 0.005033333333333333, 0.005416666666666667],
+            "label_store_discovery": [0.0031166666666666665, 0.0031166666666666665, 0.005849999999999999, 0.008366666666666666, 0.0028666666666666662, 0.0033, 0.002983333333333333, 0.0034166666666666664, 0.0033]
+          }
         }
       }
     },
@@ -116,7 +124,11 @@
             "submission_worker_queue": [0.5395680665969849, 0.6446930845578511, 0.6483473698298137]
           },
           "analysis_cpu_hours_allocated": [18.485, 18.925, 18.995],
-          "analysis_gpu_slice_hours": [1.0269444444444444, 1.051388888888889, 1.0552777777777778]
+          "analysis_gpu_slice_hours": [1.0269444444444444, 1.051388888888889, 1.0552777777777778],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [1.5442500000000001, 1.4152333333333333, 1.3886666666666665],
+            "label_store_discovery": [9.90315, 8.253933333333332, 9.76485]
+          }
         },
         "remote": {
           "zarr_format": 2,
@@ -144,7 +156,11 @@
           },
           "analysis_cpu_hours_allocated": [18.44, 20.85, 19.215],
           "analysis_gpu_slice_hours": [1.0244444444444445, 1.1583333333333334, 1.0675],
-          "shallower_cpu_hours_allocated": [0.33166666666666667, 0.3383333333333333, 0.3516666666666667]
+          "shallower_cpu_hours_allocated": [0.33166666666666667, 0.3383333333333333, 0.3516666666666667],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.16106666666666666, 0.19331666666666666, 0.1451666666666667],
+            "label_store_discovery": [0.012816666666666667, 0.012, 0.013699999999999999]
+          }
         }
       }
     },
@@ -178,7 +194,11 @@
             "submission_worker_queue": [0.7040912866592407, 0.6587038993835449, 0.6964124997456869]
           },
           "analysis_cpu_hours_allocated": [45.31, 44.675, 48.935],
-          "analysis_gpu_slice_hours": [2.5172222222222222, 2.4819444444444443, 2.718611111111111]
+          "analysis_gpu_slice_hours": [2.5172222222222222, 2.4819444444444443, 2.718611111111111],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [5.115183333333333, 3.9334166666666666, 6.351116666666667],
+            "label_store_discovery": [34.47828333333334, 28.040216666666666, 31.539550000000002]
+          }
         },
         "remote": {
           "zarr_format": 2,
@@ -206,7 +226,11 @@
           },
           "analysis_cpu_hours_allocated": [49.045, 45.17, 46.44],
           "analysis_gpu_slice_hours": [2.7247222222222223, 2.5094444444444446, 2.58],
-          "shallower_cpu_hours_allocated": [3.223888888888889, 3.233888888888889, 3.2127777777777777]
+          "shallower_cpu_hours_allocated": [3.223888888888889, 3.233888888888889, 3.2127777777777777],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.5902, 0.43905, 0.43048333333333333],
+            "label_store_discovery": [0.038950000000000005, 0.029766666666666667, 0.028550000000000002]
+          }
         }
       }
     }

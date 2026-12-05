@@ -255,7 +255,7 @@ enough disk space for the full copy.
 
 The question is whether shallow storage costs the user noticeably more run
 time. In these measurements it did not: shallow results retained **83.7-89.5%
-less Zarr data** with no measurable change in elapsed time. The trade-off is
+less Zarr data** and were not slower. The trade-off is
 interoperability: a shallow result is fully usable only under BIOMERO's control
 ({ref}`see above <shallow-why>`) and must be
 {ref}`reconstructed <shallow-reconstruct-standalone>` for use elsewhere.
@@ -263,7 +263,8 @@ interoperability: a shallow result is fully usable only under BIOMERO's control
 One cell-segmentation workflow ran on three Plates from 384-well screens in our
 acceptance environment with the released components, one run at a time. Every
 Plate has 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1 and
-2008 × 2008 uint16 images with 0.345 µm pixels.
+2008 × 2008 uint16 images; the pixel size is 0.345 in the NGFF scale (the
+stores do not record its unit).
 
 | Plate | Wells | Images |
 | --- | --- | --- |
@@ -292,10 +293,11 @@ it was the same in every run. GB is decimal.
 
 [![Mean elapsed time per stage for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the total and the individual runs.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
 
-- **Run time.** On the Small Plate both configurations took the same time. On
-  the Medium and Large Plates the shallow runs were on average a little faster
-  (19.4 and 30.4 min), but the 95% intervals overlap, so this is no measured
-  speedup.
+- **Run time.** Shallow storage was not slower. The Welch 95% confidence
+  interval of the difference (full minus shallow) is -0.6 to 0.6 min on the
+  Small Plate and -14.0 to 52.9 min on the Medium Plate, so no difference is
+  measurable there. On the Large Plate the shallow runs were about 30 min (6%)
+  faster in these runs (8.4 to 52.4 min).
 - **Where the time goes.** Full transfers its v3 source to the cluster (26 and
   94 min on the Medium and Large Plates); shallow instead builds canonical
   input from the source store (19 and 73 min) and runs the remote shallower
@@ -312,8 +314,11 @@ it was the same in every run. GB is decimal.
 A first run per configuration, made alongside the other configurations while
 the shared storage was busy, was slower and is excluded. Times depend on the
 Slurm queue (waits were seconds here) and especially on the load on shared
-storage. Verification and cleanup by the test harness are not included.
+storage. One Large full run, the slowest (547.6 min), had an extra storage scan
+running during it; it stays in the statistics, and without it the full mean is
+531.7 min, which does not change the conclusion. Verification and cleanup by
+the test harness are not included.
 
 [Data](../_figures/data/shallow-plate-timings-1.8.0.json) and
 [reproduction instructions](../_figures/README.txt) keep the per-run totals,
-stages and Slurm allocations.
+stages, result-handling steps and Slurm allocations.

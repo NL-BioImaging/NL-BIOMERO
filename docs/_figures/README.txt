@@ -30,8 +30,10 @@ GB = 10^9 bytes, identical across runs), result_files, total_samples_min (one
 elapsed time per run, from submission until the result is registered) and
 stages_samples_min (per stage, one value per run in the same order). Optional
 per-run Slurm allocations are analysis_cpu_hours_allocated,
-analysis_gpu_slice_hours and shallower_cpu_hours_allocated; they are used by
-the guide's text and not plotted.
+analysis_gpu_slice_hours and shallower_cpu_hours_allocated, and
+result_handling_samples_min holds two steps inside result handling per run
+(return_transfer_validation and label_store_discovery). These are used by the
+guide's text and not plotted.
 
 All per-run values are stored unrounded and statistics are computed from them;
 round only for display. total_min holds n, the mean, the sample SD and the

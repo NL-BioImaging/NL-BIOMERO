@@ -147,29 +147,37 @@ For a standalone copy on disk, see
 Choosing local or remote shallowing
 -----------------------------------
 
-Shallow storage retained 84.5%, 83.7% and 89.5% less compressed Zarr data than
-full results for Plates of 18, 846 and 2,844 images (excluding the existing
-shared source), without costing the user noticeable run time. From submission
-to registered result, the mean elapsed times were 6.8 versus 6.8 minutes,
-154.8 (full) versus 135.4 minutes (remote shallow) and 537.0 versus
-506.6 minutes, over 9, 3 and 3 runs per configuration. The shallow runs were
-a little faster on average at 846 and 2,844 images, but their 95% confidence
-intervals overlap, so this is no measured speedup. The shallow runs used
-**Skip original-pixel comparison**, so these timings exclude pixel-comparison
-cost. Remote shallowing adds one small CPU job, configured in these runs with
-2 CPUs, 1 GB memory and no GPU: 0.34 allocated CPU-hours at 846 images and
-3.22 at 2,844 images. Times depend on the Slurm queue and the load on shared
-storage. The trade-off is that a shallow result is fully usable only under
-BIOMERO's control; see :ref:`reconstruct-shallow-zarr-on-disk` for a
-standalone copy. :doc:`../developer/biomero-shallow-zarr` gives the Plates,
-the stage breakdown and the measurement limits.
+Remote shallowing runs on the cluster before the return archive is created:
+less data travels back and the importer does no shallowing work, at the cost of
+one small extra Slurm job. Local shallowing needs no extra Slurm job, but the
+full result is transferred and the importer does the shallowing. In both modes
+a result travels back in full when a comparison needs a missing or stale
+fingerprint (see above).
 
-Because remote shallowing runs on the cluster, only the shallow result travels
-back, and it is 83.7-89.5% smaller than a full result. In the same runs, the
-return transfer and validation step took 0.2 versus 1.4 minutes on the
-846-image Plate and 0.5 versus 5.1 minutes on the 2,844-image Plate (remote
-shallow versus full, mean of 3 runs). Local shallowing avoids the extra Slurm
-job but transfers the full result and does the shallowing work on the importer.
+Our acceptance measurements compare remote shallow with full results; they
+include no local-shallowing runs. Shallow storage retained 84.5%, 83.7% and
+89.5% less compressed Zarr data than full results for Plates of 18, 846 and
+2,844 images (excluding the existing shared source) and was not slower. From
+submission to registered result, the mean elapsed times were 6.8 versus
+6.8 minutes, 154.8 (full) versus 135.4 minutes (remote shallow) and 537.0
+versus 506.6 minutes, over 9, 3 and 3 runs per configuration. At 18 and 846
+images no difference is measurable; at 2,844 images the shallow runs were about
+30 minutes (6%) faster in these runs (Welch 95% confidence interval of the
+difference 8.4 to 52.4 minutes). The shallow runs used
+**Skip original-pixel comparison**, so these timings exclude pixel-comparison
+cost.
+
+Only the shallow result travelled back, the result whose retained storage is
+83.7-89.5% smaller; the return transfer and validation step took 0.2 versus
+1.4 minutes at 846 images and 0.5 versus 5.1 minutes at 2,844 images (remote
+shallow versus full, mean of 3 runs). Remote shallowing added one small CPU
+job, configured in these runs with 2 CPUs, 1 GB memory and no GPU: 0.34
+allocated CPU-hours at 846 images and 3.22 at 2,844 images. Times depend on the
+Slurm queue and the load on shared storage. The trade-off is that a shallow
+result is fully usable only under BIOMERO's control; see
+:ref:`reconstruct-shallow-zarr-on-disk` for a standalone copy.
+:doc:`../developer/biomero-shallow-zarr` gives the Plates, the stage breakdown
+and the measurement limits.
 
 Requirements and enablement
 ---------------------------
