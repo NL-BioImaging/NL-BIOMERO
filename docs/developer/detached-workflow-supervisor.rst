@@ -252,4 +252,4 @@ See also
 
 * :doc:`containers/biomeroworker`
 * :doc:`../sysadmin/detached-workflows`
-* `BIOMERO event-sourcing documentation <https://nl-bioimaging.github.io/biomero/eventsourcing.html>`_
+* `BIOMERO event-sourcing documentation <https://nl-bioimaging.github.io/biomero/developer/eventsourcing.html>`_

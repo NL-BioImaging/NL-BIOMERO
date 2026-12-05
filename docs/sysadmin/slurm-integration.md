@@ -1,6 +1,6 @@
 # BIOMERO.analyzer SLURM Integration for NL-BIOMERO
 
-This guide covers deploying **BIOMERO.analyzer** with SLURM cluster integration within your NL-BIOMERO infrastructure. For detailed workflow configuration and usage, see the [BIOMERO.analyzer SLURM documentation](https://nl-bioimaging.github.io/biomero/readme_link.html#using-the-gpu-on-slurm).
+This guide covers deploying **BIOMERO.analyzer** with SLURM cluster integration within your NL-BIOMERO infrastructure. For detailed workflow configuration and usage, see the [BIOMERO.analyzer SLURM documentation](https://nl-bioimaging.github.io/biomero/workflows.html#using-the-gpu-on-slurm).
 
 This is core setup for running BIOMERO analyses, not an optional processing
 flag. The demo uses a local Slurm cluster; institutional deployments must
@@ -328,10 +328,12 @@ Your SLURM service account needs:
 
 ## Deployment-Specific Examples
 
-### Local Development (docker-compose)
+### Local Development (building from source)
+
+For the released, pre-built stack, follow the Quickstart in the main README instead.
 
 ```bash
-# Clone and setup as per main README
+# Clone master with submodules and build locally (see "Building from source" in the main README)
 git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 
@@ -345,7 +347,7 @@ docker-compose -f docker-compose-from-dockerhub.yml up -d --build
 
 # Back to NL-BIOMERO
 cd ../NL-BIOMERO
-cp ssh.config.example ~/.ssh/config
+cat ssh.config.example >> ~/.ssh/config   # appends; keeps an existing config
 docker-compose up -d
 ```
 
@@ -465,7 +467,7 @@ rules — see the
 ## Further Reading
 
 - {ref}`OMERO.biomero Plugin Administration <omero-biomero-plugin-administration>` – Complete OMERO.biomero Admin interface guide (SLURM configuration, workflows, troubleshooting)
-- [BIOMERO.analyzer SLURM Documentation](https://nl-bioimaging.github.io/biomero/readme_link.html#using-the-gpu-on-slurm) – Workflow usage and GPU support
+- [BIOMERO.analyzer SLURM Documentation](https://nl-bioimaging.github.io/biomero/workflows.html#using-the-gpu-on-slurm) – Workflow usage and GPU support
 - [NL-BIOMERO Main README](https://github.com/NL-BioImaging/NL-BIOMERO/blob/master/README.md) – Complete deployment guide
 - {doc}`linux-deployment` – Linux-specific deployment instructions
 - [Local SLURM Setup](https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm) – Development cluster setup (CPU-only nodes)

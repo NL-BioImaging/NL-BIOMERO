@@ -7,10 +7,11 @@ description: Independent pull request review procedure for NL-BIOMERO component 
 
 Every PR gets an independent review before the user is asked to review it.
 The standards are the shared
-[engineering rules](../nl-biomero-engineering/SKILL.md) and the component's
+[contributing guide](../../../CONTRIBUTING.md),
+the [engineering rules](../nl-biomero-engineering/SKILL.md) and the component's
 `<repo>-dev` skill; this skill is only the procedure. When a review exposes a
-missing standard, note it in the findings and add it to those skills in a
-follow-up guidance PR.
+missing standard, note it in the findings and propose it as a guidance change
+(see the shared engineering rules).
 
 ## Dispatching a reviewer (author)
 
@@ -27,13 +28,14 @@ follow-up guidance PR.
 
 ## Reviewing (reviewer)
 
-Read the shared engineering rules and the component's `<repo>-dev` skill from
-the default branch, the documentation for the area the PR changes, then the diff and enough surrounding code to judge whether
-the change fits. Check, in this order:
+Read `CONTRIBUTING.md`, the shared engineering rules and the component's
+`<repo>-dev` skill from the default branch, the documentation for the area the
+PR changes, then the diff and enough surrounding code to judge whether the
+change fits. Check, in this order:
 
 1. **Correctness:** wrong behavior, data loss, broken contracts between
    components, missing error handling, security problems.
-2. **Engineering principles** from the shared rules. Developers focus on
+2. **Engineering principles** from `CONTRIBUTING.md`. Developers focus on
    functionality, so reviewers own readability and maintainability: reuse
    instead of parallel code, descriptive names, small functions built from
    named steps, no hardcoded values, comments where needed, and the
@@ -77,6 +79,12 @@ the change fits. Check, in this order:
    than skip in CI when it is missing.
 5. **Configuration and documentation:** feature-flag and settings rules,
    docs and guidance updated with the behavior.
+   For docs with measurements, tables or figures, check the rules in
+   omero-biomero-expert `references/documentation.md` (Evidence and
+   performance claims): n and dispersion stated, outcome on the Y axis,
+   samples described as Plates, wells and fields, and diagrams and figures
+   zoomable and readable in the
+   rendered page.
    When the PR adds, moves, renames or removes a file that BIOMERO writes,
    check that the file reference (NL-BIOMERO `docs/developer/biomero-files.md`)
    changes with it; a PR in another repository names the NL-BIOMERO docs PR
@@ -97,8 +105,9 @@ the change fits. Check, in this order:
    previous release, and the PR says whether a downgrade still works. Ask
    whether the change is needed at all; prefer designs without one.
 9. **Planned work:** check the open stories on the project board
-   (`gh project item-list 2 --owner NL-BioImaging`) and the issues of the
-   touched repositories for planned work in the same area. Report a change
+   (`gh project item-list 2 --owner NL-BioImaging`, if you have access to it) and the issues of the
+   touched repositories for planned work in the same area; in the public
+   review cite only public issue numbers, never board details. Report a change
    that clashes with a story (for example one that removes a hook or fixes a
    format the story needs). When a tiny tweak now (a parameter, a named step,
    an extension point in an existing function) would make the story easier
@@ -106,24 +115,48 @@ the change fits. Check, in this order:
    uses yet; mention larger preparations in the story instead.
 10. **Traceability:** the PR links its issue with `Closes` or `Refs`, or says
    why it has none.
+11. **FAIR baseline (never blocking):** for a PR that creates a repository or
+   prepares a release, check the
+   [FAIR research software baseline](../../../CONTRIBUTING.md#fair-research-software)
+   and list gaps as nits. For any other PR, report a gap as a suggested
+   issue, not as a finding on the PR.
 
 Verify each finding against the code before reporting it; drop what you
-cannot substantiate. Report findings ranked as **blocking**, **should fix** or
-**nit**, each with `file:line`, what is wrong, why it matters and a suggested
-fix. Say explicitly when you found nothing in a category. List behaviour that only
-a real stack can confirm (UI calls, cluster commands, upgrades of existing
-data) separately, so it can be added to the release test checklist. Return the findings to
-whoever dispatched you; post PR comments only when asked to. Do not push
-changes to the branch.
+cannot substantiate. Post one comment review on the pull request (never an
+approval or a request for changes: agents run under the maintainer's
+account), written for the maintainer and the author, and keep it in
+proportion to the change:
+
+- Put each finding as an inline comment on its line in that review, starting
+  with **Blocking**, **Should fix** or **Nit**, then what is wrong and the
+  fix in one or two sentences. Add why only when it is not obvious.
+- The body is one line: who reviewed (an AI agent that did not write the
+  change) and the count per rank, for example "no findings" or "1 should
+  fix, 2 nits (inline)". Findings without a line go below it as a short list.
+- Leave out empty ranks, categories with nothing found and restated facts.
+  When the maintainer needs to see what was checked to trust the result, add
+  at most a few bullets inside a collapsed `<details>` block.
+- Put behaviour that only a real stack can confirm (UI calls, cluster
+  commands, upgrades of existing data) and work outside the PR's scope in a
+  comment on the linked issue or a new issue, not in the review, so it
+  reaches the release checklist.
+
+The review is public: cite planned work by its public issue number only,
+never project board fields, priorities or private notes. Return the findings
+to whoever dispatched you. Do not push changes to the branch.
 
 ## Responding (author)
 
 Fix or reply to every blocking and should-fix finding; nits are optional.
+Maintainer feedback can be a review, an inline review comment or a plain PR
+comment (for example one mentioning an agent): read all three before deciding
+there is none. A change request in any of them is a review finding; an approval
+in a plain comment is approval.
 Verify each suggestion against the code before applying it, as reviewers can
 be wrong too.
 Resolve a review comment's intent, not only the line it is attached to: apply
-it everywhere in the change where the same point holds, and say in the reply
-which places changed. GitHub moves a comment to a nearby line when its line
+it everywhere in the change where the same point holds, and when that is more
+than the commented line, say in the thread which places changed. GitHub moves a comment to a nearby line when its line
 disappears, so a narrow fix can leave the comment pointing at code it also
 meant.
 One review round is the default; request a second round only when fixing a
@@ -138,12 +171,14 @@ anyway, otherwise propose a follow-up pull request on the default branch.
 To find shared names typed out as strings, compare every string literal in
 the touched files against core `biomero.constants`, not only the changed
 lines.
-Then add a PR comment
-summarizing the review (reviewer, findings, how each was resolved, what remains
-open), wait until CI passes, and ask the user to review. Test-only PRs (for
+React 👍 to each finding you applied and resolve its thread; reply in the
+thread only when you did not apply it or applied it differently, saying why.
+React 👍 to the review itself once every finding is handled. Do not add a
+summary comment. Then wait until CI passes and ask the user to review.
+Test-only PRs (for
 example into the biomero-scripts `test-suite` branch) are the exception: the
 user does not review them, so a passing independent review is their approval
 and the coordinating agent merges them once the paired production change
 allows it. When a finding or
-the user's review exposes a general standard, add it to the shared or
-component skill on the open guidance PR.
+the user's review exposes a general standard, propose it as a guidance change
+to `CONTRIBUTING.md` or the shared or component skill.

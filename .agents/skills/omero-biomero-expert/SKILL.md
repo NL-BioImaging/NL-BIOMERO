@@ -5,9 +5,12 @@ description: OMERO/BIOMERO expert runbook for NL-BIOMERO deployments, documentat
 
 # OMERO/BIOMERO Expert
 
-Read the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
-first; they cover engineering principles, branches and pull requests, agent
-guidance and local checkout cleanup for every component repository.
+Read [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) (shared principles and code
+style) and the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
+first; the latter cover branches and pull requests, agent guidance, the project
+board and local checkout cleanup for every component repository. The board and
+release steps in this skill apply only to maintainers with access to the
+NL-BioImaging project board.
 
 Use this skill for NL-BIOMERO work on dev or prod. Prefer inspection over guesses: identify the active host, read the relevant compose/env/log state, verify data paths and permissions, then run a focused smoke test.
 
@@ -203,8 +206,14 @@ means all artifacts are ready:
    released commit, pin the prereleased component versions in `.env` and `.env.shared`, restore release
    Dockerfile blocks, and align applicable Compose wiring, INIs and docs.
    Preserve deployment-specific paths/credentials and the enabled demo flags.
+   Check every place that gives install instructions (README Quickstart,
+   `deployment_scenarios/README.linux.md`, `deployment_scenarios/docker-compose-scenarios.md`,
+   `docs/sysadmin/slurm-integration.md`): links work, and they use the latest
+   release, the from-dockerhub Compose file and, for NL-BIOMERO-Local-Slurm
+   (and -GPU), its latest release tag when it has releases.
    Validate resolved build arguments, shared config mounts and feature settings.
-   Keep the documentation front page complete: `docs/index.rst` shows every
+   Keep the documentation front page complete (every NL-BIOMERO component also
+   starts its README with the BIOMERO 2.0 banner, see `CONTRIBUTING.md`): `docs/index.rst` shows every
    released component with its version badge, repository link and licence,
    and `docs/conf.py` reads each version from `.env`. When the release adds a
    component (or a component whose version is pinned elsewhere, such as a
@@ -221,6 +230,9 @@ means all artifacts are ready:
    `plans/releases/X.Y.Z-beta.N.md` and `plans/releases/X.Y.Z-beta.N-local-acceptance.md`,
    following [the 1.8.0-beta.13 plan](../../../plans/releases/1.8.0-beta.13.md)
    and [its local acceptance report](../../../plans/releases/1.8.0-beta.13-local-acceptance.md).
+   Also run the README Quickstart verbatim from the release source with the
+   published images (`docker-compose-from-dockerhub.yml`), once they are on
+   Docker Hub; it is the route new users take and can drift from `docker-compose.yml`.
    Component fixes go back through steps 1-4.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
