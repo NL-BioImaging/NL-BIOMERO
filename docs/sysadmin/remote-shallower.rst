@@ -164,11 +164,12 @@ BIOMERO's control; see :ref:`reconstruct-shallow-zarr-on-disk` for a
 standalone copy. :doc:`../developer/biomero-shallow-zarr` gives the Plates,
 the stage breakdown and the measurement limits.
 
-Remote shallowing returns only the shallow result from the cluster: in an
-earlier matched comparison on the 846-image Plate, it returned about 88% less
-data than local shallowing (a 0.91 GB versus 7.36 GB return ZIP). Local
-shallowing avoids the extra Slurm job but transfers the full result and does
-the shallowing work on the importer.
+Because remote shallowing runs on the cluster, only the shallow result travels
+back, and it is 83.7-89.5% smaller than a full result. In the same runs, the
+return transfer and validation step took 0.2 versus 1.4 minutes on the
+846-image Plate and 0.5 versus 5.1 minutes on the 2,844-image Plate (remote
+shallow versus full, mean of 3 runs). Local shallowing avoids the extra Slurm
+job but transfers the full result and does the shallowing work on the importer.
 
 Requirements and enablement
 ---------------------------
