@@ -71,6 +71,9 @@ Report measurements with the rigour of a paper:
 - Figures put the measured outcome (time, size) on the Y axis and the
   categories or conditions (Plate, configuration, stage) on the X axis, with
   units on the axis.
+  Draw the dispersion on the bar or point it belongs to (an error bar centred
+  on its bar, individual values overlaid on it), never as a separate element
+  beside it: on a categorical axis that reads as another category.
 - Describe samples the way biologists know them: Plate format and wells used,
   fields per well, channels, Z and T, and not only the total image count.
 - Every diagram and figure must be zoomable in the rendered page. Mermaid
