@@ -167,20 +167,21 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
             ax.bar(x, minutes, bottom=bottom, width=.56, color=color,
                    edgecolor="white", linewidth=1.2, zorder=3)
             if minutes >= upper * .045:
-                ax.text(x, bottom + minutes / 2, f"{minutes:.1f}", ha="center",
+                # Stage labels sit left of centre, clear of the error bar.
+                ax.text(x - .15, bottom + minutes / 2, f"{minutes:.1f}", ha="center",
                         va="center", fontsize=9, color=ink, zorder=4)
             bottom += minutes
         total = run["total_min"]
-        # The CI and the runs sit beside the bar, clear of the stage labels.
-        ax.errorbar(x + .36, total["mean"],
+        ax.errorbar(x, total["mean"],
                     yerr=[[total["mean"] - total["ci95_low"]],
                           [total["ci95_high"] - total["mean"]]],
                     fmt="none", ecolor=INK, capsize=5, linewidth=1.3, zorder=5)
         samples = run["total_samples_min"]
-        offsets = [.44 + .1 * j / max(len(samples) - 1, 1) for j in range(len(samples))]
+        # Deterministic jitter within the bar's right half, clear of the labels.
+        offsets = [-.03 + .24 * j / max(len(samples) - 1, 1) for j in range(len(samples))]
         ax.scatter([x + offset for offset in offsets], samples, s=16,
                    facecolor="white", edgecolor=INK, linewidth=.9, zorder=5)
-        ax.text(x + .2, max(total["ci95_high"], max(samples)) + upper * .03,
+        ax.text(x, max(total["ci95_high"], max(samples)) + upper * .03,
                 f"{total['mean']:.1f} min", ha="center", va="bottom",
                 fontsize=10.5, weight="bold")
     labels = [f"{name}\nZarr v{run['zarr_format']}\nn = {run['n']}"
@@ -188,7 +189,7 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
     ax.set_title(f"{plate['label']}: {plate['wells']} wells,\n{plate['images']:,} images",
                  fontsize=11.5, pad=10)
     ax.set_xticks([0, 1], labels, fontsize=10)
-    ax.set(xlim=(-.5, 1.8), ylim=(0, upper * 1.15))
+    ax.set(xlim=(-.55, 1.55), ylim=(0, upper * 1.15))
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(axis="x", length=0, pad=6)
     ax.grid(axis="y", alpha=.15)
