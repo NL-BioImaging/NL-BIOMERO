@@ -291,7 +291,14 @@ it was the same in every run. GB is decimal.
 | Large | Full, v3 | 3 | 537.0 min | 9.7 min | 512.9-561.1 min | 26.44 GB | |
 | Large | Remote shallow, v2 | 3 | 506.6 min | 9.7 min | 482.5-530.7 min | 2.77 GB | 89.5% |
 
-[![Mean elapsed time per stage for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the total and the individual runs.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
+[![Mean elapsed time per stage for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the mean total and the individual run totals.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
+
+*Elapsed time from submission to registered result. Bars are mean minutes per
+stage over n runs; the error bar is the Student-t 95% CI of the mean total;
+dots are individual run totals. Mean total (95% CI) per Plate, full versus
+remote shallow: Small 6.8 (6.5–7.0) versus 6.8 (6.2–7.3) min; Medium 154.8
+(115.3–194.4) versus 135.4 (117.3–153.6) min; Large 537.0 (512.9–561.1) versus
+506.6 (482.5–530.7) min.*
 
 - **Run time.** Shallow storage was not slower. The Welch 95% confidence
   interval of the difference (full minus shallow) is -0.6 to 0.6 min on the

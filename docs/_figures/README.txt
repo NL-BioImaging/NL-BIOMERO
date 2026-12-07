@@ -52,10 +52,11 @@ Figure
 
 The figure has one panel per Plate, each with its own minute scale: X is the
 configuration (with Zarr format and n), Y is elapsed minutes. Bars stack the
-mean minutes per stage; the error bar centred on each bar is the 95% CI of the
-total, and the dots overlaid on the bar are the individual runs (with a small
-deterministic horizontal jitter in the right half of the bar, clear of the stage
-labels). Small stages are grouped for legibility: input preparation/transfer
+mean minutes per stage over n runs, flush without gaps; the error bar centred
+on each bar is the 95% CI of the mean total, and the dots overlaid on the bar
+are the individual run totals (with a small deterministic horizontal jitter in
+the right half of the bar, clear of the stage labels). The mean totals and
+their CIs are not printed in the SVG; the guide's figure caption gives them. Small stages are grouped for legibility: input preparation/transfer
 with input conversion ("Input preparation"), and result registration/import
 queue with unresolved orchestration time. The grouping and colours are defined
 once in PHASE_GROUPS in shallow_methods.py. "Result handling" covers the ZIP on the cluster, return

@@ -165,7 +165,7 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
             if minutes <= 0:
                 continue
             ax.bar(x, minutes, bottom=bottom, width=.56, color=color,
-                   edgecolor="white", linewidth=1.2, zorder=3)
+                   linewidth=0, zorder=3)
             if minutes >= upper * .045:
                 # Stage labels sit left of centre, clear of the error bar.
                 ax.text(x - .15, bottom + minutes / 2, f"{minutes:.1f}", ha="center",
@@ -181,15 +181,12 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
         offsets = [-.03 + .24 * j / max(len(samples) - 1, 1) for j in range(len(samples))]
         ax.scatter([x + offset for offset in offsets], samples, s=16,
                    facecolor="white", edgecolor=INK, linewidth=.9, zorder=5)
-        ax.text(x, max(total["ci95_high"], max(samples)) + upper * .03,
-                f"{total['mean']:.1f} min", ha="center", va="bottom",
-                fontsize=10.5, weight="bold")
     labels = [f"{name}\nZarr v{run['zarr_format']}\nn = {run['n']}"
               for (_, name), run in zip(CONFIGURATIONS, runs)]
     ax.set_title(f"{plate['label']}: {plate['wells']} wells,\n{plate['images']:,} images",
                  fontsize=11.5, pad=10)
     ax.set_xticks([0, 1], labels, fontsize=10)
-    ax.set(xlim=(-.55, 1.55), ylim=(0, upper * 1.15))
+    ax.set(xlim=(-.55, 1.55), ylim=(0, upper * 1.08))
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(axis="x", length=0, pad=6)
     ax.grid(axis="y", alpha=.15)
@@ -208,13 +205,14 @@ def plot_phase_timings(data: dict, output: Path, png: bool = False) -> None:
     fig, axes = plt.subplots(1, len(plates), figsize=(12, 6.6), squeeze=False)
     fig.text(.015, .985, "Elapsed time from submission to registered result",
              fontsize=14, weight="bold", va="top")
-    fig.text(.015, .935, "Bars: mean minutes per stage. Error bars: 95% CI of the "
-             "total (Student t). Dots: individual runs. Scale varies by Plate.",
+    fig.text(.015, .935, "Bars: mean minutes per stage over n runs. Error bar: 95% CI "
+             "of the mean total (Student t). Dots: individual run totals. "
+             "Scale varies by Plate.",
              fontsize=10, color="#526171", va="top")
     for ax, plate in zip(axes[0], plates):
         plot_plate(ax, plate)
     axes[0, 0].set_ylabel("Minutes", fontsize=11)
-    fig.legend(handles=[Patch(facecolor=color, edgecolor="white", label=name)
+    fig.legend(handles=[Patch(facecolor=color, label=name)
                         for name, color, _, _ in PHASE_GROUPS],
                loc="lower center", bbox_to_anchor=(.5, 0), ncol=4,
                frameon=False, fontsize=10)
