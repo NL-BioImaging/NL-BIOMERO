@@ -1,17 +1,18 @@
-Shallow-Zarr timing figure
-==========================
+Shallow-Zarr timing figures
+===========================
 
 Data:       data/shallow-plate-timings-1.8.0.json
 Processing: shallow_methods.py
-Published:  ../_static/figures/shallow-timings-1.8.0.svg
+Published:  ../_static/figures/shallow-timings-1.8.0.svg (every stage)
+            ../_static/figures/shallow-steps-1.8.0.svg (steps shallow storage changes)
 
-With matplotlib and scipy installed, regenerate the figure from the repository root:
+With matplotlib and scipy installed, regenerate both figures from the repository root:
 
     python docs/_figures/shallow_methods.py
 
 Use a new data file without changing the plotting code:
 
-    python docs/_figures/shallow_methods.py --data new-runs.json --output timings.svg --png
+    python docs/_figures/shallow_methods.py --data new-runs.json --output timings.svg --steps-output steps.svg --png
 
 The SVG is committed, so Sphinx does not need matplotlib. When replacing the
 published dataset, update the guide's accompanying table and text as well;
@@ -48,10 +49,10 @@ for the Small, Medium and Large Plates. A first run per configuration, made
 alongside the other configurations while the shared storage was busy, is
 excluded.
 
-Figure
-------
+Figures
+-------
 
-The figure has one panel per Plate, each with its own minute scale: X is the
+Each figure has one panel per Plate, each with its own minute scale: X is the
 configuration (with source format and n), Y is elapsed minutes. Bars stack
 the mean minutes per stage over n runs, flush without gaps; the error bar
 centred on each bar is the 95% CI of the mean total, and the dots overlaid on
@@ -71,3 +72,11 @@ orchestration time are shown together. The grouping and colours are defined
 once in PHASE_GROUPS in shallow_methods.py. "Result handling" covers the ZIP
 on the cluster, return transfer, copy and extraction, label-store discovery
 and cleanup.
+
+The second figure, "Steps that shallow storage changes", plots only the Remote
+shallower and Result handling groups: the full bar is result handling only,
+the remote-shallow bar stacks the remote shallower job and result handling.
+Its error bar and dots use each run's sum of these two steps, computed from
+stages_samples_min (not from the total elapsed time), with the same Student-t
+95% CI. The guide's caption gives these means with their CIs and the two-sided
+Welch t-test p-values of full versus remote shallow.

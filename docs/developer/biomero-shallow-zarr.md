@@ -301,13 +301,28 @@ versus remote shallow (v2 source): Small 6.8 (6.5–7.0) versus 6.8 (6.2–7.3)
 min; Medium 154.8 (115.3–194.4) versus 135.4 (117.3–153.6) min; Large 537.0
 (512.9–561.1) versus 506.6 (482.5–530.7) min.*
 
-- **Run time.** Shallow storage did not make runs slower. On the Small and
-  Medium Plates the run times did not differ significantly (Welch t-test,
-  p = 0.88 and p = 0.16); on the Large Plate the remote shallow runs were
-  significantly faster, by 30 min on average (p = 0.02). n = 9 runs per
-  configuration on the Small Plate and 3 on the Medium and Large Plates.
+[![Mean minutes of result handling and the remote shallower job for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the mean per-run sum of these steps and the individual run sums.](../_static/figures/shallow-steps-1.8.0.svg)](../_static/figures/shallow-steps-1.8.0.svg)
+
+*Steps that shallow storage changes: result handling and the remote shallower
+job. Bars are mean minutes per step over n runs; the error bar is the
+Student-t 95% CI of the mean per-run sum of these two steps; dots are
+individual run sums. Mean sum (95% CI) per Plate, full (v3 source) versus
+remote shallow (v2 source): Small 1.6 (1.5–1.8) versus 1.6 (1.3–1.8) min,
+Welch t-test p = 0.54; Medium 62.4 (24.6–100.3) versus 47.1 (38.1–56.1) min,
+p = 0.22; Large 278.4 (234.4–322.3) versus 265.5 (249.0–281.9) min,
+p = 0.34.*
+
+- **Run time.** Shallow storage did not make runs slower. Its extra remote
+  shallower job is offset by shorter result handling: across those two steps,
+  the run times did not differ significantly on any Plate (Welch t-test,
+  p = 0.54, 0.22 and 0.34 for the Small, Medium and Large Plates; n = 9, 3 and
+  3 runs per configuration). The total times also did not differ, except on
+  the Large Plate, where the full runs spent about 21 min longer preparing
+  their input because of the v3 source.
 - **Where the time goes.** Analysis execution is the same for both, on the
-  same Zarr v2 input. Input preparation and transfer differ because of the
+  same Zarr v2 input. It is about half of the total run time on the Small
+  Plate, 40-50% on the Medium Plate and only about 30% on the Large Plate;
+  data movement and result handling take most of the rest. Input preparation and transfer differ because of the
   source format, not because of shallow storage: a v3 source is first exported
   from OMERO to a new v2 store, while a v2 source is zipped directly from the
   existing store (with or without shallow storage; shallow storage adds

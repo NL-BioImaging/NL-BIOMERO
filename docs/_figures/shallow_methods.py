@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Torec Luik, Amsterdam UMC. All rights reserved.
 # Use is subject to the BSD 2-Clause License in the LICENSE file at the root
 # of this repository.
-"""Regenerate the shallow-storage timing figure with matplotlib (authoring only).
+"""Regenerate the shallow-storage timing figures with matplotlib (authoring only).
 
 Run: python docs/_figures/shallow_methods.py [--data measurements.json]
-     [--output figure.svg] [--png]
+     [--output figure.svg] [--steps-output steps.svg] [--png]
 Measurements live in data/; see README.txt for their format.
 """
 import argparse
@@ -23,6 +23,7 @@ from scipy.stats import t as student_t
 HERE = Path(__file__).resolve().parent
 DEFAULT_DATA = HERE / "data" / "shallow-plate-timings-1.8.0.json"
 DEFAULT_OUTPUT = HERE.parent / "_static" / "figures" / "shallow-timings-1.8.0.svg"
+DEFAULT_STEPS_OUTPUT = HERE.parent / "_static" / "figures" / "shallow-steps-1.8.0.svg"
 SCHEMA = "plate-phases-v1"
 CONFIGURATIONS = (("full", "Full"), ("remote", "Remote shallow"))
 # Per-run values are stored unrounded; allow only floating-point noise.
@@ -42,6 +43,8 @@ PHASE_GROUPS = [
     ("Registration, import queue and other", "#d8dee5", INK,
      ("registration_import_queue", "orchestration_unresolved")),
 ]
+# The stage groups that shallow storage itself changes, for the second figure.
+SHALLOW_STEP_NAMES = ("Remote shallower", "Result handling")
 
 
 def mean_with_ci(values: list[float]) -> dict:
@@ -138,32 +141,55 @@ def load_measurements(path: Path) -> dict:
     return data
 
 
-def group_means(run: dict) -> list[float]:
+def group_means(run: dict, groups: list[tuple]) -> list[float]:
     """Return the mean minutes of each plotted stage group.
 
     Args:
         run (dict): One configuration of one Plate.
+        groups (list[tuple]): Stage groups to plot, as in PHASE_GROUPS.
 
     Returns:
-        list[float]: Mean minutes per group, in PHASE_GROUPS order.
+        list[float]: Mean minutes per group, in the order of groups.
     """
     stages = run["stages_samples_min"]
-    return [sum(mean(stages[key]) for key in keys) for *_, keys in PHASE_GROUPS]
+    return [sum(mean(stages[key]) for key in keys) for *_, keys in groups]
 
 
-def plot_plate(ax: plt.Axes, plate: dict) -> None:
-    """Draw one Plate's stacked stage means with the 95% CI of the total.
+def run_totals(run: dict, groups: list[tuple]) -> list[float]:
+    """Return each run's minutes summed over the stages of the given groups.
+
+    Args:
+        run (dict): One configuration of one Plate.
+        groups (list[tuple]): Stage groups to sum, as in PHASE_GROUPS.
+
+    Returns:
+        list[float]: One sum per run, in run order.
+    """
+    stages = run["stages_samples_min"]
+    keys = [key for *_, group_keys in groups for key in group_keys]
+    return [sum(stages[key][index] for key in keys)
+            for index in range(len(run["total_samples_min"]))]
+
+
+def plot_plate(ax: plt.Axes, plate: dict, groups: list[tuple]) -> None:
+    """Draw one Plate's stacked stage means with the 95% CI of their sum.
+
+    The interval and the dots use each run's sum over the plotted stages;
+    with every stage plotted, that sum is the run's total elapsed time.
 
     Args:
         ax (plt.Axes): Panel to draw in.
         plate (dict): One Plate with its full and remote configurations.
+        groups (list[tuple]): Stage groups to plot, as in PHASE_GROUPS.
     """
     runs = [plate["runs"][mode] for mode, _ in CONFIGURATIONS]
-    upper = max([r["total_min"]["ci95_high"] for r in runs]
-                + [v for r in runs for v in r["total_samples_min"]])
-    for x, run in enumerate(runs):
+    samples_per_run = [run_totals(run, groups) for run in runs]
+    summaries = [mean_with_ci(samples) for samples in samples_per_run]
+    upper = max([summary["ci95_high"] for summary in summaries]
+                + [v for samples in samples_per_run for v in samples])
+    for x, (run, samples, summary) in enumerate(zip(runs, samples_per_run, summaries)):
         bottom = 0
-        for minutes, (_, color, ink, _) in zip(group_means(run), PHASE_GROUPS):
+        for minutes, (_, color, ink, _) in zip(group_means(run, groups), groups):
             if minutes <= 0:
                 continue
             ax.bar(x, minutes, bottom=bottom, width=.56, color=color,
@@ -173,12 +199,10 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
                 ax.text(x - .15, bottom + minutes / 2, f"{minutes:.1f}", ha="center",
                         va="center", fontsize=9, color=ink, zorder=4)
             bottom += minutes
-        total = run["total_min"]
-        ax.errorbar(x, total["mean"],
-                    yerr=[[total["mean"] - total["ci95_low"]],
-                          [total["ci95_high"] - total["mean"]]],
+        ax.errorbar(x, summary["mean"],
+                    yerr=[[summary["mean"] - summary["ci95_low"]],
+                          [summary["ci95_high"] - summary["mean"]]],
                     fmt="none", ecolor=INK, capsize=5, linewidth=1.3, zorder=5)
-        samples = run["total_samples_min"]
         # Deterministic jitter within the bar's right half, clear of the labels.
         offsets = [-.03 + .24 * j / max(len(samples) - 1, 1) for j in range(len(samples))]
         ax.scatter([x + offset for offset in offsets], samples, s=16,
@@ -195,27 +219,27 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
     ax.set_axisbelow(True)
 
 
-def plot_phase_timings(data: dict, output: Path, png: bool = False) -> None:
-    """Write the timing figure: one panel per Plate, minutes on the Y axis.
+def plot_stage_figure(data: dict, groups: list[tuple], title: str, subtitle: str,
+                      output: Path, png: bool = False) -> None:
+    """Write one timing figure: one panel per Plate, minutes on the Y axis.
 
     Args:
         data (dict): Validated measurements.
+        groups (list[tuple]): Stage groups to plot, as in PHASE_GROUPS.
+        title (str): Figure heading.
+        subtitle (str): Line under the heading saying what the marks show.
         output (Path): SVG file to write.
         png (bool): Also write a PNG next to the SVG.
     """
     plates = data["plates"]
     fig, axes = plt.subplots(1, len(plates), figsize=(12, 6.6), squeeze=False)
-    fig.text(.015, .985, "Elapsed time from submission to registered result",
-             fontsize=14, weight="bold", va="top")
-    fig.text(.015, .935, "Bars: mean minutes per stage over n runs. Error bar: 95% CI "
-             "of the mean total (Student t). Dots: individual run totals. "
-             "Scale varies by Plate.",
-             fontsize=10, color="#526171", va="top")
+    fig.text(.015, .985, title, fontsize=14, weight="bold", va="top")
+    fig.text(.015, .935, subtitle, fontsize=10, color="#526171", va="top")
     for ax, plate in zip(axes[0], plates):
-        plot_plate(ax, plate)
+        plot_plate(ax, plate, groups)
     axes[0, 0].set_ylabel("Minutes", fontsize=11)
     fig.legend(handles=[Patch(facecolor=color, label=name)
-                        for name, color, _, _ in PHASE_GROUPS],
+                        for name, color, _, _ in groups],
                loc="lower center", bbox_to_anchor=(.5, 0), ncol=4,
                frameon=False, fontsize=10)
     fig.subplots_adjust(left=.07, right=.99, top=.80, bottom=.215, wspace=.28)
@@ -226,24 +250,41 @@ def plot_phase_timings(data: dict, output: Path, png: bool = False) -> None:
 
 
 def main() -> None:
-    """Parse arguments, validate the data and write the figure."""
+    """Parse arguments, validate the data and write both figures."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--png", action="store_true", help="Also write a PNG beside the SVG")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT,
+                        help="Figure of every stage")
+    parser.add_argument("--steps-output", type=Path, default=DEFAULT_STEPS_OUTPUT,
+                        help="Figure of the stages shallow storage changes")
+    parser.add_argument("--png", action="store_true", help="Also write PNGs beside the SVGs")
     args = parser.parse_args()
-    if args.output.suffix.lower() != ".svg":
-        parser.error("--output must be an SVG filename")
+    for output in (args.output, args.steps_output):
+        if output.suffix.lower() != ".svg":
+            parser.error("--output and --steps-output must be SVG filenames")
     try:
         data = load_measurements(args.data)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(f"Invalid measurement data: {exc}")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans", "sans-serif"],
                          "font.size": 11, "svg.fonttype": "none",
                          "svg.hashsalt": "biomero-shallow-results",
                          "savefig.facecolor": "white"})
-    plot_phase_timings(data, args.output, args.png)
+    shallow_steps = [group for group in PHASE_GROUPS if group[0] in SHALLOW_STEP_NAMES]
+    figures = [
+        (PHASE_GROUPS, "Elapsed time from submission to registered result",
+         "Bars: mean minutes per stage over n runs. Error bar: 95% CI of the mean "
+         "total (Student t). Dots: individual run totals. Scale varies by Plate.",
+         args.output),
+        (shallow_steps, "Steps that shallow storage changes",
+         "Bars: mean minutes per step over n runs. Error bar: 95% CI of the mean "
+         "per-run sum of these steps (Student t). Dots: individual run sums. "
+         "Scale varies by Plate.",
+         args.steps_output),
+    ]
+    for groups, title, subtitle, output in figures:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        plot_stage_figure(data, groups, title, subtitle, output, args.png)
 
 
 if __name__ == "__main__":
