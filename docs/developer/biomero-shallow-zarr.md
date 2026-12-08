@@ -71,9 +71,11 @@ resolves shallow references itself.
 ```{mermaid} ../_diagrams/shallow-workflow-input.mmd
 ```
 
-An existing Zarr in the requested format is reused and registered as the
-**canonical** input; a shallow result is reconstructed; anything else is
-exported from OMERO. See {ref}`canonical input <shallow-canonical-details>` for
+An existing Zarr in the requested format is reused; a shallow result is
+reconstructed; anything else is exported from OMERO. With shallow storage on,
+a reused Zarr or an eligible fresh export is registered as the **canonical**
+input; a format-mismatch export or TIFF input is used once and never
+registered. See {ref}`canonical input <shallow-canonical-details>` for
 what registration records.
 
 (shallow-output-handling)=
@@ -82,13 +84,14 @@ what registration records.
 | Condition | Handling |
 | --- | --- |
 | Shallow storage disabled | Full result |
-| The run declares its labels as derived from the input (RO-Crate) | Shallow; no pixel comparison |
-| The administrator marks the workflow as not changing its input ({ref}`setting <shallow-zarr-admin>`) | Shallow; no pixel comparison |
+| The run declares its labels as derived from the input (RO-Crate) | Shallow if the format, layout and semantic guards pass and the RO-Crate does not inventory removed arrays; no pixel comparison |
+| The administrator marks the workflow as not changing its input ({ref}`setting <shallow-zarr-admin>`) | Shallow if the format, layout and semantic guards pass; no pixel comparison |
 | Neither | Compare the smallest compatible stored pyramid level with the source; keep the result full unless it matches |
 
 Comparing full-resolution pixels while the user waits more than doubled the
 analysis time in acceptance tests, so BIOMERO compares a small pyramid level.
-That is acceptable because only BIOMERO's own copies are pruned and workflows
+This is BIOMERO's deduplication approximation, not proof of full-resolution
+equality. That is acceptable because only BIOMERO's own copies are pruned and workflows
 should not change their input pixels. Shallowing runs on the HPC cluster or on
 the importer ({doc}`admin guide <../sysadmin/remote-shallower>`); declarations,
 the comparison algorithm and recovery are in the
@@ -120,6 +123,9 @@ workflow writes Zarr v2, so every result is v2.
 | Small | 2 | 18 | 9 | 0.164 GB | 0.026 GB | 84.5% |
 | Medium | 94 | 846 | 3 | 7.90 GB | 1.29 GB | 83.7% |
 | Large | 316 | 2,844 | 3 | 26.44 GB | 2.77 GB | 89.5% |
+
+Results are retained compressed Zarr data, excluding the shared source and
+non-Zarr output; sizes were identical in every run; GB is decimal.
 
 [![Mean minutes of result handling and the remote shallower job for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the mean per-run sum of these steps and the individual run sums.](../_static/figures/shallow-steps-1.8.0.svg)](../_static/figures/shallow-steps-1.8.0.svg)
 

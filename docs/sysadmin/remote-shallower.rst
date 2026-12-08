@@ -128,7 +128,7 @@ workflow's admin card offers the same source-linked route. With neither, BIOMERO
 compares the coarsest compatible stored image pyramid level, covering all
 channels, Z slices and timepoints. Labels remain independently compared at full
 resolution. This reduces comparison reads but is not proof of full-resolution
-image equality; see the :doc:`../developer/biomero-shallow-zarr` explanation.
+image equality; see :ref:`shallow-output-details`.
 
 The supported source-linked output contains an enclosing image and its label
 datasets. Additional derived stores and workflow output sidecar files are preserved. Bare labels-only
@@ -155,9 +155,10 @@ a result travels back in full when a comparison needs a missing or stale
 fingerprint (see above).
 
 In our acceptance measurements (remote shallow against full results, on Plates
-of 18, 846 and 2,844 images; no local-shallowing runs), shallow storage kept
-84-90% less result data and did not make runs slower: the extra Slurm job,
-0.34 and 3.22 allocated CPU-hours on the two larger Plates, was offset by
+of 18, 846 and 2,844 images with 9, 3 and 3 runs per configuration; no
+local-shallowing runs), shallow storage kept 84-90% less result data and did
+not make runs slower: the extra Slurm job (2 CPUs, 1 GB memory, no GPU in these
+runs; 0.34 and 3.22 allocated CPU-hours on the two larger Plates) was offset by
 shorter result handling. The shallow runs used **Skip original-pixel
 comparison**, so these timings exclude pixel-comparison cost. See
 :ref:`shallow-results-measured` for the results and

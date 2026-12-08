@@ -83,8 +83,9 @@ would remove, the result stays full. Each binding records whether it used
 `ro-crate-output`, `workflow-setting` or `pixel-comparison`; source-linked
 decisions do not invent a pixel fingerprint.
 
-**Comparison.** BIOMERO selects the coarsest compatible stored image level,
-keeps all C/Z/T coverage and checks full-image and selected-level semantics;
+**Comparison.** BIOMERO selects the coarsest compatible stored image level
+(matching dimensions, dtype, axes and transformations; full resolution for a
+single-level image), keeps all C/Z/T coverage and checks full-image and selected-level semantics;
 labels use full resolution. Pixel codes come from
 [ISCC-BIO](https://github.com/bio-codes/iscc-bio) `generate_biocode(planes)`
 over decoded numerical planes in IMAGEWALK Z → C → T order. Matching current
@@ -129,10 +130,11 @@ full (v3 source) versus remote shallow (v2 source): Small 6.8 (6.5–7.0) versus
 - **Analysis is a minority of the time:** about half on the Small Plate, 40–50%
   on the Medium Plate and about 30% on the Large Plate. It is identical in both
   configurations, on the same Zarr v2 input.
-- **The Large difference comes from the source format, not shallowing.** A v3
-  source is first exported from OMERO to a new v2 store; a v2 source is zipped
-  directly from the existing store, with or without shallow storage. That
-  accounts for about 7 and 21 min on the Medium and Large Plates.
+- **The source format explains most of the Large difference.** A v3 source is
+  first exported from OMERO to a new v2 store; a v2 source is zipped directly
+  from the existing store, with or without shallow storage. That accounts for
+  about 7 min on the Medium Plate and about 21 of the 30 min on the Large
+  Plate, the only total that differed significantly (p = 0.02).
 - **Label search.** The full-result import searches the whole extracted store
   for label stores (9 and 31 min); shallow results arrive with a manifest and
   skip it. This is a known import inefficiency
