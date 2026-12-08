@@ -1,0 +1,244 @@
+{
+  "schema": "plate-phases-v1",
+  "title": "Elapsed time by stage: full (v3 source) versus remote shallow (v2 source), NL-BIOMERO 1.8.0",
+  "provenance": {
+    "source": "NL-BIOMERO 1.8.0, our acceptance environment, runs made one at a time, 30 Nov to 5 Dec 2026",
+    "workflow": "cisegmentation v0.7.0",
+    "components": {
+      "biomero": "2.9.0",
+      "biomero_importer": "1.5.0",
+      "remote_shallower_helper": "0.1.0"
+    },
+    "plates": "384-well Plates, 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1, 2008 x 2008 uint16 pixels, pixel size 0.345 in the NGFF scale (unit not recorded). Small and Medium are 2 wells (A1, B1) and 94 wells of one screen; Large is 316 wells of another screen."
+  },
+  "notes": ["Full starts from a Zarr v3 source and keeps the full result. Remote starts from a Zarr v2 source, with canonical input and remote shallowing. The workflow reads and writes Zarr v2 only, so every result is Zarr v2 (result_zarr_format); source_zarr_format is the source store's format. This compares configurations, not the isolated effect of shallowing.", "The remote runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.", "Only runs made one at a time are included (n = 9, 3 and 3 per configuration). A first run per configuration, made alongside the other configurations while the shared storage was busy, was slower and is excluded.", "One Large full run, the slowest (547.6 min), had an extra storage scan running during it; it is included. Without it the Large full mean is 531.7 min.", "Per-run values are unrounded. total_min holds the mean, sample SD and Student-t 95% CI on n-1 degrees of freedom of total_samples_min, which runs from submission until the result is registered. Stages are exclusive and sum to each run's total. Verification and cleanup by the test harness are not included.", "stored_gb is retained compressed Zarr data (GB = 10^9 bytes), excluding the existing shared source and non-Zarr outputs; it was identical across runs. result_files counts the result's files.", "result_handling_samples_min gives two steps inside result_handling per run: return_transfer_validation (return transfer and ZIP validation) and label_store_discovery (recursive search for label stores; 0 when none is needed). They are not exclusive stages and are not plotted.", "CPU-hours and GPU-slice hours are allocated Slurm resources per run. The analysis job requested 18 CPUs, 64 GB memory and one GPU slice; the shallower helper 2 CPUs and 1 GB memory, no GPU.", "Timings depend on the Slurm queue (waits were seconds here) and especially on the load on shared storage.", "input_preparation_transfer (full) and canonical_preparation (remote) are the same input transfer task, named differently by the measurement harness. A v3 source is first exported from OMERO to a new v2 store; a v2 source is zipped directly from the existing store, and shallow storage adds canonical indexing. The figure shows both as one stage."],
+  "stages": {
+    "submission_worker_queue": "Submission/startup and worker queue",
+    "input_preparation_transfer": "Input preparation and transfer of a v3 source: export from OMERO to a new v2 store, upload and unzip on Slurm",
+    "input_conversion": "Input conversion",
+    "canonical_preparation": "Input preparation and transfer of a v2 source: direct ZIP of the existing store with canonical indexing, upload and unzip on Slurm",
+    "analysis_execution": "Analysis execution, including queue and supervision",
+    "remote_shallower_execution": "Remote shallower execution, including setup",
+    "result_handling": "Result handling: ZIP, return transfer, copy and extraction, label discovery and cleanup",
+    "registration_import_queue": "Result registration and import queue",
+    "orchestration_unresolved": "Orchestration, unresolved"
+  },
+  "plates": [
+    {
+      "label": "Small",
+      "images": 18,
+      "wells": 2,
+      "runs": {
+        "full": {
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
+          "n": 9,
+          "stored_gb": 0.16431749055555556,
+          "result_files": 2710,
+          "total_min": {
+            "n": 9,
+            "mean": 6.7933613079565545,
+            "sd": 0.3167179122403856,
+            "ci95_low": 6.549910369516701,
+            "ci95_high": 7.036812246396408
+          },
+          "total_samples_min": [7.113334933916728, 6.899450051784515, 6.3851082682609555, 6.919362584749858, 7.316159017880758, 6.678875001271566, 6.52729951540629, 6.882891317208608, 6.41777108112971],
+          "stages_samples_min": {
+            "analysis_execution": [3.4709643483161927, 3.6355925679206846, 3.0696027676264444, 3.238423748811086, 3.589752515157064, 3.5280728499094645, 3.1213022828102113, 3.5578034996986387, 3.365991501013438],
+            "canonical_preparation": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            "input_conversion": [0.1332108497619629, 0.11732473373413085, 0.12676992019017538, 0.14420375029246013, 0.13250364859898886, 0.12633734941482544, 0.13163344860076903, 0.11192781527837117, 0.11463040113449097],
+            "input_preparation_transfer": [0.8521179993947346, 0.7055688699086508, 0.8203360001246135, 0.8192053318023682, 0.7117347359657288, 0.7501261830329895, 0.7072946508725484, 0.7008029659589131, 0.7301197012265523],
+            "orchestration_unresolved": [0.18455305099487304, 0.10531596342722575, 0.10127729574839274, 0.13504616816838583, 0.10885193347930908, 0.10806520382563273, 0.11870363553365072, 0.09082813262939453, 0.09244276682535807],
+            "remote_shallower_execution": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            "result_handling": [1.6117762843767802, 1.6348998864491782, 1.5262836813926697, 1.728073235352834, 2.0782575488090513, 1.4347757339477538, 1.6370144844055177, 1.6346268693606059, 1.4269213120142619],
+            "registration_import_queue": [0.0995071013768514, 0.05775009791056315, 0.1220228354136149, 0.06848463217417398, 0.07652583519617716, 0.03762603203455607, 0.13117881615956625, 0.17205530007680256, 0.10759270191192627],
+            "submission_worker_queue": [0.7612052996953328, 0.642997932434082, 0.6188157677650452, 0.7859257181485494, 0.6185328006744385, 0.6938716491063436, 0.6801721970240275, 0.6148467342058818, 0.5800726970036825]
+          },
+          "analysis_cpu_hours_allocated": [1.005, 1.04, 0.895, 0.955, 1.025, 0.99, 0.91, 1.04, 0.965],
+          "analysis_gpu_slice_hours": [0.05583333333333333, 0.057777777777777775, 0.04972222222222222, 0.05305555555555556, 0.05694444444444444, 0.055, 0.050555555555555555, 0.057777777777777775, 0.05361111111111111],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.029249999999999998, 0.021483333333333333, 0.029033333333333335, 0.022283333333333332, 0.0211, 0.04201666666666667, 0.043000000000000003, 0.03225, 0.03481666666666667],
+            "label_store_discovery": [0.17891666666666667, 0.21158333333333335, 0.17046666666666666, 0.18181666666666668, 0.20558333333333334, 0.16968333333333332, 0.16873333333333335, 0.20965, 0.20681666666666668]
+          }
+        },
+        "remote": {
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
+          "n": 9,
+          "stored_gb": 0.025527799666666667,
+          "result_files": 2176,
+          "total_min": {
+            "n": 9,
+            "mean": 6.750473161979958,
+            "sd": 0.752533627784511,
+            "ci95_low": 6.172024609462866,
+            "ci95_high": 7.328921714497049
+          },
+          "total_samples_min": [7.364741333325704, 5.919878685474396, 8.134764933586121, 6.442489449183146, 7.0223291675249735, 7.339304184913635, 6.347606853644053, 6.070429114500682, 6.112714735666911],
+          "stages_samples_min": {
+            "analysis_execution": [3.590702748298645, 3.067574600378672, 3.429488249619802, 3.4701672156651813, 3.4240911483764647, 3.4677549481391905, 3.423469885190328, 3.3803604165712993, 3.4149600823720294],
+            "canonical_preparation": [1.0256793697675068, 0.5543063680330912, 1.444768500328064, 0.5447641491889954, 0.9135541836420695, 0.7730195840199788, 0.5689936478932699, 0.3219170331954956, 0.2949096322059631],
+            "input_conversion": [0.1628967523574829, 0.12005610068639119, 0.14585140148798625, 0.13322331508000693, 0.1383871833483378, 0.13239811658859252, 0.1309284011522929, 0.1092164675394694, 0.1149778167406718],
+            "input_preparation_transfer": [0.00044769843419392903, 0.00036591688791910807, 0.0004499316215515137, 0.0003448327382405599, 0.00042243401209513345, 0.00044388373692830403, 0.00043988625208536783, 0.00043050050735473635, 0.000321050484975179],
+            "orchestration_unresolved": [0.17225113312403362, 0.11687061389287313, 0.1760669151941935, 0.11555768251419067, 0.12949930429458617, 0.11820000012715658, 0.10369354883829753, 0.08906977971394857, 0.09526308377583821],
+            "remote_shallower_execution": [0.30008529822031654, 0.2912354509035746, 0.29456008672714235, 0.2933257341384888, 0.29774871667226155, 0.5516083359718322, 0.29761473337809247, 0.2843201478322347, 0.3368408521016439],
+            "result_handling": [1.240178350607554, 0.9382302323977153, 1.8805803298950194, 1.08212806781133, 1.1439506848653158, 1.4671093185742696, 0.9856786171595255, 1.18461275100708, 1.1214238007863362],
+            "registration_import_queue": [0.12708355188369752, 0.12010508378346761, 0.15514380137125652, 0.15046079953511557, 0.10664454698562623, 0.17021607955296833, 0.10734531482060751, 0.1082949678103129, 0.11204109986623129],
+            "submission_worker_queue": [0.7454164306322734, 0.7111343185106913, 0.6078557173411051, 0.6525176525115967, 0.8680309653282166, 0.6585539182027181, 0.729442818959554, 0.5922070503234863, 0.6219773173332215]
+          },
+          "analysis_cpu_hours_allocated": [1.025, 0.905, 0.975, 1.0, 0.995, 1.005, 0.995, 1.0, 1.0],
+          "analysis_gpu_slice_hours": [0.05694444444444444, 0.050277777777777775, 0.05416666666666667, 0.05555555555555555, 0.05527777777777778, 0.05583333333333333, 0.05527777777777778, 0.05555555555555555, 0.05555555555555555],
+          "shallower_cpu_hours_allocated": [0.005, 0.005, 0.0077777777777777776, 0.005555555555555556, 0.0077777777777777776, 0.009444444444444445, 0.007222222222222222, 0.0038888888888888888, 0.0038888888888888888],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.0038, 0.00345, 0.00405, 0.0038833333333333337, 0.00415, 0.0037333333333333333, 0.009366666666666667, 0.005033333333333333, 0.005416666666666667],
+            "label_store_discovery": [0.0031166666666666665, 0.0031166666666666665, 0.005849999999999999, 0.008366666666666666, 0.0028666666666666662, 0.0033, 0.002983333333333333, 0.0034166666666666664, 0.0033]
+          }
+        }
+      }
+    },
+    {
+      "label": "Medium",
+      "images": 846,
+      "wells": 94,
+      "runs": {
+        "full": {
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
+          "n": 3,
+          "stored_gb": 7.901952718666667,
+          "result_files": 127122,
+          "total_min": {
+            "n": 3,
+            "mean": 154.84395947323904,
+            "sd": 15.910791396822905,
+            "ci95_low": 115.31936254059855,
+            "ci95_high": 194.36855640587953
+          },
+          "total_samples_min": [173.08299613396326, 143.81225936810176, 147.63662291765212],
+          "stages_samples_min": {
+            "analysis_execution": [61.807891782124834, 63.26357033252716, 63.415281351407366],
+            "canonical_preparation": [0.0, 0.0, 0.0],
+            "input_conversion": [0.12539869944254559, 0.11108314990997314, 0.12363349994023641],
+            "input_preparation_transfer": [28.185366849104565, 26.313444550832113, 24.384496780236564],
+            "orchestration_unresolved": [0.3202200889587402, 0.3303372184435526, 0.2923934817314148],
+            "remote_shallower_execution": [0.0, 0.0, 0.0],
+            "result_handling": [79.75202034711837, 51.050942333539325, 56.499496734142305],
+            "registration_import_queue": [2.352530300617218, 2.0981886982917786, 2.272973700364431],
+            "submission_worker_queue": [0.5395680665969849, 0.6446930845578511, 0.6483473698298137]
+          },
+          "analysis_cpu_hours_allocated": [18.485, 18.925, 18.995],
+          "analysis_gpu_slice_hours": [1.0269444444444444, 1.051388888888889, 1.0552777777777778],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [1.5442500000000001, 1.4152333333333333, 1.3886666666666665],
+            "label_store_discovery": [9.90315, 8.253933333333332, 9.76485]
+          }
+        },
+        "remote": {
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
+          "n": 3,
+          "stored_gb": 1.2880267573333333,
+          "result_files": 101748,
+          "total_min": {
+            "n": 3,
+            "mean": 135.41988415585624,
+            "sd": 7.309542399853875,
+            "ci95_low": 117.26197422474121,
+            "ci95_high": 153.57779408697127
+          },
+          "total_samples_min": [126.98918470144272, 139.9843615492185, 139.2861062169075],
+          "stages_samples_min": {
+            "analysis_execution": [61.60188511610031, 69.66419295072555, 64.18279769817988],
+            "canonical_preparation": [18.144571983814238, 18.605263753732046, 20.70252430041631],
+            "input_conversion": [0.12637893358866373, 0.12691714763641357, 0.12803731759389242],
+            "input_preparation_transfer": [0.002455886205037435, 0.005302882194519043, 0.006736616293589274],
+            "orchestration_unresolved": [0.3026854674021403, 0.2779305140177409, 0.2899469017982483],
+            "remote_shallower_execution": [10.003087182839712, 10.246157232920329, 10.742467482884726],
+            "result_handling": [33.11880364815394, 37.60198378562927, 39.515095082918805],
+            "registration_import_queue": [3.0597670833269754, 2.876393433411916, 3.12411345243454],
+            "submission_worker_queue": [0.6295494000116985, 0.5802198489507039, 0.5943873643875122]
+          },
+          "analysis_cpu_hours_allocated": [18.44, 20.85, 19.215],
+          "analysis_gpu_slice_hours": [1.0244444444444445, 1.1583333333333334, 1.0675],
+          "shallower_cpu_hours_allocated": [0.33166666666666667, 0.3383333333333333, 0.3516666666666667],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.16106666666666666, 0.19331666666666666, 0.1451666666666667],
+            "label_store_discovery": [0.012816666666666667, 0.012, 0.013699999999999999]
+          }
+        }
+      }
+    },
+    {
+      "label": "Large",
+      "images": 2844,
+      "wells": 316,
+      "runs": {
+        "full": {
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
+          "n": 3,
+          "stored_gb": 26.438111098333334,
+          "result_files": 427262,
+          "total_min": {
+            "n": 3,
+            "mean": 537.0249325937694,
+            "sd": 9.706938749403886,
+            "ci95_low": 512.9115599807246,
+            "ci95_high": 561.1383052068143
+          },
+          "total_samples_min": [547.6298820018768, 534.8650596658389, 528.5798561135928],
+          "stages_samples_min": {
+            "analysis_execution": [153.5507222334544, 149.260930565993, 163.15209319988887],
+            "canonical_preparation": [0.0, 0.0, 0.0],
+            "input_conversion": [0.14591383536656696, 0.12776963313420614, 0.13899858395258585],
+            "input_preparation_transfer": [90.64576076666513, 97.00101350148519, 94.30611691474914],
+            "orchestration_unresolved": [0.3034387787183126, 0.3460645318031311, 0.3410224477450053],
+            "remote_shallower_execution": [0.0, 0.0, 0.0],
+            "result_handling": [294.9569162170092, 280.3905666828156, 259.73130773305894],
+            "registration_import_queue": [7.3230388840039575, 7.080010851224263, 10.213904734452566],
+            "submission_worker_queue": [0.7040912866592407, 0.6587038993835449, 0.6964124997456869]
+          },
+          "analysis_cpu_hours_allocated": [45.31, 44.675, 48.935],
+          "analysis_gpu_slice_hours": [2.5172222222222222, 2.4819444444444443, 2.718611111111111],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [5.115183333333333, 3.9334166666666666, 6.351116666666667],
+            "label_store_discovery": [34.47828333333334, 28.040216666666666, 31.539550000000002]
+          }
+        },
+        "remote": {
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
+          "n": 3,
+          "stored_gb": 2.767611335,
+          "result_files": 341948,
+          "total_min": {
+            "n": 3,
+            "mean": 506.6100755161709,
+            "sd": 9.70814079778546,
+            "ci95_low": 482.49371684941013,
+            "ci95_high": 530.7264341829317
+          },
+          "total_samples_min": [511.7157753984133, 495.4144905169805, 512.699960633119],
+          "stages_samples_min": {
+            "analysis_execution": [163.674429833889, 150.66585259834926, 154.83990266720454],
+            "canonical_preparation": [65.22953026692072, 75.72033788363139, 78.67373581727345],
+            "input_conversion": [0.16240918238957722, 0.12408332029978435, 0.13680821657180786],
+            "input_preparation_transfer": [0.01250771681467692, 0.013302584489186605, 0.013852433363596598],
+            "orchestration_unresolved": [0.3393462498982747, 0.32583019733428953, 0.30197629928588865],
+            "remote_shallower_execution": [96.86793998082479, 97.24670121669769, 96.77514068285625],
+            "result_handling": [173.2193600376447, 160.61851556698483, 171.63264379898706],
+            "registration_import_queue": [11.548027567068736, 10.020003465811412, 9.756913701693216],
+            "submission_worker_queue": [0.6622245629628499, 0.6798636833826701, 0.5689870158831278]
+          },
+          "analysis_cpu_hours_allocated": [49.045, 45.17, 46.44],
+          "analysis_gpu_slice_hours": [2.7247222222222223, 2.5094444444444446, 2.58],
+          "shallower_cpu_hours_allocated": [3.223888888888889, 3.233888888888889, 3.2127777777777777],
+          "result_handling_samples_min": {
+            "return_transfer_validation": [0.5902, 0.43905, 0.43048333333333333],
+            "label_store_discovery": [0.038950000000000005, 0.029766666666666667, 0.028550000000000002]
+          }
+        }
+      }
+    }
+  ]
+}
