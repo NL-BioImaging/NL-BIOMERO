@@ -33,6 +33,13 @@ guide; document changed behavior only where it helps that guide's reader.
   Workflows", not "Optional ...". Explain enablement in the page, not its title.
 - Keep the admin overview short: a small benefits/costs table, configuration,
   and operational limits. Link to the developer explanation for internals.
+- When you add to a page, reread the whole page. For each paragraph, ask what
+  this page's reader does differently after reading it; move what only
+  explains how the feature works to the developer page, and cut what no one
+  acts on. A change may remove as much as it adds.
+- Every fact has one home page; other pages link to it. Before explaining
+  something, search the docs for where it is already explained. An admin page
+  longer than its developer page usually explains internals.
 - Start feature pages with purpose and practical enablement, including the
   supplied demo's defaults, then a short "Summary for system administrators" note before
   detailed setup. Write as documentation for the released feature, not the

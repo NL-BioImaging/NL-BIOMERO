@@ -79,6 +79,12 @@ change fits. Check, in this order:
    than skip in CI when it is missing.
 5. **Configuration and documentation:** feature-flag and settings rules,
    docs and guidance updated with the behavior.
+   For documentation, review every page the PR touches as its reader sees it,
+   not only the changed lines. Check it against the audience and "Explain a
+   feature once" rules in omero-biomero-expert `references/documentation.md`.
+   Internals on an admin or user page, or an explanation another page already
+   gives, is a should-fix finding when the PR adds it, and an issue when it
+   was already there.
    For docs with measurements, tables or figures, check the rules in
    omero-biomero-expert `references/documentation.md` (Evidence and
    performance claims): n and dispersion stated, outcome on the Y axis,
