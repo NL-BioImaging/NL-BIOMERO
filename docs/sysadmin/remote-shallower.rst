@@ -154,33 +154,14 @@ full result is transferred and the importer does the shallowing. In both modes
 a result travels back in full when a comparison needs a missing or stale
 fingerprint (see above).
 
-Our acceptance measurements compare remote shallow with full results; they
-include no local-shallowing runs. Shallow storage retained 84.5%, 83.7% and
-89.5% less compressed Zarr data than full results for the Small, Medium and
-Large Plates of 18, 846 and 2,844 images (excluding the existing shared
-source). From submission to registered result, the mean elapsed times were 6.8
-versus 6.8 minutes, 154.8 (full, v3 source) versus 135.4 minutes (remote
-shallow, v2 source) and 537.0 versus 506.6 minutes. Shallow storage did not
-make runs slower: its extra remote shallower job is offset by shorter result
-handling, and across those two steps the run times did not differ
-significantly on any Plate (Welch t-test, p = 0.54, 0.22 and 0.34; n = 9, 3
-and 3 runs per configuration). The total times also did not differ, except on
-the Large Plate, where the full runs spent about 21 minutes longer preparing
-their input because of the v3 source (see
-:doc:`../developer/biomero-shallow-zarr`). The shallow runs used **Skip original-pixel comparison**, so these timings exclude
-pixel-comparison cost.
-
-Only the shallow result travelled back, the result whose retained storage is
-83.7-89.5% smaller; the return transfer and validation step took 0.2 versus
-1.4 minutes at 846 images and 0.5 versus 5.1 minutes at 2,844 images (remote
-shallow versus full, mean of 3 runs). Remote shallowing added one small CPU
-job, configured in these runs with 2 CPUs, 1 GB memory and no GPU: 0.34
-allocated CPU-hours at 846 images and 3.22 at 2,844 images. Times depend on the
-Slurm queue and the load on shared storage. The trade-off is that a shallow
-result is fully usable only under BIOMERO's control; see
-:ref:`reconstruct-shallow-zarr-on-disk` for a standalone copy.
-:doc:`../developer/biomero-shallow-zarr` gives the Plates, the stage breakdown
-and the measurement limits.
+In our acceptance measurements (remote shallow against full results, on Plates
+of 18, 846 and 2,844 images; no local-shallowing runs), shallow storage kept
+84-90% less result data and did not make runs slower: the extra Slurm job,
+0.34 and 3.22 allocated CPU-hours on the two larger Plates, was offset by
+shorter result handling. The shallow runs used **Skip original-pixel
+comparison**, so these timings exclude pixel-comparison cost. See
+:ref:`shallow-results-measured` for the results and
+:ref:`shallow-total-runtime` for the full run-time breakdown.
 
 Requirements and enablement
 ---------------------------
