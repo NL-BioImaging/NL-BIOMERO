@@ -137,7 +137,9 @@ full (v3 source) versus remote shallow (v2 source): Small 6.8 (6.5–7.0) versus
   Plate, the only total that differed significantly (p = 0.02).
 - **Label search.** The full-result import searches the whole extracted store
   for label stores (9 and 31 min); shallow results arrive with a manifest and
-  skip it. This is a known import inefficiency
+  skip it. This is a known import inefficiency; without it the result-handling
+  and remote-shallower steps still did not differ significantly (p = 0.42,
+  0.55, 0.19)
   ([BIOMERO.shallower#22](https://github.com/NL-BioImaging/BIOMERO.shallower/issues/22),
   [biomero-scripts#129](https://github.com/NL-BioImaging/biomero-scripts/issues/129)).
 - **Slurm cost.** Shallowing adds one small CPU-only job: 0.34 and 3.22

@@ -157,10 +157,10 @@ fingerprint (see above).
 In our acceptance measurements (remote shallow against full results, on Plates
 of 18, 846 and 2,844 images with 9, 3 and 3 runs per configuration; no
 local-shallowing runs), shallow storage kept 84-90% less result data and did
-not make runs slower: the extra Slurm job (2 CPUs, 1 GB memory, no GPU in these
-runs; 0.34 and 3.22 allocated CPU-hours on the two larger Plates) was offset by
-shorter result handling. The shallow runs used **Skip original-pixel
-comparison**, so these timings exclude pixel-comparison cost. See
+not make runs significantly slower: the extra Slurm job (2 CPUs, 1 GB memory,
+no GPU in these runs; 0.34 and 3.22 allocated CPU-hours on the two larger
+Plates) was largely offset by shorter result handling. The shallow runs used
+**Skip original-pixel comparison**, so these timings exclude pixel-comparison cost. See
 :ref:`shallow-results-measured` for the results and
 :ref:`shallow-total-runtime` for the full run-time breakdown.
 

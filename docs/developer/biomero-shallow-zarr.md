@@ -12,8 +12,8 @@
 BIOMERO stores a workflow result as **retained data plus references to its known
 managed input**. The result remains a distinct OMERO Image or Plate with its
 own provenance. In our measurements this kept **84–90% less result data** at no
-extra run time. The cost is interoperability: a shallow result is only complete
-under BIOMERO's control and must be
+significant extra run time. The cost is interoperability: a shallow result is
+only complete under BIOMERO's control and must be
 {ref}`reconstructed <shallow-reconstruct-standalone>` for use elsewhere.
 
 (shallow-why)=
@@ -137,8 +137,12 @@ Student-t 95% CI of the mean per-run sum; dots are individual run sums. Mean
 (38.1–56.1) min, p = 0.22; Large 278.4 (234.4–322.3) versus 265.5
 (249.0–281.9) min, p = 0.34.*
 
-**Shallow storage did not make runs slower.** The extra remote shallower job is
-offset by shorter result handling, because far fewer files come back: across
-those two steps the times did not differ significantly on any Plate. The
+**Shallow storage did not make runs significantly slower.** Its extra remote
+shallower job is largely offset by shorter result handling: across those two
+steps the times did not differ significantly on any Plate (p = 0.54, 0.22,
+0.34). Part of the full runs' longer result handling is a label search that is
+a known inefficiency; without it the difference is still not significant
+(p = 0.42, 0.55, 0.19), although on the Large Plate the shallow steps took
+about 18 min (7%) longer on average. The
 {ref}`total run time <shallow-total-runtime>`, including analysis and input
 preparation, is in the technical details.
