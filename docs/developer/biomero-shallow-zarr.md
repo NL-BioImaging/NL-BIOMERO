@@ -272,46 +272,56 @@ stores do not record its unit).
 | Medium | 94, from the same screen as Small | 846 |
 | Large | 316, from a different screen | 2,844 |
 
-**Full** uses a Zarr v3 source and keeps the full result; **remote shallow**
-uses a Zarr v2 source, canonical input and remote shallowing, so the comparison
-is between configurations, not of shallowing alone. The shallow runs used the
-workflow's {ref}`Skip original-pixel comparison <shallow-zarr-admin>` setting,
-so they include no pixel comparison cost. Elapsed time runs from submission
-until the result is registered in OMERO; the table gives the mean, the sample
-SD and the Student-t 95% confidence interval of the mean. Storage counts
-retained compressed Zarr data, excluding the shared source and non-Zarr output;
-it was the same in every run. GB is decimal.
+**Full** starts from a Zarr v3 source and keeps the full result; **remote
+shallow** starts from a Zarr v2 source, with canonical input and remote
+shallowing. The workflow reads and writes Zarr v2 only, so every result is Zarr
+v2; the configurations differ in source format as well as in shallowing. The
+shallow runs used the workflow's {ref}`Skip original-pixel comparison
+<shallow-zarr-admin>` setting, so they include no pixel comparison cost.
+Elapsed time runs from submission until the result is registered in OMERO; the
+table gives the mean, the sample SD and the Student-t 95% confidence interval
+of the mean. Storage counts retained compressed Zarr data, excluding the shared
+source and non-Zarr output; it was the same in every run. GB is decimal.
 
 | Plate | Configuration | n | Mean elapsed | SD | 95% CI | Retained Zarr storage | Storage saving |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Small | Full, v3 | 9 | 6.8 min | 0.3 min | 6.5-7.0 min | 0.164 GB | |
-| Small | Remote shallow, v2 | 9 | 6.8 min | 0.8 min | 6.2-7.3 min | 0.026 GB | 84.5% |
-| Medium | Full, v3 | 3 | 154.8 min | 15.9 min | 115.3-194.4 min | 7.90 GB | |
-| Medium | Remote shallow, v2 | 3 | 135.4 min | 7.3 min | 117.3-153.6 min | 1.29 GB | 83.7% |
-| Large | Full, v3 | 3 | 537.0 min | 9.7 min | 512.9-561.1 min | 26.44 GB | |
-| Large | Remote shallow, v2 | 3 | 506.6 min | 9.7 min | 482.5-530.7 min | 2.77 GB | 89.5% |
+| Small | Full, v3 source | 9 | 6.8 min | 0.3 min | 6.5-7.0 min | 0.164 GB | |
+| Small | Remote shallow, v2 source | 9 | 6.8 min | 0.8 min | 6.2-7.3 min | 0.026 GB | 84.5% |
+| Medium | Full, v3 source | 3 | 154.8 min | 15.9 min | 115.3-194.4 min | 7.90 GB | |
+| Medium | Remote shallow, v2 source | 3 | 135.4 min | 7.3 min | 117.3-153.6 min | 1.29 GB | 83.7% |
+| Large | Full, v3 source | 3 | 537.0 min | 9.7 min | 512.9-561.1 min | 26.44 GB | |
+| Large | Remote shallow, v2 source | 3 | 506.6 min | 9.7 min | 482.5-530.7 min | 2.77 GB | 89.5% |
 
 [![Mean elapsed time per stage for full and remote-shallow results on the Small, Medium and Large Plates, with the 95% confidence interval of the mean total and the individual run totals.](../_static/figures/shallow-timings-1.8.0.svg)](../_static/figures/shallow-timings-1.8.0.svg)
 
 *Elapsed time from submission to registered result. Bars are mean minutes per
 stage over n runs; the error bar is the Student-t 95% CI of the mean total;
-dots are individual run totals. Mean total (95% CI) per Plate, full versus
-remote shallow: Small 6.8 (6.5–7.0) versus 6.8 (6.2–7.3) min; Medium 154.8
-(115.3–194.4) versus 135.4 (117.3–153.6) min; Large 537.0 (512.9–561.1) versus
-506.6 (482.5–530.7) min.*
+dots are individual run totals. Mean total (95% CI) per Plate, full (v3 source)
+versus remote shallow (v2 source): Small 6.8 (6.5–7.0) versus 6.8 (6.2–7.3)
+min; Medium 154.8 (115.3–194.4) versus 135.4 (117.3–153.6) min; Large 537.0
+(512.9–561.1) versus 506.6 (482.5–530.7) min.*
 
-- **Run time.** Shallow storage was not slower. The Welch 95% confidence
-  interval of the difference (full minus shallow) is -0.6 to 0.6 min on the
-  Small Plate and -14.0 to 52.9 min on the Medium Plate, so no difference is
-  measurable there. On the Large Plate the shallow runs were about 30 min (6%)
-  faster in these runs (8.4 to 52.4 min).
-- **Where the time goes.** Full transfers its v3 source to the cluster (26 and
-  94 min on the Medium and Large Plates); shallow instead builds canonical
-  input from the source store (19 and 73 min) and runs the remote shallower
-  (10 and 97 min). Shallow result handling is shorter (37 versus 62 min and
-  169 versus 278 min): fewer files are returned and extracted, and no
-  label-store search is needed (9 and 31 min for full). Analysis execution is
-  the same for both.
+- **Run time.** Shallow storage did not make runs slower. On the Small and
+  Medium Plates the run times did not differ significantly (Welch t-test,
+  p = 0.88 and p = 0.16); on the Large Plate the remote shallow runs were
+  significantly faster, by 30 min on average (p = 0.02). n = 9 runs per
+  configuration on the Small Plate and 3 on the Medium and Large Plates.
+- **Where the time goes.** Analysis execution is the same for both, on the
+  same Zarr v2 input. Input preparation and transfer differ because of the
+  source format, not because of shallow storage: a v3 source is first exported
+  from OMERO to a new v2 store, while a v2 source is zipped directly from the
+  existing store (with or without shallow storage; shallow storage adds
+  canonical indexing). This accounts for about 7 and 21 min on the Medium and
+  Large Plates. Shallow storage's own gain is shorter result handling
+  (37 versus 62 min and 169 versus 278 min), because fewer files are returned
+  and extracted, and shallowing adds the remote shallower job (10 and 97 min).
+- **Label search.** The full-result import searches the whole extracted result
+  store recursively for label stores (9 and 31 min on the Medium and Large
+  Plates), while shallow results reach the importer with a manifest and skip
+  that search. This is a known inefficiency of the full-result import, not a
+  cost inherent to full storage
+  ([BIOMERO.shallower#22](https://github.com/NL-BioImaging/BIOMERO.shallower/issues/22),
+  [biomero-scripts#129](https://github.com/NL-BioImaging/biomero-scripts/issues/129)).
 - **Slurm cost.** Both configurations run the same analysis job (18 CPUs,
   64 GB memory requested, one GPU slice; about 19 and 47 allocated CPU-hours
   and 1.0-1.1 and 2.6 GPU-slice hours on the Medium and Large Plates).

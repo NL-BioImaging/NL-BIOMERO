@@ -1,6 +1,6 @@
 {
   "schema": "plate-phases-v1",
-  "title": "Elapsed time by stage: full v3 versus remote-shallow v2 (NL-BIOMERO 1.8.0)",
+  "title": "Elapsed time by stage: full (v3 source) versus remote shallow (v2 source), NL-BIOMERO 1.8.0",
   "provenance": {
     "source": "NL-BIOMERO 1.8.0, our acceptance environment, runs made one at a time, 30 Nov to 5 Dec 2026",
     "workflow": "cisegmentation v0.7.0",
@@ -11,12 +11,12 @@
     },
     "plates": "384-well Plates, 9 fields per well, 2 channels (DAPI, FITC), Z = 1, T = 1, 2008 x 2008 uint16 pixels, pixel size 0.345 in the NGFF scale (unit not recorded). Small and Medium are 2 wells (A1, B1) and 94 wells of one screen; Large is 316 wells of another screen."
   },
-  "notes": ["Full uses a v3 source and keeps the full result. Remote uses a v2 source, canonical input and remote shallowing. This compares configurations, not the isolated effect of shallowing.", "The remote runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.", "Only runs made one at a time are included (n = 9, 3 and 3 per configuration). A first run per configuration, made alongside the other configurations while the shared storage was busy, was slower and is excluded.", "One Large full run, the slowest (547.6 min), had an extra storage scan running during it; it is included. Without it the Large full mean is 531.7 min.", "Per-run values are unrounded. total_min holds the mean, sample SD and Student-t 95% CI on n-1 degrees of freedom of total_samples_min, which runs from submission until the result is registered. Stages are exclusive and sum to each run's total. Verification and cleanup by the test harness are not included.", "stored_gb is retained compressed Zarr data (GB = 10^9 bytes), excluding the existing shared source and non-Zarr outputs; it was identical across runs. result_files counts the result's files.", "result_handling_samples_min gives two steps inside result_handling per run: return_transfer_validation (return transfer and ZIP validation) and label_store_discovery (recursive search for label stores; 0 when none is needed). They are not exclusive stages and are not plotted.", "CPU-hours and GPU-slice hours are allocated Slurm resources per run. The analysis job requested 18 CPUs, 64 GB memory and one GPU slice; the shallower helper 2 CPUs and 1 GB memory, no GPU.", "Timings depend on the Slurm queue (waits were seconds here) and especially on the load on shared storage."],
+  "notes": ["Full starts from a Zarr v3 source and keeps the full result. Remote starts from a Zarr v2 source, with canonical input and remote shallowing. The workflow reads and writes Zarr v2 only, so every result is Zarr v2 (result_zarr_format); source_zarr_format is the source store's format. This compares configurations, not the isolated effect of shallowing.", "The remote runs used the administrator's workflow setting 'Skip original-pixel comparison': no pixel comparison ran, so its cost is not included.", "Only runs made one at a time are included (n = 9, 3 and 3 per configuration). A first run per configuration, made alongside the other configurations while the shared storage was busy, was slower and is excluded.", "One Large full run, the slowest (547.6 min), had an extra storage scan running during it; it is included. Without it the Large full mean is 531.7 min.", "Per-run values are unrounded. total_min holds the mean, sample SD and Student-t 95% CI on n-1 degrees of freedom of total_samples_min, which runs from submission until the result is registered. Stages are exclusive and sum to each run's total. Verification and cleanup by the test harness are not included.", "stored_gb is retained compressed Zarr data (GB = 10^9 bytes), excluding the existing shared source and non-Zarr outputs; it was identical across runs. result_files counts the result's files.", "result_handling_samples_min gives two steps inside result_handling per run: return_transfer_validation (return transfer and ZIP validation) and label_store_discovery (recursive search for label stores; 0 when none is needed). They are not exclusive stages and are not plotted.", "CPU-hours and GPU-slice hours are allocated Slurm resources per run. The analysis job requested 18 CPUs, 64 GB memory and one GPU slice; the shallower helper 2 CPUs and 1 GB memory, no GPU.", "Timings depend on the Slurm queue (waits were seconds here) and especially on the load on shared storage.", "input_preparation_transfer (full) and canonical_preparation (remote) are the same input transfer task, named differently by the measurement harness. A v3 source is first exported from OMERO to a new v2 store; a v2 source is zipped directly from the existing store, and shallow storage adds canonical indexing. The figure shows both as one stage."],
   "stages": {
     "submission_worker_queue": "Submission/startup and worker queue",
-    "input_preparation_transfer": "Input preparation and transfer",
+    "input_preparation_transfer": "Input preparation and transfer of a v3 source: export from OMERO to a new v2 store, upload and unzip on Slurm",
     "input_conversion": "Input conversion",
-    "canonical_preparation": "Canonical preparation",
+    "canonical_preparation": "Input preparation and transfer of a v2 source: direct ZIP of the existing store with canonical indexing, upload and unzip on Slurm",
     "analysis_execution": "Analysis execution, including queue and supervision",
     "remote_shallower_execution": "Remote shallower execution, including setup",
     "result_handling": "Result handling: ZIP, return transfer, copy and extraction, label discovery and cleanup",
@@ -30,7 +30,8 @@
       "wells": 2,
       "runs": {
         "full": {
-          "zarr_format": 3,
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
           "n": 9,
           "stored_gb": 0.16431749055555556,
           "result_files": 2710,
@@ -61,7 +62,8 @@
           }
         },
         "remote": {
-          "zarr_format": 2,
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
           "n": 9,
           "stored_gb": 0.025527799666666667,
           "result_files": 2176,
@@ -100,7 +102,8 @@
       "wells": 94,
       "runs": {
         "full": {
-          "zarr_format": 3,
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
           "n": 3,
           "stored_gb": 7.901952718666667,
           "result_files": 127122,
@@ -131,7 +134,8 @@
           }
         },
         "remote": {
-          "zarr_format": 2,
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
           "n": 3,
           "stored_gb": 1.2880267573333333,
           "result_files": 101748,
@@ -170,7 +174,8 @@
       "wells": 316,
       "runs": {
         "full": {
-          "zarr_format": 3,
+          "source_zarr_format": 3,
+          "result_zarr_format": 2,
           "n": 3,
           "stored_gb": 26.438111098333334,
           "result_files": 427262,
@@ -201,7 +206,8 @@
           }
         },
         "remote": {
-          "zarr_format": 2,
+          "source_zarr_format": 2,
+          "result_zarr_format": 2,
           "n": 3,
           "stored_gb": 2.767611335,
           "result_files": 341948,

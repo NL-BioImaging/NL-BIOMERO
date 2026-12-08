@@ -25,8 +25,9 @@ versions and Plate format; notes record the comparison limits. stages names and
 describes the stage keys. plates lists each Plate with its label, wells and
 images, and a full and a remote configuration in runs.
 
-Each configuration records zarr_format, n, stored_gb (retained compressed Zarr,
-GB = 10^9 bytes, identical across runs), result_files, total_samples_min (one
+Each configuration records source_zarr_format (the source store's format),
+result_zarr_format (the result's format; the workflow writes Zarr v2), n,
+stored_gb (retained compressed Zarr, GB = 10^9 bytes, identical across runs), result_files, total_samples_min (one
 elapsed time per run, from submission until the result is registered) and
 stages_samples_min (per stage, one value per run in the same order). Optional
 per-run Slurm allocations are analysis_cpu_hours_allocated,
@@ -51,13 +52,22 @@ Figure
 ------
 
 The figure has one panel per Plate, each with its own minute scale: X is the
-configuration (with Zarr format and n), Y is elapsed minutes. Bars stack the
-mean minutes per stage over n runs, flush without gaps; the error bar centred
-on each bar is the 95% CI of the mean total, and the dots overlaid on the bar
-are the individual run totals (with a small deterministic horizontal jitter in
-the right half of the bar, clear of the stage labels). The mean totals and
-their CIs are not printed in the SVG; the guide's figure caption gives them. Small stages are grouped for legibility: input preparation/transfer
-with input conversion ("Input preparation"), and result registration/import
-queue with unresolved orchestration time. The grouping and colours are defined
-once in PHASE_GROUPS in shallow_methods.py. "Result handling" covers the ZIP on the cluster, return
-transfer, copy and extraction, label-store discovery and cleanup.
+configuration (with source format and n), Y is elapsed minutes. Bars stack
+the mean minutes per stage over n runs, flush without gaps; the error bar
+centred on each bar is the 95% CI of the mean total, and the dots overlaid on
+the bar are the individual run totals (with a small deterministic horizontal
+jitter in the right half of the bar, clear of the stage labels). The mean
+totals and their CIs are not printed in the SVG; the guide's figure caption
+gives them.
+
+Stages are grouped for legibility. input_preparation_transfer (full runs) and
+canonical_preparation (remote runs) are the same input transfer task,
+including upload and unzip on Slurm, which the measurement harness named
+differently: a v3 source is first exported from OMERO to a new v2 store, while
+a v2 source is zipped directly from the existing store (shallow storage adds
+canonical indexing). Both are shown, with input conversion, as "Input
+preparation and transfer". Result registration/import queue and unresolved
+orchestration time are shown together. The grouping and colours are defined
+once in PHASE_GROUPS in shallow_methods.py. "Result handling" covers the ZIP
+on the cluster, return transfer, copy and extraction, label-store discovery
+and cleanup.

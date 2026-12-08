@@ -32,9 +32,10 @@ INK = "#172d40"
 PHASE_GROUPS = [
     ("Submission and worker queue", "#5f6b78", "white",
      ("submission_worker_queue",)),
-    ("Input preparation", "#9bbbcf", INK,
-     ("input_preparation_transfer", "input_conversion")),
-    ("Canonical preparation", "#a98fd0", INK, ("canonical_preparation",)),
+    # The full and remote runs record the same input transfer task under
+    # different stage names; see README.txt.
+    ("Input preparation and transfer", "#9bbbcf", INK,
+     ("input_preparation_transfer", "input_conversion", "canonical_preparation")),
     ("Analysis execution", "#245b83", "white", ("analysis_execution",)),
     ("Remote shallower", "#b58a24", INK, ("remote_shallower_execution",)),
     ("Result handling", "#40957b", "white", ("result_handling",)),
@@ -89,8 +90,9 @@ def validate_run(run: dict, stage_keys: set[str], name: str) -> None:
     totals = run["total_samples_min"]
     if run["n"] < 2 or len(totals) != run["n"]:
         raise ValueError(f"{name}: n must match the number of runs (at least two)")
-    if run["zarr_format"] not in (2, 3):
-        raise ValueError(f"{name}: Zarr format must be 2 or 3")
+    for key in ("source_zarr_format", "result_zarr_format"):
+        if run[key] not in (2, 3):
+            raise ValueError(f"{name}: {key} must be 2 or 3")
     check_number(run["stored_gb"], f"{name}.stored_gb")
     stages = run["stages_samples_min"]
     if set(stages) != stage_keys:
@@ -181,7 +183,7 @@ def plot_plate(ax: plt.Axes, plate: dict) -> None:
         offsets = [-.03 + .24 * j / max(len(samples) - 1, 1) for j in range(len(samples))]
         ax.scatter([x + offset for offset in offsets], samples, s=16,
                    facecolor="white", edgecolor=INK, linewidth=.9, zorder=5)
-    labels = [f"{name}\nZarr v{run['zarr_format']}\nn = {run['n']}"
+    labels = [f"{name}\nv{run['source_zarr_format']} source\nn = {run['n']}"
               for (_, name), run in zip(CONFIGURATIONS, runs)]
     ax.set_title(f"{plate['label']}: {plate['wells']} wells,\n{plate['images']:,} images",
                  fontsize=11.5, pad=10)

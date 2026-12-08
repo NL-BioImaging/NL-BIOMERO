@@ -156,16 +156,19 @@ fingerprint (see above).
 
 Our acceptance measurements compare remote shallow with full results; they
 include no local-shallowing runs. Shallow storage retained 84.5%, 83.7% and
-89.5% less compressed Zarr data than full results for Plates of 18, 846 and
-2,844 images (excluding the existing shared source) and was not slower. From
-submission to registered result, the mean elapsed times were 6.8 versus
-6.8 minutes, 154.8 (full) versus 135.4 minutes (remote shallow) and 537.0
-versus 506.6 minutes, over 9, 3 and 3 runs per configuration. At 18 and 846
-images no difference is measurable; at 2,844 images the shallow runs were about
-30 minutes (6%) faster in these runs (Welch 95% confidence interval of the
-difference 8.4 to 52.4 minutes). The shallow runs used
-**Skip original-pixel comparison**, so these timings exclude pixel-comparison
-cost.
+89.5% less compressed Zarr data than full results for the Small, Medium and
+Large Plates of 18, 846 and 2,844 images (excluding the existing shared
+source). From submission to registered result, the mean elapsed times were 6.8
+versus 6.8 minutes, 154.8 (full, v3 source) versus 135.4 minutes (remote
+shallow, v2 source) and 537.0 versus 506.6 minutes. Shallow storage did not
+make runs slower. On the Small and Medium Plates the run times did not differ
+significantly (Welch t-test, p = 0.88 and p = 0.16); on the Large Plate the
+remote shallow runs were significantly faster, by 30 min on average
+(p = 0.02). n = 9 runs per configuration on the Small Plate and 3 on the Medium
+and Large Plates. Part of the difference comes from the source format, not
+from shallow storage (see :doc:`../developer/biomero-shallow-zarr`). The
+shallow runs used **Skip original-pixel comparison**, so these timings exclude
+pixel-comparison cost.
 
 Only the shallow result travelled back, the result whose retained storage is
 83.7-89.5% smaller; the return transfer and validation step took 0.2 versus
