@@ -40,6 +40,10 @@ guide; document changed behavior only where it helps that guide's reader.
 - Every fact has one home page; other pages link to it. Before explaining
   something, search the docs for where it is already explained. An admin page
   longer than its developer page usually explains internals.
+- State a limitation together with what still works and what the reader can
+  do about it, as precisely as it applies (which tool, which access path); a
+  bare "cost" reads as a reason to skip the feature. Name the versions a step
+  applies to instead of "older data" or "existing installations".
 - Start feature pages with purpose and practical enablement, including the
   supplied demo's defaults, then a short "Summary for system administrators" note before
   detailed setup. Write as documentation for the released feature, not the
