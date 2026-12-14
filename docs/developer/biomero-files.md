@@ -311,7 +311,7 @@ of the component that writes them.
   next time the importer or helper handles the store. Remove a folder by hand
   only when its `journal.json` says `committed: true`: only the cleanup of
   duplicate arrays remains. See
-  {ref}`Failure and observability <remote-shallower-failure>`.
+  {ref}`Failure and troubleshooting <remote-shallower-failure>`.
 
 (biomero-lock)=
 #### `.<store>.biomero-lock`
@@ -425,7 +425,7 @@ These files sit in the results folder `<group base>/.analyzed/<workflow-id>/<tim
 - **Written and read by:** BIOMERO core.
 - **Delete:** not before the task is reconciled; keep it for recovery and
   diagnosis. See
-  {ref}`Failure and observability <remote-shallower-failure>`.
+  {ref}`Failure and troubleshooting <remote-shallower-failure>`.
 
 (biomero-recovery-dir)=
 #### Other receipts next to HPC data

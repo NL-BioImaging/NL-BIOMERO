@@ -15,8 +15,8 @@ own provenance. In our measurements this kept **84–90% less result data** at n
 significant extra run time. Within OMERO and BIOMERO a shallow result works as
 usual, and it can always be
 {ref}`reconstructed <shallow-reconstruct-standalone>` into a complete,
-standalone OME-Zarr. Only tools that open the stored result folder directly,
-outside BIOMERO, see the labels without the source pixels.
+standalone OME-Zarr. Only the stored result folder itself is not a valid
+OME-Zarr image, so tools that open it directly need the reconstructed copy.
 
 (shallow-why)=
 ## Why BIOMERO shallows results

@@ -426,8 +426,7 @@ default of false; scripts do not read the web interface's ``[UI]`` settings.
 
 This path supports results containing an enclosing image and its produced label
 datasets. A bare labels-only output is not automatically materialized into a
-full result. See :doc:`remote-shallower` for the supported output scope and
-:ref:`shallow-output-details` for comparison semantics.
+full result. See :ref:`shallow-output-details` for comparison semantics.
 
 .. list-table:: Shallow result processing controls
    :header-rows: 1
