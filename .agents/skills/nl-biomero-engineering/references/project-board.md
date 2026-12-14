@@ -6,6 +6,9 @@ step: work from public issues, link the issue in the PR, and leave planning to
 the maintainers. No rule below requires an external contributor to touch the
 board.
 
+Board access uses the `gh` CLI with the `project` scope
+(`gh auth refresh -h github.com -s project`; `read:project` for read-only).
+
 Planned work is tracked on the
 [BIOMERO Roadmap board](https://github.com/orgs/NL-BioImaging/projects/2).
 The board is private but repository issues are public: write issues for a
