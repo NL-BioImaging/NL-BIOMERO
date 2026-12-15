@@ -1749,8 +1749,12 @@ class WorkflowWorker(Thread):
                     tracker.fail_task(task_id, f"Batch {status.lower()}.")
                     failed += 1
                     del pending[index]
-                    self.logger.warning(f"Batch {index + 1} ended {status} "
-                                        f"(workflow {child_wf_id})")
+                    # A failure is unexpected; a cancel (usually passed on
+                    # by this parent) is not.
+                    log_level = (logging.WARNING if status == wfs.FAILED
+                                 else logging.INFO)
+                    self.logger.log(log_level, f"Batch {index + 1} ended "
+                                    f"{status} (workflow {child_wf_id})")
             if pending:
                 try:
                     conn.keepAlive()

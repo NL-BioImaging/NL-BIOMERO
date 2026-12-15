@@ -51,7 +51,8 @@ RETRY_TEST_SUCCESSES = 10
 DATABASE_ERRORS = (SQLAlchemyError, PersistenceError)
 POLL_SECONDS = 10
 # The workflow statuses of a BIOMERO core release that has CANCELLED
-# (NL-BioImaging/biomero#165); the pinned release may not have it yet.
+# (NL-BioImaging/biomero#165); the pinned release may not have it yet. Once
+# the pin has it, use biomero_constants.workflow_status instead of this copy.
 CANCELLED_WORKFLOW_STATUS = SimpleNamespace(
     DONE="DONE", FAILED="FAILED", CANCELLING="CANCELLING",
     CANCELLED="CANCELLED",
@@ -908,7 +909,8 @@ def test_cancelled_batched_parent_cancels_its_unfinished_children(
 def await_children_polling(
         polls: List[Dict[uuid.UUID, str]], workflow_status: Any,
         children: Dict[int, Tuple[uuid.UUID, uuid.UUID]]
-        ) -> Tuple[int, Dict[int, Tuple[uuid.UUID, uuid.UUID]], Mock, Mock]:
+        ) -> Tuple[int, Dict[int, Tuple[uuid.UUID, uuid.UUID]], Mock, Mock,
+                   Mock]:
     """Follow the children of a parent that was not cancelled.
 
     Args:
@@ -920,9 +922,10 @@ def await_children_polling(
             and child workflow ID of each batch.
 
     Returns:
-        Tuple[int, Dict[int, Tuple[uuid.UUID, uuid.UUID]], Mock, Mock]: The
-            failed count and unfinished children ``await_children`` returns,
-            the tracker and the sleep between polls.
+        Tuple[int, Dict[int, Tuple[uuid.UUID, uuid.UUID]], Mock, Mock,
+            Mock]: The failed count and unfinished children
+            ``await_children`` returns, the tracker, the sleep between polls
+            and the worker's logger.
     """
     tracker = Mock()
     tracker.is_workflow_cancel_requested.return_value = False
@@ -936,6 +939,7 @@ def await_children_polling(
         time=SimpleNamespace(monotonic=Mock(), sleep=sleep))
     worker = namespace["WorkflowWorker"](
         uuid4(), uuid4(), True, Mock(shutdown_event=Event()))
+    worker.logger = Mock()
     batches = [[index] for index in range(len(children))]
 
     with patch.dict(sys.modules, {"biomero.database": database,
@@ -943,7 +947,7 @@ def await_children_polling(
         failed, pending = worker.await_children(
             SimpleNamespace(workflowTracker=tracker), Mock(), Mock(),
             children, batches, {}, None)
-    return failed, pending, tracker, sleep
+    return failed, pending, tracker, sleep, worker.logger
 
 
 @pytest.mark.parametrize("workflow_status, ended_status", [
@@ -969,7 +973,7 @@ def test_child_ending_in_another_final_status_fails_its_batch(
     done_child, ended_child = uuid4(), uuid4()
     children = {0: (done_task, done_child), 1: (ended_task, ended_child)}
 
-    failed, pending, tracker, sleep = await_children_polling(
+    failed, pending, tracker, sleep, logger = await_children_polling(
         [{done_child: workflow_status.DONE, ended_child: ended_status}],
         workflow_status, children)
 
@@ -980,6 +984,10 @@ def test_child_ending_in_another_final_status_fails_its_batch(
         ended_task, f"Batch {ended_status.lower()}.")
     tracker.request_workflow_cancel.assert_not_called()
     sleep.assert_not_called()
+    # A failure warns; a cancel is expected and logs at INFO.
+    expected_level = (logging.WARNING if ended_status == workflow_status.FAILED
+                      else logging.INFO)
+    assert logger.log.call_args.args[0] == expected_level
 
 
 def test_cancelling_child_is_waited_for_until_it_is_cancelled(
@@ -991,7 +999,7 @@ def test_cancelling_child_is_waited_for_until_it_is_cancelled(
     """
     task_id, child_id = uuid4(), uuid4()
 
-    failed, pending, tracker, sleep = await_children_polling(
+    failed, pending, tracker, sleep, _ = await_children_polling(
         [{child_id: CANCELLED_WORKFLOW_STATUS.CANCELLING},
          {child_id: CANCELLED_WORKFLOW_STATUS.CANCELLED}],
         CANCELLED_WORKFLOW_STATUS, {0: (task_id, child_id)})
@@ -1293,9 +1301,9 @@ def test_late_cancel_does_not_fail_a_parent_whose_children_all_completed(
     tracker.fail_workflow.assert_not_called()
 
 
-def test_parent_not_cancelled_fails_when_a_batch_failed_or_was_cancelled(
+def test_parent_not_cancelled_fails_without_cancelled_reason(
         core: None) -> None:
-    """A parent that was not cancelled fails, not cancels, on a lost batch.
+    """A parent that was not cancelled and lost a batch fails plainly.
 
     Args:
         core (None): Stubs the biomero modules the processor imports.
