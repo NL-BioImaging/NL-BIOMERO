@@ -1338,9 +1338,13 @@ the remote result full so the importer can compare and cache from the source.</p
 </tr>
 </tbody>
 </table>
-<p><strong>Declarations.</strong> A supported run-bound RO-Crate declaration connects the run’s
-input and label-level <code class="docutils literal notranslate"><span class="pre">result</span></code> with the output parameter’s <code class="docutils literal notranslate"><span class="pre">exampleOfWork</span></code> and
-the crate’s <code class="docutils literal notranslate"><span class="pre">hasPart</span></code>; the execution record supplies the managed source
+<p><strong>Declarations.</strong> A supported run-bound RO-Crate declaration is a run that
+lists label nodes of the returned store as its results and binds exactly one
+run input by file name, ignoring a Zarr or TIFF extension, as the run crates of
+<a class="reference external" href="https://github.com/NL-BioImaging/fair-metadata-integration">fair-metadata-integration</a>
+do; the exact conditions are in the BIOMERO.shallower
+<a class="reference external" href="https://nl-bioimaging.github.io/BIOMERO.shallower/#output-handling-and-comparison">output handling</a>
+documentation. The execution record supplies the managed source
 binding. A root-level Zarr pointer alone does not identify which arrays are
 derived. Cheap format, layout and semantic guards still apply; missing or
 ambiguous evidence falls through to the administrator setting
