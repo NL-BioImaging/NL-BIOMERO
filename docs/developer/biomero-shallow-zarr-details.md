@@ -71,16 +71,13 @@ the remote result full so the importer can compare and cache from the source.
 | Shallow on, remote | Workflow → HPC output handling/comparison → ZIP → transfer → receipt validation or local comparison → registration |
 | Shallow on, local | Workflow → full ZIP → transfer → importer output handling/comparison → registration |
 
-**Declarations.** A supported run-bound RO-Crate declaration is a run
-`CreateAction` whose `result` lists label nodes of the returned store (for
-example `tile.ome.zarr/labels/cells`), which the crate's root also lists in
-`hasPart`, and whose `object` matches exactly one run input by file name: by
-its path when the input is copied into the crate, by its `localPath` (or
-`name`) when it is referenced with a local `#` id. This is the run crate that
+**Declarations.** A supported run-bound RO-Crate declaration is a run that
+lists label nodes of the returned store as its results and binds exactly one
+run input by file name, ignoring a Zarr or TIFF extension, as the run crates of
 [fair-metadata-integration](https://github.com/NL-BioImaging/fair-metadata-integration)
-writes. A crate that states a `biomero:workflowId` must state this run's, and
-a `result` naming the whole store, even alongside its labels, makes the
-declaration unusable. The execution record supplies the managed source
+do; the exact conditions are in the BIOMERO.shallower
+[output handling](https://nl-bioimaging.github.io/BIOMERO.shallower/#output-handling-and-comparison)
+documentation. The execution record supplies the managed source
 binding. A root-level Zarr pointer alone does not identify which arrays are
 derived. Cheap format, layout and semantic guards still apply; missing or
 ambiguous evidence falls through to the administrator setting
