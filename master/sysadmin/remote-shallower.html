@@ -14,371 +14,6 @@
         <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
         <script src="../_static/doctools.js"></script>
         <script src="../_static/sphinx_highlight.js"></script>
-        <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs"></script>
-        <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"></script>
-        <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
-        <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-        <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
-
-const defaultStyle = document.createElement('style');
-defaultStyle.textContent = `pre.mermaid {
-    /* Same as .mermaid-container > pre */
-    display: block;
-    width: 100%;
-}
-
-pre.mermaid > svg {
-    /* Same as .mermaid-container > pre > svg */
-    height: 500px;
-    width: 100%;
-    max-width: 100% !important;
-}
-`;
-document.head.appendChild(defaultStyle);
-
-const fullscreenStyle = document.createElement('style');
-fullscreenStyle.textContent = `.mermaid-container {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-}
-
-.mermaid-container > pre {
-    display: block;
-    width: 100%;
-}
-
-.mermaid-container > pre > svg {
-    height: 500px;
-    width: 100%;
-    max-width: 100% !important;
-}
-
-.mermaid-fullscreen-btn {
-    width: 28px;
-    height: 28px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.3);
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    font-size: 14px;
-    line-height: 1;
-    padding: 0;
-    color: #333;
-}
-
-.mermaid-fullscreen-btn:hover {
-    opacity: 100% !important;
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    transform: scale(1.1);
-}
-
-.mermaid-fullscreen-btn.dark-theme {
-    background: rgba(50, 50, 50, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: #e0e0e0;
-}
-
-.mermaid-fullscreen-btn.dark-theme:hover {
-    background: rgba(60, 60, 60, 1);
-    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);
-}
-
-.mermaid-fullscreen-modal {
-    display: none;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 95vw;
-    height: 100vh;
-    background: rgba(255, 255, 255, 0.98);
-    z-index: 9999;
-    padding: 20px;
-    overflow: auto;
-}
-
-.mermaid-fullscreen-modal.dark-theme {
-    background: rgba(0, 0, 0, 0.98);
-}
-
-.mermaid-fullscreen-modal.active {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen {
-    position: relative;
-    width: 95vw;
-    height: 90vh;
-    max-width: 95vw;
-    max-height: 90vh;
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    overflow: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen.dark-theme {
-    background: #1a1a1a;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
-}
-
-.mermaid-container-fullscreen pre.mermaid {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mermaid-container-fullscreen .mermaid svg {
-    height: 100% !important;
-    width: 100% !important;
-    cursor: grab;
-}
-
-.mermaid-fullscreen-close {
-    position: fixed !important;
-    top: 20px !important;
-    right: 20px !important;
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    transition: all 0.2s;
-    font-size: 24px;
-    line-height: 1;
-    color: #333;
-}
-
-.mermaid-fullscreen-close:hover {
-    background: white;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    transform: scale(1.1);
-}
-
-.mermaid-fullscreen-close.dark-theme {
-    background: rgba(50, 50, 50, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #e0e0e0;
-}
-
-.mermaid-fullscreen-close.dark-theme:hover {
-    background: rgba(60, 60, 60, 1);
-    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);
-}
-
-.mermaid-fullscreen-modal .mermaid-fullscreen-btn {
-    display: none !important;
-}`;
-document.head.appendChild(fullscreenStyle);
-
-// Detect if page has dark background
-const isDarkTheme = () => {
-    const bgColor = window.getComputedStyle(document.body).backgroundColor;
-    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
-    if (match) {
-        const r = parseInt(match[1]);
-        const g = parseInt(match[2]);
-        const b = parseInt(match[3]);
-        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-        return brightness < 128;
-    }
-    return false;
-};
-
-const load = async () => {
-    await mermaid.run();
-
-    const all_mermaids = document.querySelectorAll(".mermaid");
-    const mermaids_processed = document.querySelectorAll(".mermaid[data-processed='true']");
-
-    if ("True" === "True") {
-        const mermaids_to_add_zoom = -1 === -1 ? all_mermaids.length : -1;
-        if(mermaids_to_add_zoom > 0) {
-            var svgs = d3.selectAll(".mermaid svg");
-            if(all_mermaids.length !== mermaids_processed.length) {
-                setTimeout(load, 200);
-                return;
-            } else if(svgs.size() !== mermaids_to_add_zoom) {
-                setTimeout(load, 200);
-                return;
-            } else {
-                svgs.each(function() {
-                    var svg = d3.select(this);
-                    svg.html("<g class='wrapper'>" + svg.html() + "</g>");
-                    var inner = svg.select("g");
-                    var zoom = d3.zoom().on("zoom", function(event) {
-                        inner.attr("transform", event.transform);
-                    });
-                    svg.call(zoom);
-                });
-            }
-        }
-    } else if(all_mermaids.length !== mermaids_processed.length) {
-        // Wait for mermaid to process all diagrams
-        setTimeout(load, 200);
-        return;
-    }
-
-    const darkTheme = isDarkTheme();
-
-    // Stop here if not adding fullscreen capability
-    if ("True" !== "True") return;
-
-    const modal = document.createElement('div');
-    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
-    modal.innerHTML = `
-        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
-        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
-    `;
-    document.body.appendChild(modal);
-
-    const modalContent = modal.querySelector('.mermaid-container-fullscreen');
-    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
-
-    let previousScrollOffset = [window.scrollX, window.scrollY];
-
-    const closeModal = () => {
-        modal.classList.remove('active');
-        modalContent.innerHTML = '';
-        document.body.style.overflow = ''
-        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
-    };
-
-    closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('active')) {
-            closeModal();
-        }
-    });
-
-    const allButtons = [];
-
-    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
-        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
-            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
-            return;
-        }
-
-        const container = document.createElement('div');
-        container.className = 'mermaid-container';
-        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
-        container.appendChild(mermaidDiv);
-
-        const fullscreenBtn = document.createElement('button');
-        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
-        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
-        fullscreenBtn.textContent = '⛶';
-        fullscreenBtn.style.opacity = '50%';
-
-        // Calculate dynamic position based on diagram's margin and padding
-        const diagramStyle = window.getComputedStyle(mermaidDiv);
-        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
-        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
-        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
-        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
-        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
-        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
-
-        fullscreenBtn.addEventListener('click', () => {
-            previousScrollOffset = [window.scroll, window.scrollY];
-            const clone = mermaidDiv.cloneNode(true);
-            modalContent.innerHTML = '';
-            modalContent.appendChild(clone);
-
-            const svg = clone.querySelector('svg');
-            if (svg) {
-                svg.removeAttribute('width');
-                svg.removeAttribute('height');
-                svg.style.width = '100%';
-                svg.style.height = 'auto';
-                svg.style.maxWidth = '100%';
-                svg.style.sdisplay = 'block';
-
-                if ("True" === "True") {
-                    setTimeout(() => {
-                        const g = svg.querySelector('g');
-                        if (g) {
-                            var svgD3 = d3.select(svg);
-                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
-                            var inner = svgD3.select("g");
-                            var zoom = d3.zoom().on("zoom", function(event) {
-                                inner.attr("transform", event.transform);
-                            });
-                            svgD3.call(zoom);
-                        }
-                    }, 100);
-                }
-            }
-
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        });
-
-        container.appendChild(fullscreenBtn);
-        allButtons.push(fullscreenBtn);
-    });
-
-    // Update theme classes when theme changes
-    const updateTheme = () => {
-        const dark = isDarkTheme();
-        allButtons.forEach(btn => {
-            if (dark) {
-                btn.classList.add('dark-theme');
-            } else {
-                btn.classList.remove('dark-theme');
-            }
-        });
-        if (dark) {
-            modal.classList.add('dark-theme');
-            modalContent.classList.add('dark-theme');
-            closeBtn.classList.add('dark-theme');
-        } else {
-            modal.classList.remove('dark-theme');
-            modalContent.classList.remove('dark-theme');
-            closeBtn.classList.remove('dark-theme');
-        }
-    };
-
-    // Watch for theme changes
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class', 'style', 'data-theme']
-    });
-    observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ['class', 'style']
-    });
-};
-
-window.addEventListener("load", load);
-</script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
@@ -650,11 +285,10 @@ window.addEventListener("load", load);
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Shallow OME-Zarr Storage</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#lifecycle-overview">Lifecycle overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#which-results-are-shallowed">Which results are shallowed</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#choosing-local-or-remote-shallowing">Choosing local or remote shallowing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#requirements-and-enablement">Requirements and enablement</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#admin-settings">Admin settings</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#failure-and-observability">Failure and observability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#enable-and-configure">Enable and configure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#failure-and-troubleshooting">Failure and troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="detached-workflows.html">Detached BIOMERO Workflows</a><ul>
@@ -911,13 +545,17 @@ window.addEventListener("load", load);
 <li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#why-biomero-shallows-results">Why BIOMERO shallows results</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#on-disk-shallow-off-versus-on">On disk: shallow off versus on</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#in-omero-two-different-references">In OMERO: two different references</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#workflow-input-reuse-reconstruct-or-export">Workflow input: reuse, reconstruct or export</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#what-registering-or-promoting-a-canonical-zarr-entails">What registering or promoting a canonical Zarr entails</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#output-handling-and-comparison">Output handling and comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#workflow-input-reuse-reconstruct-or-export">Workflow input: reuse, reconstruct or export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#which-results-are-shallowed">Which results are shallowed</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#reconstructing-a-standalone-result">Reconstructing a standalone result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr.html#results-measured-benefits-and-costs">Results: measured benefits and costs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developer/biomero-shallow-zarr-details.html">Shallow OME-Zarr: technical details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr-details.html#records-and-references">Records and references</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr-details.html#canonical-input">Canonical input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr-details.html#output-declarations-and-comparison">Output declarations and comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer/biomero-shallow-zarr-details.html#total-run-time">Total run time</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../developer/biomero-files.html">BIOMERO file reference</a></li>
@@ -1194,63 +832,106 @@ window.addEventListener("load", load);
 
   <section id="shallow-ome-zarr-storage">
 <h1>Shallow OME-Zarr Storage<a class="headerlink" href="#shallow-ome-zarr-storage" title="Permalink to this heading"></a></h1>
-<p>Shallow storage avoids keeping another copy of original image pixels in
-eligible OME-Zarr workflow results. BIOMERO retains derived images, labels and
-workflow output sidecar files, and references the known input already in managed storage. It selects
-this route from usable output declarations, an administrator’s workflow policy
-or a compatible pixel comparison. Original source data remains unchanged.</p>
-<p>The matched component releases support OME-Zarr 0.4 / Zarr v2 and OME-Zarr
-0.5 / Zarr v3 Images and Plates. Existing managed stores keep their format;
-upgrading does not rewrite them. Shallow results reconstruct in their source
-format, including retained labels.</p>
-<p>The demo’s Leica, Incucyte database and Incucyte archive preprocessing routes
-all create new stores with <code class="docutils literal notranslate"><span class="pre">extra_params.outputformat=omezarr04</span></code>. Workflow
-inputs default to <code class="docutils literal notranslate"><span class="pre">0.4</span></code> / v2. Administrators can enable <strong>Zarr v3 input
-(OME-Zarr 0.5)</strong> per native Zarr workflow in Settings; this saves the JSON list
-<code class="docutils literal notranslate"><span class="pre">[UI]</span> <span class="pre">zarr_v3_workflows</span></code>. Descriptor style does not restrict this choice;
-TIFF conversion always uses v2. Save
-Settings applies to new runs without Slurm Init or a container restart.</p>
-<p>The web app passes its choice through the existing <code class="docutils literal notranslate"><span class="pre">OME-Zarr_version</span></code> script
-input. Matching formats reuse the backing store directly. A mismatch skips
-canonical reuse and uses the normal OMERO exporter with the requested format.
-The existing canonical stays unchanged, and this run retains full results
-without canonical matching. No second canonical copy is created.</p>
-<p>Matching shallow inputs still reconstruct their original pixels and managed
-labels. For a format mismatch, the normal exporter exports the selected OMERO
-Image or Plate pixels; it does not reconstruct all inherited label layers.
-Returned data in a different format from its canonical source stays full;
-the shallower checks format compatibility before pixel hashing.</p>
-<p>The NL-BIOMERO demo enables shallow Zarr. Other deployments opt in with
-<code class="docutils literal notranslate"><span class="pre">BIOMERO_SHALLOW_ZARR=true</span></code>. Remote processing is then the default; set
-<code class="docutils literal notranslate"><span class="pre">BIOMERO_REMOTE_SHALLOW_ZARR=false</span></code> for local importer processing instead.
-Without shallow Zarr enabled, the remote setting has no effect.</p>
-<p>Remote processing is recommended when Slurm is available. Eligible results are
-shallowed before the return archive is created, reducing return data and moving
-comparison work to a CPU-only Slurm helper. It uses current cached source
-fingerprints or source-linked output metadata. If a comparison needs a missing
-or stale fingerprint, the result travels in full; the importer reads the actual
-managed source, refreshes its cache and performs the comparison locally.</p>
+<p>Most workflow results repeat their input image pixels next to what the
+workflow added, such as segmentation labels. Shallow storage stores those
+repeated pixels only once: BIOMERO keeps the new labels and images of a result
+and references the input image it already manages. In our acceptance
+measurements this kept 84–90% less result data without making runs
+significantly slower. Your original data is never changed.</p>
+<p>Shallow results work as usual in OMERO: images open with their source pixels,
+the <a class="reference internal" href="zarrviewer.html"><span class="doc">ZarrViewer</span></a> shows the labels, and a later workflow
+automatically receives a complete OME-Zarr. When you need a result outside
+BIOMERO, you can always
+<a class="reference internal" href="../developer/biomero-shallow-zarr.html#reconstruct-shallow-zarr-on-disk"><span class="std std-ref">reconstruct</span></a> it into a complete,
+standalone OME-Zarr. Only the stored result folder itself is not a complete
+OME-Zarr: a tool that opens it directly from disk, such as napari, cannot read
+it as an image until it is reconstructed. How it works is in the
+<a class="reference internal" href="../developer/biomero-shallow-zarr.html"><span class="doc">developer guide</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><strong>Summary for system administrators:</strong></p>
 <ul class="simple">
 <li><p>Requires <a class="reference internal" href="analyzer-importer-admin.html"><span class="doc">BIOMERO.analyzer + BIOMERO.importer Integration</span></a> and <code class="docutils literal notranslate"><span class="pre">IMPORTER_ENABLED=true</span></code>.</p></li>
-<li><p>Enable with <code class="docutils literal notranslate"><span class="pre">BIOMERO_SHALLOW_ZARR=true</span></code>; set it to <code class="docutils literal notranslate"><span class="pre">false</span></code> to stop
-shallowing new results. Existing shallow results still need their sources.</p></li>
-<li><p>Remote processing is the recommended default. It reduces transfer volume
-and importer work at the cost of a CPU-only HPC helper job.</p></li>
-<li><p>Run Slurm Init after upgrading, and configure the helper resources if
-needed. This is the normal post-upgrade initialization step and installs
-the helper image of the installed shallower package together with the
-other workflow images when importer, shallow storage and remote processing
-are all enabled.</p></li>
-<li><p>Keep source storage available. This feature reduces duplicate result data;
-it does not replace backups or enable detached execution.</p></li>
+<li><p>The demo enables it; other deployments set <code class="docutils literal notranslate"><span class="pre">BIOMERO_SHALLOW_ZARR=true</span></code>.
+Setting it to <code class="docutils literal notranslate"><span class="pre">false</span></code> stops shallowing new results; existing shallow
+results keep working.</p></li>
+<li><p>Shallowing runs on the cluster, as a small CPU-only Slurm job, when
+<code class="docutils literal notranslate"><span class="pre">BIOMERO_REMOTE_SHALLOW_ZARR=true</span></code> (the supplied Compose files default to
+it); otherwise the importer does it.</p></li>
+<li><p>Run Slurm Init after installing or upgrading, so the helper image is
+installed on Slurm.</p></li>
+<li><p>Back up the managed source data together with the results, as you
+already do: shallow results reference it.</p></li>
 </ul>
 </div>
-<p>Existing feature switches remain independent:</p>
 <table class="docutils align-default" id="id1">
-<caption><span class="caption-text">Feature scope</span><a class="headerlink" href="#id1" title="Permalink to this table"></a></caption>
+<caption><span class="caption-text">Benefits and trade-offs</span><a class="headerlink" href="#id1" title="Permalink to this table"></a></caption>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Benefit</p></th>
+<th class="head"><p>Trade-off</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>84–90% less stored result data in our measurements.</p></td>
+<td><p>Tools outside BIOMERO need a
+<a class="reference internal" href="../developer/biomero-shallow-zarr.html#reconstruct-shallow-zarr-on-disk"><span class="std std-ref">reconstructed</span></a> copy instead
+of the stored result folder.</p></td>
+</tr>
+<tr class="row-odd"><td><p>No significant extra run time in our measurements.</p></td>
+<td><p>Shallow results depend on their managed source, so keep both in the
+same retention and backup policy.</p></td>
+</tr>
+<tr class="row-even"><td><p>Remote shallowing returns less data from the cluster and keeps the work
+off the OMERO server.</p></td>
+<td><p>Remote shallowing adds one small CPU-only Slurm job per run.</p></td>
+</tr>
+</tbody>
+</table>
+<section id="which-results-are-shallowed">
+<h2>Which results are shallowed<a class="headerlink" href="#which-results-are-shallowed" title="Permalink to this heading"></a></h2>
+<p>Only derived workflow results are shallowed, never original acquisition data;
+anything BIOMERO cannot match to its input stays full. Per workflow you can
+enable <strong>Skip original-pixel comparison</strong> in the
+<a class="reference internal" href="omero-biomero-admin.html#shallow-zarr-admin"><span class="std std-ref">admin settings</span></a>, which also give the decision order.
+A workflow whose input format (Zarr v2 or v3, set under
+<a class="reference internal" href="omero-biomero-admin.html#zarr-workflow-types"><span class="std std-ref">Zarr and Plate Workflow Types</span></a>) differs from the
+stored source keeps full results for that run.</p>
+</section>
+<section id="choosing-local-or-remote-shallowing">
+<h2>Choosing local or remote shallowing<a class="headerlink" href="#choosing-local-or-remote-shallowing" title="Permalink to this heading"></a></h2>
+<p>Remote shallowing runs on the cluster before the return archive is created, so
+less data travels back and the importer does no shallowing work. Like the
+Zarr-to-TIFF conversion that BIOMERO runs on Slurm for workflows that need
+TIFF input, it moves the work to the cluster instead of the OMERO server; here
+as post-processing instead of pre-processing. Local shallowing needs no extra
+Slurm job, but the full result is transferred and the importer does the
+shallowing. In both modes
+a result can travel back in full when the cluster cannot compare it; the
+importer then compares it locally.</p>
+<p>In our acceptance measurements (remote shallow against full results, on Plates
+of 18, 846 and 2,844 images with 9, 3 and 3 runs per configuration; no
+local-shallowing runs), shallow storage kept 84–90% less result data and did
+not make runs significantly slower: the extra Slurm job (2 CPUs, 1 GB memory,
+no GPU in these runs; 0.34 and 3.22 allocated CPU-hours on the two larger
+Plates) was largely offset by shorter result handling. The shallow runs used
+<strong>Skip original-pixel comparison</strong>, so these timings exclude pixel-comparison
+cost. See <a class="reference internal" href="../developer/biomero-shallow-zarr.html#shallow-results-measured"><span class="std std-ref">Results: measured benefits and costs</span></a> for the results.</p>
+</section>
+<section id="enable-and-configure">
+<h2>Enable and configure<a class="headerlink" href="#enable-and-configure" title="Permalink to this heading"></a></h2>
+<p>Install compatible BIOMERO core, scripts, importer, shallower and schema
+packages, then set these deployment environment values:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">IMPORTER_ENABLED</span><span class="o">=</span><span class="s">true</span>
+<span class="na">BIOMERO_SHALLOW_ZARR</span><span class="o">=</span><span class="s">true</span>
+<span class="na">BIOMERO_REMOTE_SHALLOW_ZARR</span><span class="o">=</span><span class="s">true</span>
+</pre></div>
+</div>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Feature switches</span><a class="headerlink" href="#id2" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 35%" />
 <col style="width: 65%" />
@@ -1265,275 +946,69 @@ it does not replace backups or enable detached execution.</p></li>
 <td><p>Selects in-place result import; false uses classic result upload.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_SHALLOW_ZARR</span></code></p></td>
-<td><p>Enables canonical indexing and new shallow results. False keeps full
-results; existing shallow inputs can still be reconstructed from their
-sources with the required dependencies installed.</p></td>
+<td><p>Enables new shallow results. False keeps full results; existing shallow
+results can still be reconstructed from their sources.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_REMOTE_SHALLOW_ZARR</span></code></p></td>
-<td><p>Within enabled shallow storage, selects remote processing (default true)
-or local importer processing (false). It cannot enable shallow storage.</p></td>
+<td><p>Within enabled shallow storage, true selects remote shallowing; false or
+unset selects local shallowing. It cannot enable shallow storage on its
+own. The INI equivalent is <code class="docutils literal notranslate"><span class="pre">remote_shallow_zarr</span></code> under <code class="docutils literal notranslate"><span class="pre">[SLURM]</span></code>,
+which the admin settings’ <strong>Remote shallowing</strong> switch saves.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_DETACHED_WORKFLOWS</span></code></p></td>
-<td><p>Selects background execution independently of storage and result-import
-recovery. See <a class="reference internal" href="detached-workflows.html"><span class="doc">Detached BIOMERO Workflows</span></a>.</p></td>
+<td><p>Independent; see <a class="reference internal" href="detached-workflows.html"><span class="doc">Detached BIOMERO Workflows</span></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_ZARR_VIEWER_ENABLED</span></code></p></td>
-<td><p>Controls the web viewer independently of storage and execution.
-See <a class="reference internal" href="zarrviewer.html"><span class="doc">OME-Zarr Viewer</span></a>.</p></td>
+<td><p>Independent; see <a class="reference internal" href="zarrviewer.html"><span class="doc">OME-Zarr Viewer</span></a>.</p></td>
 </tr>
 </tbody>
 </table>
-<section id="lifecycle-overview">
-<h2>Lifecycle overview<a class="headerlink" href="#lifecycle-overview" title="Permalink to this heading"></a></h2>
-<p>Only derived workflow results are shallowed. The managed source remains
-unchanged and must remain available. This diagram shows the Zarr workflow path;
-non-Zarr results continue through their usual import path.</p>
-<pre  class="mermaid">
-        flowchart TD
-    A[&quot;Existing managed Zarr&quot;] --&gt; C[&quot;Full source Zarr&lt;br/&gt;Retained unchanged&quot;]
-    B[&quot;Non-Zarr input&quot;] --&gt;|&quot;Create reusable Zarr&quot;| C
-    C --&gt; I[&quot;Record source binding&lt;br/&gt;Reuse current fingerprints when available&quot;]
-    I --&gt; T[&quot;Transfer full Zarr to HPC&quot;]
-    T --&gt; H[&quot;Workflow produces images and labels&quot;]
-    H --&gt; Q{&quot;Where is eligibility checked?&quot;}
-    Q --&gt;|&quot;Remote&quot;| R[&quot;On HPC, before ZIP and transfer&quot;]
-    Q --&gt;|&quot;Local&quot;| L[&quot;In importer, after full transfer&quot;]
-    R --&gt; V{&quot;Output declaration, workflow policy&lt;br/&gt;or compatible pixel match?&quot;}
-    L --&gt; V
-    I -. &quot;Run-bound source metadata&quot; .-&gt; V
-    V --&gt;|&quot;Changed or uncertain&quot;| F[&quot;Keep full result&quot;]
-    V --&gt;|&quot;Eligible&quot;| S[&quot;Shallow result&lt;br/&gt;Use managed original image&lt;br/&gt;Keep derived results and references&quot;]
-    F --&gt; O[&quot;Register results in OMERO&quot;]
-    S --&gt; O
-    C -. &quot;PixelBuffer reads source pixels&quot; .-&gt; O
-    S -. &quot;Label views read retained labels&quot; .-&gt; O
-    S --&gt; M[&quot;Reconstruct on demand&quot;]
-    C --&gt; M
-    M --&gt; Z[&quot;Full, self-contained OME-Zarr&lt;br/&gt;Source pixels and result labels&quot;]
-    Z --&gt;|&quot;Next Zarr workflow&quot;| T
-    </pre><p>In remote mode, transfer follows the eligibility decision: eligible results
-travel shallow; other results travel in full. New or changed labels are retained;
-unchanged inherited labels may also be referenced instead of duplicated.</p>
-<p>Usable RO-Crate label outputs are interpreted automatically while shallow
-storage is enabled. The declaration must bind the produced labels to the current
-run and known input; a pointer to an entire Zarr root alone is insufficient.
-Without usable evidence, <strong>Skip original-pixel comparison</strong> on the
-workflow’s admin card offers the same source-linked route. With neither, BIOMERO
-compares the coarsest compatible stored image pyramid level, covering all
-channels, Z slices and timepoints. Labels remain independently compared at full
-resolution. This reduces comparison reads but is not proof of full-resolution
-image equality; see the <a class="reference internal" href="../developer/biomero-shallow-zarr.html"><span class="doc">Working with shallow OME-Zarr results</span></a> explanation.</p>
-<p>The supported source-linked output contains an enclosing image and its label
-datasets. Additional derived stores and workflow output sidecar files are preserved. Bare labels-only
-outputs are not automatically materialized; workflows requiring full stored
-results must return a complete image/label collection. Neither declarations nor
-workflow policies override disabled shallow storage, which performs no
-deduplication-only hashing or pruning.</p>
-<p>A shallow result is a BIOMERO-managed representation, not a self-contained
-OME-Zarr for generic readers. OMERO’s registered pixel paths reference the
-managed source or retained labels; OMERO does not invent missing pixels.
-Image Transfer reconstructs a full Zarr for subsequent Zarr workflows.
-For a standalone copy on disk, see
-<a class="reference internal" href="../developer/biomero-shallow-zarr.html#reconstruct-shallow-zarr-on-disk"><span class="std std-ref">Reconstructing a standalone result</span></a>.</p>
+<p>Then run <code class="docutils literal notranslate"><span class="pre">SLURM_Init_environment</span></code> and check the result with
+<code class="docutils literal notranslate"><span class="pre">SLURM_check_setup</span></code>. Slurm Init installs the helper image that matches the
+installed shallower package; the image is not configured, and the cluster must
+be able to reach its registry. Runtime shallowing never downloads images.</p>
+<p>Set the helper’s resources in the <strong>Shallow Zarr</strong> section of the
+<a class="reference internal" href="omero-biomero-admin.html#shallow-zarr-admin"><span class="std std-ref">admin settings</span></a> or under <code class="docutils literal notranslate"><span class="pre">[SLURM]</span></code> in the shared
+<code class="docutils literal notranslate"><span class="pre">web/slurm-config.ini</span></code>: <code class="docutils literal notranslate"><span class="pre">remote_shallower_workers</span></code> (also its CPUs per
+task), <code class="docutils literal notranslate"><span class="pre">remote_shallower_partition</span></code>, <code class="docutils literal notranslate"><span class="pre">remote_shallower_mem</span></code> and
+<code class="docutils literal notranslate"><span class="pre">remote_shallower_time</span></code>. A blank worker count means 1; blank partition,
+memory and time inherit the general Slurm settings.
+The helper requests no GPU. Do not set these as worker environment overrides
+in Compose: those take precedence over the saved values.</p>
 </section>
-<section id="choosing-local-or-remote-shallowing">
-<h2>Choosing local or remote shallowing<a class="headerlink" href="#choosing-local-or-remote-shallowing" title="Permalink to this heading"></a></h2>
-<p>A Plate-scale comparison of full v3 and remote-shallow v2 results retained
-84.5%, 83.7% and 89.5% less compressed Zarr data for 18, 846 and 2,844 images,
-respectively. These figures exclude the existing shared source. Storage savings
-do not guarantee faster result delivery: the 846-image workflow took
-175.3 minutes full versus 190.2 minutes remote-shallow. At 2,844 images, remote
-shallowing itself took 110.4 minutes and canonical preparation took 180.1 minutes.
-The large full run required recovery; its recorded stages remain available,
-with the explicit recovery wait removed from the plotted elapsed time.
-See <a class="reference internal" href="../developer/biomero-shallow-zarr.html"><span class="doc">Working with shallow OME-Zarr results</span></a> for the scale comparison, phase
-breakdown and measurement limits.</p>
-<p>The following <strong>earlier cached-input comparison</strong> isolates local versus remote
-placement more closely. Its storage scope includes non-Zarr output files and
-must not be mixed with the Zarr-only figures above.</p>
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Matched 846-image Plate result handling</span><a class="headerlink" href="#id2" title="Permalink to this table"></a></caption>
-<colgroup>
-<col style="width: 38%" />
-<col style="width: 31%" />
-<col style="width: 31%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Measure</p></th>
-<th class="head"><p>Local shallowing</p></th>
-<th class="head"><p>Remote shallowing</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Shallow processing and validation</p></td>
-<td><p>1 h 47 min 7 s on the importer</p></td>
-<td><p>15 min 31 s total: 14 min 28 s on HPC and 1 min 3 s on the importer</p></td>
-</tr>
-<tr class="row-odd"><td><p>Return ZIP</p></td>
-<td><p>7.36 GB</p></td>
-<td><p>0.91 GB (87.6% smaller)</p></td>
-</tr>
-<tr class="row-even"><td><p>ZIP creation and return validation</p></td>
-<td><p>9 min 32 s</p></td>
-<td><p>4 min 6 s (57% less)</p></td>
-</tr>
-<tr class="row-odd"><td><p>Additional Slurm helper allocation</p></td>
-<td><p>None</p></td>
-<td><p>0.482 CPU-hours; 2 CPUs, 2 GiB memory and no GPU</p></td>
-</tr>
-<tr class="row-even"><td><p>Final extracted result</p></td>
-<td><p>1.898 GB (77.3% below the full result)</p></td>
-<td><p>1.913 GB (77.1% below the full result; effectively equal to local)</p></td>
-</tr>
-</tbody>
-</table>
-<p>Matched comparisons verified source pixels and labels with local and remote
-shallowing on both 18-image and 846-image Plates. The 846-image comparison
-reduced the shallowing-specific processing and validation time by 85.5%, while
-producing equivalent final data. Both modes reduced final storage by about 77%
-relative to the 8.35 GB of uncompressed files in the full return ZIP. This
-comparison includes the Zarr, measurement database and retained metadata;
-the 7.73 GB full Zarr alone excludes the database and is not the denominator.
-Slurm accounting and billing
-policies are site-specific; the allocated CPU-hours in the table provide the
-portable input for estimating that cost.</p>
-<p>The complete remote workflow finished 14 min 34 s (4.6%) faster, but unrelated
-variation on the mounted storage obscured much of the stage-level saving.
-End-to-end time remains dependent on storage load and the Slurm queue; the table
-therefore compares the work affected directly by remote shallowing. Local
-processing avoids the additional HPC helper allocation; remote processing reduces
-return volume and moves verification work away from the importer. See
-<a class="reference internal" href="../developer/biomero-shallow-zarr.html"><span class="doc">Working with shallow OME-Zarr results</span></a> for the data model and reconstruction.</p>
-</section>
-<section id="requirements-and-enablement">
-<h2>Requirements and enablement<a class="headerlink" href="#requirements-and-enablement" title="Permalink to this heading"></a></h2>
-<p>The demonstration stack shares <code class="docutils literal notranslate"><span class="pre">web/slurm-config.ini</span></code> between OMERO.biomero
-and the workflow worker. <code class="docutils literal notranslate"><span class="pre">SLURM_CONFIG_HOST_PATH</span></code> selects this canonical
-configuration in the root Compose files; deployment-scenario files mount the
-same file. The INIs under <code class="docutils literal notranslate"><span class="pre">biomeroworker/</span></code> are alternative examples, not
-additional active configurations. Feature flags belong to the deployment
-environment; helper resource settings belong to the shared INI.</p>
-<p>Install compatible BIOMERO core, scripts, importer, shallower and schema
-packages. The Python package installation does not acquire the helper image
-on Slurm: Slurm Init installs it. The helper image is built from the same
-repository and version as the installed shallower package, which names it
-itself, so the image on Slurm always matches the package. The cluster must be
-able to reach the image’s registry.</p>
-<p>Set these deployment environment values:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">IMPORTER_ENABLED</span><span class="o">=</span><span class="s">true</span>
-<span class="na">BIOMERO_SHALLOW_ZARR</span><span class="o">=</span><span class="s">true</span>
-<span class="na">BIOMERO_REMOTE_SHALLOW_ZARR</span><span class="o">=</span><span class="s">true</span>
-</pre></div>
-</div>
-<p>Configure helper runtime settings under <code class="docutils literal notranslate"><span class="pre">[SLURM]</span></code> in the shared
-<code class="docutils literal notranslate"><span class="pre">web/slurm-config.ini</span></code> or through OMERO.biomero’s admin settings. Do not supply
-worker runtime overrides in Compose: they take precedence over saved INI values.</p>
-<p>Neither the helper image nor its version is configured. Core reads the
-installed image’s OCI tool-version label before submitting a new helper task,
-and existing tasks retain their recorded version for recovery. The importer
-validates receipts against its own installed shallower package; a receipt from
-another version is accepted with a warning when the installed package can still
-read it. The importer has its own settings and does not read the Slurm INI.</p>
-<p>The worker loads helper runtime settings from the shared Slurm INI.
-An empty helper partition inherits the generic configured partition,
-then the scheduler default; administrators can choose their CPU partition
-explicitly. The helper requests no GPU. It uses its
-worker count as CPUs per task and inherits global memory, time, account,
-reservation, and QoS settings. Image acquisition uses the established image-pull
-resource settings. Run <code class="docutils literal notranslate"><span class="pre">SLURM_Init_environment</span></code> before running analyses and
-verify image availability with <code class="docutils literal notranslate"><span class="pre">SLURM_check_setup</span></code>. Runtime shallowing never
-downloads images. When the helper image is not installed, the workflow keeps
-its full results and logs a warning to run Slurm Init; an invalid image, or a
-missing image of a helper task that already started, stops result retrieval
-with a setup error identifying the required image. BIOMERO also verifies the
-installed helper’s version and storage-format capabilities before it changes
-result data; initialize and verify the helper image before retrying.</p>
-<p>After upgrading an installation that already contains older shallow-storage
-data, run <code class="docutils literal notranslate"><span class="pre">BIOMERO</span> <span class="pre">Migrate</span> <span class="pre">Shallow</span> <span class="pre">Storage</span> <span class="pre">(Admin</span> <span class="pre">Only)</span></code>. Run its dry mode
-first, then apply the migration after reviewing the count and estimated space
-recovery. The migration updates manifests and OMERO references, consolidates
-canonical registrations, and keeps a backup of the files it changes
-(<code class="docutils literal notranslate"><span class="pre">.&lt;store&gt;.biomero-schema1-backup</span></code>) without copying image pixels. See the
-<a class="reference internal" href="../developer/biomero-files.html"><span class="doc">BIOMERO file reference</span></a> for what these files
-are.</p>
-<p>Equivalent <code class="docutils literal notranslate"><span class="pre">[SLURM]</span></code> options are <code class="docutils literal notranslate"><span class="pre">remote_shallow_zarr</span></code>,
-<code class="docutils literal notranslate"><span class="pre">remote_shallower_workers</span></code>, <code class="docutils literal notranslate"><span class="pre">remote_shallower_partition</span></code>,
-<code class="docutils literal notranslate"><span class="pre">remote_shallower_mem</span></code> and <code class="docutils literal notranslate"><span class="pre">remote_shallower_time</span></code>. Environment
-values override ini values when explicitly supplied. The demonstration keeps
-runtime settings in the INI and supplies only feature flags to the worker through
-the deployment environment.</p>
-</section>
-<section id="admin-settings">
-<h2>Admin settings<a class="headerlink" href="#admin-settings" title="Permalink to this heading"></a></h2>
-<p>When shallow Zarr is enabled, OMERO.biomero’s admin settings show a Shallow Zarr
-section. The demonstration configuration enables remote shallowing; switching it off hides the
-helper fields without removing their saved values. When enabled, the section
-provides worker count, partition, memory and time settings.
-These fields save the worker’s Slurm configuration, not the importer’s separate
-settings. Run Slurm Init after upgrading the shallower package, so the matching
-helper image is installed.</p>
-<p>The workflow-level <strong>Skip original-pixel comparison</strong> switch is independent of
-these helper controls. For workflows known to leave original pixels unchanged,
-it avoids comparison work per run. See <a class="reference internal" href="omero-biomero-admin.html"><span class="doc">OMERO.biomero Plugin Administration</span></a> for its saved
-configuration, Runtime timing and the full decision order.</p>
-<p>When comparison is needed, old or missing source fingerprints are refreshed
-from the existing managed backing Zarr and cached for later runs. This does not
-export, copy or reimport the source, and there is one current comparison cache.
-The HPC helper does not reindex a post-analysis input copy: that copy may have
-been changed by the workflow. A cache refresh therefore happens locally when
-the remote helper cannot use a current fingerprint.</p>
-</section>
-<section id="failure-and-observability">
-<span id="remote-shallower-failure"></span><h2>Failure and observability<a class="headerlink" href="#failure-and-observability" title="Permalink to this heading"></a></h2>
-<p>Result-import recovery is automatic on compatible storage, with no additional
-feature flag. Before preparing an import, the scripts check filesystem locking,
-atomic replacement and file/directory synchronization using disposable metadata.
-Use coordinated scripts and importer releases that contain recovery support.
-This does not add SSH reconnection or require SSHFS.</p>
-<p>Order recovery protects importer-enabled full Zarr and TIFF results as well
-as shallow results, in both inline and detached workflows. It does not enable
-any of the switches above. Importer-side shallow transaction recovery requires
-an explicitly requested shallow operation and <code class="docutils literal notranslate"><span class="pre">BIOMERO_SHALLOW_ZARR=true</span></code>;
-ordinary import orders do not enter shallow preparation.</p>
-<p>Recovery saves one small record per newly
-staged workflow-result import plan, reuses order IDs on retry, and restores
-interrupted local shallow transactions. It does not scan or migrate old OMERO
-images, Plates or Zarrs. An explicitly retried older result without a record
-requires review if existing importer orders make resubmission ambiguous.</p>
-<p>If the preflight explicitly reports an unsupported lock or durable-write
-operation, a fresh attempt uses legacy operations and logs that recovery is
-unavailable. This happens before submitting import orders. A busy lock,
-permission failure, disk-full error, storage outage or failure after recovery
-has begun does not trigger fallback. Existing recovery records and unfinished
-prune journals must be resolved using storage supporting recovery.</p>
-<p>Failed imports retain their files and cannot report success in either mode.
-In the legacy fallback, automatic order reuse is unavailable; review previous
-orders before retrying. See the
-<a class="reference external" href="https://nl-bioimaging.github.io/BIOMERO.importer/shallow-zarr/#interrupted-imports-and-recovery">importer recovery guide</a>.</p>
-<p>Unsupported results use full transfer and local importer handling.
-A failed shallowing job runs a recovery job: interrupted
-stores roll back; completed shallow stores retain their verified receipts.
-Retrieval pauses if submission state or rollback cannot be resolved safely.
-Results and journals remain available for recovery. <code class="docutils literal notranslate"><span class="pre">keep-full</span></code> is the only
-failure policy.</p>
-<p>Inspect the shallower task in workflow provenance, its Slurm job IDs, the
-<code class="docutils literal notranslate"><span class="pre">.biomero-shallower/&lt;task-id&gt;/canonical.json.&lt;job-id&gt;.log</span></code> files in the
-workflow data folder on the cluster, and the <code class="docutils literal notranslate"><span class="pre">.biomero-shallow-report.json</span></code>
-inside the stores the helper processed.
-Image-pull status remains under <code class="docutils literal notranslate"><span class="pre">&lt;slurm_script_path&gt;/image-pulls</span></code>. Helper task
-events do not replace the main analysis progress.</p>
-<p>After a detached restart BIOMERO adopts submitted jobs or completed reports.
-For an unresolved submission intent, reconcile the unique
-<code class="docutils literal notranslate"><span class="pre">biomero-shallower-&lt;task-id&gt;</span></code> job in Slurm accounting and retry retrieval.
-Do not remove prune journals; they can contain arrays needed for rollback.
-The <a class="reference internal" href="../developer/biomero-files.html"><span class="doc">BIOMERO file reference</span></a> lists every
-<code class="docutils literal notranslate"><span class="pre">.biomero*</span></code> file, which component writes it, and what happens if it is
-deleted.
-Keep the original image installed until outstanding recovery is complete.</p>
-<p>The helper uses the trusted BIOMERO Slurm account, image, event store, and
-import-order writers. Canonical managed identifiers are resolved through the
-importer’s existing authoritative local group mappings. The canonical store is
-not mounted into the helper. ZIP remains the archive format.</p>
+<section id="failure-and-troubleshooting">
+<span id="remote-shallower-failure"></span><h2>Failure and troubleshooting<a class="headerlink" href="#failure-and-troubleshooting" title="Permalink to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Helper image missing:</strong> remote shallowing is skipped with a warning to run
+Slurm Init; the full result is transferred and the importer shallows eligible
+results locally. An installed helper image that fails validation stops a new
+run before it starts, with an error to run Slurm Init.</p></li>
+<li><p><strong>Unsupported results or a rejected helper job</strong> fall back the same way: the
+full result is transferred and the importer shallows eligible results
+locally.</p></li>
+<li><p><strong>Retrieval stops and keeps the output for recovery</strong> when a failed helper job
+cannot be rolled back by its recovery job, when a resumed helper task finds
+its image missing or invalid, or when a submission cannot be resolved (see
+the next bullets). Fix the cause, run Slurm Init if the image is the problem,
+and retry retrieval.</p></li>
+<li><p><strong>Interrupted imports recover automatically</strong> on storage that supports file
+locking and atomic replacement; BIOMERO checks this before each import. On
+storage that reports these as unsupported, it uses the older import path and
+logs that recovery is unavailable: review earlier import orders before
+retrying. See the
+<a class="reference external" href="https://nl-bioimaging.github.io/BIOMERO.importer/shallow-zarr/#interrupted-imports-and-recovery">importer recovery guide</a>.</p></li>
+<li><p><strong>Where to look:</strong> the shallower task in the workflow’s provenance, its
+Slurm job IDs, the <code class="docutils literal notranslate"><span class="pre">.biomero-shallower/&lt;task-id&gt;/*.log</span></code> files in the
+workflow data folder on the cluster and the <code class="docutils literal notranslate"><span class="pre">.biomero-shallow-report.json</span></code>
+in each processed result. The
+<a class="reference internal" href="../developer/biomero-files.html"><span class="doc">BIOMERO file reference</span></a> lists every
+<code class="docutils literal notranslate"><span class="pre">.biomero*</span></code> file and what happens if it is deleted.</p></li>
+<li><p><strong>After a detached restart,</strong> BIOMERO adopts submitted helper jobs. If a
+submission is unresolved, find the <code class="docutils literal notranslate"><span class="pre">biomero-shallower-&lt;task-id&gt;</span></code> job in
+Slurm accounting and retry retrieval.</p></li>
+<li><p><strong>Do not remove</strong> prune journals or the original image while a recovery is
+outstanding; rollback can need them.</p></li>
+</ul>
 </section>
 </section>
 
