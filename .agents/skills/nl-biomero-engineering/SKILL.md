@@ -59,7 +59,10 @@ submodules, including hotfixes and guidance changes.
   repository only need their predecessor merged.
 - Keep one PR per scope (see `CONTRIBUTING.md`). Add further changes with the
   same scope to the open PR instead of opening a stacked or follow-up PR; one
-  PR may close several issues about it.
+  PR may close several issues about it. This includes small related problems a
+  review finds next to the change: file an issue if it needs tracking and let
+  the open PR close it. Whoever briefs the implementer checks the repository's
+  open PRs first; a separate PR is only for unrelated or large work.
 - Guidance changes (agent skills and their references, no code or
   configuration): show the user the exact diff; on their approval, commit it
   directly to the default branch with a message that says what changed and
