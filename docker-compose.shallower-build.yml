@@ -3,7 +3,7 @@
 services:
   biomero-shallower:
     profiles: ["build-tools"]
-    image: cellularimagingcf/biomero-shallower:0.1.0
+    image: cellularimagingcf/biomero-shallower:0.1.1
     build:
       context: ..
       dockerfile: biomero-shallower/Dockerfile
