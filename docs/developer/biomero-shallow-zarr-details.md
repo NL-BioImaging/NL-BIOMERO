@@ -53,6 +53,15 @@ Yellow steps below mark pixel reads.
 | Current comparison fingerprint already cached | Reuses that fingerprint for the same source generation and compatible resolution | Records the workflow input snapshot; no repeated source hash |
 | Old or missing comparison profile | Local importer reads the same authoritative backing Zarr when comparison is needed | Replaces the cached record with the current profile; no export, copy or reimport |
 
+A record whose store is missing is never reused or put in the input
+snapshot: the transfer exports again and, when the storage root is mounted,
+promotes a new store that replaces the record; otherwise that run keeps full
+results. Canonical copies that nothing uses are removed with an admin script
+({ref}`managing canonical storage <managing-canonical-storage>`). It counts as
+uses the OMERO shallow references, shallow manifests on any managed root,
+canonical records on other objects and the recorded inputs of unfinished
+workflows, much like Docker counts containers before it prunes an image.
+
 Only the matching generation is reused. A temporary format-mismatch export or
 TIFF conversion input is not promoted, and failed indexing leaves the input
 usable without deduplication. Reconstruction assembles a temporary full Zarr
