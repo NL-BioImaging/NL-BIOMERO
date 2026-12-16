@@ -23,8 +23,12 @@ jobs:
       # so a pin that lacks what the processor uses fails here.
       - name: Install pytest and the pinned biomero
         run: |
-          BIOMERO_VERSION=$(grep '^BIOMERO_VERSION=' .env | cut -d= -f2)
-          python -m pip install pytest "biomero==${BIOMERO_VERSION}"
+          # TEMPORARY (on hold): the cluster status monitor needs
+          # NL-BioImaging/biomero#164. Restore the .env pin below and raise
+          # BIOMERO_VERSION to its prerelease before this PR leaves draft.
+          # BIOMERO_VERSION=$(grep '^BIOMERO_VERSION=' .env | cut -d= -f2)
+          # python -m pip install pytest "biomero==${BIOMERO_VERSION}"
+          python -m pip install pytest "biomero @ git+https://github.com/NL-BioImaging/biomero.git@feat/slurm-queue-load"
 
       - name: Run processor tests
         env:
