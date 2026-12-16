@@ -12,10 +12,14 @@ the project's Docker Hub images. Not a site's production deployment.
    [`.agents/skills/nl-biomero-engineering/SKILL.md`](.agents/skills/nl-biomero-engineering/SKILL.md)
 3. Independent PR review procedure:
    [`.agents/skills/nl-biomero-review/SKILL.md`](.agents/skills/nl-biomero-review/SKILL.md)
-4. Stack, deployment, documentation and release runbook:
+4. Plan preview before implementation:
+   [`.agents/skills/nl-biomero-preview/SKILL.md`](.agents/skills/nl-biomero-preview/SKILL.md)
+5. Orchestrator role (stories, subagents, release coordination, memory):
+   [`.agents/skills/nl-biomero-orchestrator/SKILL.md`](.agents/skills/nl-biomero-orchestrator/SKILL.md)
+6. Stack, deployment, documentation and release runbook:
    [`.agents/skills/omero-biomero-expert/SKILL.md`](.agents/skills/omero-biomero-expert/SKILL.md)
    and the `references/` it routes to.
-5. The documentation in `docs/` for the area you change: it describes the
+7. The documentation in `docs/` for the area you change: it describes the
    design and its rationale, which the skills link to rather than repeat.
 
 ## Layout

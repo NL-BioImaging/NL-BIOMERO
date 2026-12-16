@@ -187,7 +187,16 @@ means all artifacts are ready:
    soon as work on the next prerelease starts:
    its plan (`plans/releases/X.Y.Z-beta.N.md`) keeps a release test checklist,
    and every component PR or review that finds behaviour needing a test in a
-   real stack adds it there, with its source PR. Step 6 runs every item
+   real stack adds it there, with its source PR. Changes merged by anyone
+   count, not only the coordinator's own: list every PR merged across
+   NL-BioImaging since the last release, from all authors
+   (`gh search prs --owner NL-BioImaging --merged --merged-at ">=<last release date>"`),
+   and add a row for each functional change that its own story's tests did
+   not cover in a real stack, for example a workflow swap in the Slurm INIs.
+   Stories test themselves; integration tests belong to the release, as rows
+   in this checklist, not as separate issues or board items. Each row says
+   whether it must be checked as a regular group member as well as an admin;
+   local acceptance and ACC run those rows as both. Step 6 runs every item
    locally; mark which items the ACC smoke tests cover and ask for the rest to
    be added to ACC. Set the **Release** field on the BIOMERO Roadmap board for
    every issue and PR that goes into the release, in any repository (add PRs
@@ -234,6 +243,18 @@ means all artifacts are ready:
    published images (`docker-compose-from-dockerhub.yml`), once they are on
    Docker Hub; it is the route new users take and can drift from `docker-compose.yml`.
    Component fixes go back through steps 1-4.
+   A tester agent runs these checks on the shared local stack continuously,
+   after each merge or pin change, not only at release time, and again on the
+   release branch before ACC. When a change touches a UI, the tester also
+   clicks through it in a real browser, once as a regular group member and
+   once as an admin, following the user's path (open the screen, pick data,
+   submit, read the result), and keeps screenshots with the checklist row.
+   Scripted checks only reach what their author thought of; the browser shows
+   what a user actually receives.
+   When a release changes documentation, the tester also builds the docs and
+   clicks through the rendered site, not only the RST source: the changed
+   pages, navigation, links, images and the front page. Screenshots of moved or
+   new pages go with the checklist row.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
 8. Publishing the GitHub prerelease, such as `vX.Y.Z-beta.N`, needs its own

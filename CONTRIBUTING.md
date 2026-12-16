@@ -154,6 +154,10 @@ is a requirement, not polish.
   DEBUG, and use WARNING when a feature is enabled but cannot run, so results
   silently fall back. Either log an error or raise it with its context, not
   both; the code that handles the exception logs it once, with its traceback.
+- Log every step of a multi-step or long-running operation (transfer, copy,
+  extraction, import, rebuild): its start and end, with the size or count it
+  handled, at least at DEBUG. The log timestamps then show where the time goes
+  and where an interrupted run stopped; no separate timing code is needed.
 - Prefer typed structures over free-form dicts and string keys for state
   that crosses functions or components.
 - Give every setting one source, one reader and one parser. Other code and
@@ -175,7 +179,11 @@ core (`biomero/slurm_client.py`): Google-style docstrings (summary line,
 `Args:` as `name (type): description`, `Returns:`, `Raises:`), type hints on
 every signature, f-strings (also in log messages; use other forms only where
 an f-string does not work) and double quotes. New components start in this
-style; reviewers comment on deviations.
+style; reviewers comment on deviations. Where this section says nothing, follow the
+[Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
+with a line length of 127 characters, as the lint step uses. A long string,
+such as an f-string, log message or URL, may run past that limit rather than
+be split mid-sentence.
 
 ### Compatibility, data and configuration
 
