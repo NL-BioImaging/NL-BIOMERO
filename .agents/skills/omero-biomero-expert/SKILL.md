@@ -187,7 +187,14 @@ means all artifacts are ready:
    soon as work on the next prerelease starts:
    its plan (`plans/releases/X.Y.Z-beta.N.md`) keeps a release test checklist,
    and every component PR or review that finds behaviour needing a test in a
-   real stack adds it there, with its source PR. Step 6 runs every item
+   real stack adds it there, with its source PR. Changes merged by anyone
+   count, not only the coordinator's own: list every PR merged across
+   NL-BioImaging since the last release, from all authors
+   (`gh search prs --owner NL-BioImaging --merged --merged-at ">=<last release date>"`),
+   and add a row for each functional change that its own story's tests did
+   not cover in a real stack, for example a workflow swap in the Slurm INIs.
+   Stories test themselves; integration tests belong to the release, as rows
+   in this checklist, not as separate issues or board items. Step 6 runs every item
    locally; mark which items the ACC smoke tests cover and ask for the rest to
    be added to ACC. Set the **Release** field on the BIOMERO Roadmap board for
    every issue and PR that goes into the release, in any repository (add PRs
