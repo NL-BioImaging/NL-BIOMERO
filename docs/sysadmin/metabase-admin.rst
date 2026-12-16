@@ -120,6 +120,8 @@ Dashboard Management
 
 NL-BIOMERO includes pre-configured dashboards for monitoring and analytics.
 
+.. _metabase-standard-dashboards:
+
 Standard Dashboards
 ~~~~~~~~~~~~~~~~~~~
 
@@ -141,19 +143,9 @@ Dashboards are embedded using Metabase's static embedding feature:
 Editing Dashboards
 ~~~~~~~~~~~~~~~~~~
 
-**Modify Existing Dashboards**:
-
-1. Open dashboard and click "Edit dashboard" (pen icon)
-2. Add, remove, or modify cards (graphs/tables)
-3. Configure filters and parameter connections
-4. Save changes - effects are immediate in embedded views
-
-**Create New Dashboards**:
-
-1. Click "New" → "Dashboard"
-2. Add cards using SQL queries or Metabase Questions
-3. Configure static embedding if needed for OMERO.web integration
-4. Document embed parameters and integration requirements
+Changing or adding dashboards is described in the developer guide:
+:doc:`../developer/containers/metabase`. Changes take effect immediately in
+the embedded views.
 
 User Account Management
 -----------------------
@@ -208,13 +200,16 @@ Dashboard upgrades can be challenging in the free version of Metabase:
 
 1. **Backup current database**: Save your existing ``metabase.db.mv.db``
 2. **Deploy updated database**: Use new database file from NL-BIOMERO releases
-3. **Reconfigure environment**: Follow all steps in `Initial Security Setup`_ section
+3. **Reconfigure environment**: Log in with the default credentials of that
+   release (see its ``.env``), not your own, and follow all steps in the
+   `Initial Security Setup`_ section
 4. **Update integrations**: Restart OMERO.web with new ``METABASE_SECRET_KEY``
 
 **Option 2: Manual Dashboard Updates**
 
 1. **Keep existing database**: Maintain your current configuration
-2. **Apply manual changes**: Update dashboards individually based on release notes
+2. **Apply manual changes**: Update dashboards individually based on release
+   notes, following :ref:`metabase-edit-dashboards`
 3. **Test functionality**: Verify all embedded dashboards work correctly
 
 Environment Configuration

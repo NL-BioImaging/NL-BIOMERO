@@ -26,6 +26,10 @@ BIOMERO uses NL-BioImaging branding by default. To customize for your institutio
 
 Create a custom login template with inline CSS styling. See ``web/local_omeroweb_edits/pretty_login/login-amsterdamumc.html`` for a complete example.
 
+Mount the files read-only (``:ro``). A custom ``login.html`` keeps the Django
+template structure of the original, and the image paths it uses must match
+the mounted file locations.
+
 After changes, restart the web container:
 
 .. code-block:: bash

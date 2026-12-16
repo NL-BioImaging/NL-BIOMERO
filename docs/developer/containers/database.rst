@@ -26,23 +26,6 @@ Schema customization
 * OMERO: The OMERO schema is managed by the OME project. NL-BIOMERO does not alter it. Only OMERO.forms interacts with OMERO data using supported APIs.
 * BIOMERO: Schemas are owned and created via SQLAlchemy by BIOMERO and BIOMERO.importer. Any schema changes or updates must go through SQLAlchemy migrations or model updates.
 
-Migration
----------
-
-Migrate to a new PostgreSQL version using pg_dump/pg_restore. The backup_and_restore scripts in this repo automate most steps and can also help migrate an existing OMERO DB into NL-BIOMERO.
-
-.. code-block:: bash
-
-   # Dump from old Postgres (inside container or via exec)
-   docker exec -t nl-biomero_database_1 \
-     pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB" \
-     -f /tmp/omero.pg_dump
-   docker cp nl-biomero_database_1:/tmp/omero.pg_dump ./backup_and_restore/backups/
-
-   # Restore into new Postgres (version upgrade)
-   # See: backup_and_restore/restore/restore_db.sh (Bash) or restore_db.ps1 (PowerShell)
-   ./backup_and_restore/restore/restore_db.sh --dbType omero --postgresVersion 16
-
 Performance tuning
 ------------------
 
@@ -67,18 +50,11 @@ You can pass PostgreSQL settings to the container via the entrypoint command or 
 
 See the PostgreSQL documentation for the full list of tunables.
 
-Backup automation
------------------
+Backup and version upgrades
+---------------------------
 
-Follow the OMERO backup/restore guidance:
-https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html
-
-This repository provides container-oriented helpers in backup_and_restore:
-
-* Backup: backup/backup_db.sh, backup/backup_server.sh, backup/backup_metabase.sh
-* Restore: restore/restore_db.sh, restore/restore_server.sh, restore/restore_metabase.sh
-
-If you mount data to disk directly, the process mirrors the OMERO docs closely.
+Backups, restores and PostgreSQL version upgrades are described in
+:doc:`../../sysadmin/backup-restore`.
 
 Accessing PostgreSQL
 --------------------

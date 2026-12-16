@@ -85,7 +85,9 @@ ambiguous evidence falls through to the administrator setting
 RO-Crate is retained; if it explicitly inventories an array that shallowing
 would remove, the result stays full. Each binding records whether it used
 `ro-crate-output`, `workflow-setting` or `pixel-comparison`; source-linked
-decisions do not invent a pixel fingerprint.
+decisions do not invent a pixel fingerprint. Shallowing handles a result that
+contains an enclosing image with its produced label datasets; a bare
+labels-only output is not materialized into a full result.
 
 **Comparison.** BIOMERO selects the coarsest compatible stored image level
 (matching dimensions, dtype, axes and transformations; full resolution for a

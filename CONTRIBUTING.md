@@ -237,6 +237,15 @@ be split mid-sentence.
 
 ### Documentation
 
+- Write each page for one audience, and put it in that section of the
+  NL-BIOMERO documentation: **System Administration** says what an
+  administrator enables and configures, and its consequences; the **Developer
+  Guide** explains how a feature works; the **User Guide** says what a
+  researcher does in the interface. Every fact has one home page; other pages
+  link to it. Describe the behaviour, not its history: do not name planned or
+  unreleased versions, prereleases, pull requests or internal process notes.
+  The detailed rules are in the
+  [documentation guidance](.agents/skills/omero-biomero-expert/references/documentation.md).
 - Documentation is part of a feature. When a feature is disabled for a
   release, withdrawn or removed, hide or remove its documentation pages and
   navigation (Sphinx, MkDocs, READMEs, UI help) in the same change, so the docs

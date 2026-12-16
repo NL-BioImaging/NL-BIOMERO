@@ -125,9 +125,7 @@ Zarr Workflow Types (BIOMERO ≥ 2.4.0)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 From BIOMERO v2.4.0 / NL-BIOMERO v1.5.0 onward, workflows can be configured to
-receive **Zarr** input instead of the default flat folder of TIFF images. This is
-set by a system administrator in the Analyzer Admin UI — it is not part of the
-workflow descriptor itself.
+receive **Zarr** input instead of the default flat folder of TIFF images.
 
 Two modes exist:
 
@@ -147,10 +145,10 @@ Two modes exist:
    written to read Zarr input (or Zarr plate structure) in order to work with
    these options.
 
-For the full explanation of how this interacts with the BIAFLOWS descriptor
-format, why auto-detection is not currently possible, and plans for CWL-based
-descriptor support, see :ref:`biaflows-descriptor-note` in
-:doc:`../sysadmin/omero-biomero-admin`.
+BIAFLOWS descriptors do not declare these input types, so an administrator
+enables them per workflow; Bilayers descriptors declare them. See
+:ref:`biaflows-descriptor-note` in :doc:`../sysadmin/omero-biomero-admin` for
+the controls.
 
 For the data contract used by workflows that consume or produce OME-Zarr,
 including how image and label inputs are represented, see
@@ -184,9 +182,6 @@ Typical workflow development process:
    * Deploy to your BIOMERO instance
    * Share with the community through appropriate channels
    * Document usage and cite appropriately
-
-.. note::
-   **Coming Soon:** A comprehensive new document detailing workflow development best practices is in development. Watch this space for updates!
 
 Next Steps
 ----------
