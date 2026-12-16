@@ -7,7 +7,11 @@ description: Plan preview for NL-BIOMERO stories before implementation. Use when
 
 The previewer makes sure a story is solved in the right place and the right
 way before anyone writes code. The reviewer later checks the code against the
-approved plan; the previewer checks the plan itself. The standards are the
+approved plan; the previewer checks the plan itself. An implementer sees one
+story; the previewer looks across its boundaries: other repositories and
+components, every deployment (the demo, SURF, production), operating systems
+and container engines, and the older supported releases that lack the new
+feature. The standards are the
 shared [contributing guide](../../../CONTRIBUTING.md), the
 [engineering rules](../nl-biomero-engineering/SKILL.md), the component's
 `<repo>-dev` skill and the documentation of the area; this skill is only the
@@ -38,6 +42,8 @@ Short, concrete, and posted as one comment on the story:
   (for example biomero's Sphinx site, a README or an MkDocs site), or both,
   with one home and a link from the other. As little duplication as possible,
   as much linking as possible.
+- **Removals:** everything deleted or changed in behaviour, each with its
+  current users and their replacement (see check 3).
 - **Out of scope:** what is deliberately left out, with follow-up stories.
 
 ## Checks
@@ -51,10 +57,21 @@ Check the plan, in this order:
 2. **Cross-repository impact:** other components that call, store or show
    what changes; release order and pins; stored events and views that need
    compatibility or a rebuild.
-3. **Reuse and style:** existing components, helpers and constants are
+3. **Backward compatibility:** the current release line is supported and
+   stays backward compatible. For everything the plan removes, renames or
+   changes in behaviour (scripts, hooks, settings, endpoints, stored data,
+   platforms), name who uses it today and what replaces it for them: the demo,
+   SURF, production, Windows and Podman hosts, older supported releases, old
+   backups and stored events. Search the deployment repositories and runbooks
+   you can read for callers. Without a replacement for every user, deprecate
+   and keep it; dropping existing support is a maintainer question, never an
+   "out of scope" line. Check what each process actually runs (for example,
+   OMERO.web has only a config-only biomero and a bare tracker) before you
+   place work there.
+4. **Reuse and style:** existing components, helpers and constants are
    named and reused; the plan follows the component's reference module and
    the established style, not the newest addition.
-4. **Security and safety by design:** the plan keeps the commitments of our
+5. **Security and safety by design:** the plan keeps the commitments of our
    [OpenSSF Best Practices badge](https://www.bestpractices.dev/en/projects/7530/passing)
    (secure design knowledge, common vulnerability types, crypto, secured
    delivery, no leaked credentials). Check it against the secure design
@@ -86,19 +103,19 @@ Check the plan, in this order:
    of responses and logs, crypto only through established libraries, no
    destructive action without confirmation, and what happens when a step
    fails half way.
-5. **Configuration and operations:** feature flags and their defaults,
+6. **Configuration and operations:** feature flags and their defaults,
    Runtime versus Slurm Init settings, upgrade steps for administrators.
-6. **Tests and acceptance:** the plan's tests cover the behaviour at the
+7. **Tests and acceptance:** the plan's tests cover the behaviour at the
    lowest useful layer; real-stack behaviour gets release checklist rows.
-7. **Documentation placement:** each fact the plan documents has exactly one
+8. **Documentation placement:** each fact the plan documents has exactly one
    home, in the repository that owns the behaviour. The other docs link to it
    rather than repeat it. Check the component's existing docs (Sphinx, MkDocs,
    Markdown) before adding an NL-BIOMERO page, and the reverse.
-8. **FAIR baseline:** a new repository, package or release artefact meets
+9. **FAIR baseline:** a new repository, package or release artefact meets
    the [FAIR research software baseline](../../../CONTRIBUTING.md#fair-research-software);
    provenance and metadata the story produces follow the existing FAIR
    features (RO-Crate, citation metadata).
-9. **Proportion:** the smallest change that solves the story; no new
+10. **Proportion:** the smallest change that solves the story; no new
    abstraction, dependency or configuration without a reason.
 
 ## Result
