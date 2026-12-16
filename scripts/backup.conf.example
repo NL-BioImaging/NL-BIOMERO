@@ -1,0 +1,41 @@
+# Configuration for scripts/backup.sh, set up for the NL-BIOMERO demo stack.
+# Copy it to backup.conf in the NL-BIOMERO directory and adjust it; see
+# docs/sysadmin/backup-restore.rst for every key.
+#
+# KEY=value lines only: the script parses this file and never runs it.
+# Relative paths are resolved against the directory of this file. Lists are
+# separated by spaces, so paths cannot contain spaces.
+
+# docker or podman.
+CONTAINER_ENGINE=docker
+
+# Set: the container names below are Compose services of this project.
+# Leave empty to use container names (Podman or plain Docker).
+COMPOSE_DIR=.
+
+# Where the backup sets are written (created with mode 0700).
+BACKUP_DIR=/var/backups/nl-biomero
+
+# label:container:user:dbname per database, as in docker-compose.yml and .env.
+DATABASES=omero:database:omero:omero biomero:database-biomero:biomero:biomero
+
+# The OMERO repository: a volume name (the demo's "omero" volume, prefixed with
+# the Compose project name) or a host path. The caches are left out.
+OMERO_DATA=nl-biomero_omero
+OMERO_EXCLUDES=BioFormatsCache FullText
+
+# Metabase on H2 can only be copied while Metabase is stopped; a run with this
+# set and Metabase running fails. Leave it empty for the nightly online backup.
+METABASE_H2_DIR=
+METABASE_CONTAINER=metabase
+
+# Files and directories needed to rebuild the stack. Add the SSH directory
+# named by SSH_HOST_PATH in .env as an absolute path, for example
+# /home/<user>/.ssh.
+RECOVERY_FILES=.env web/slurm-config.ini web/biomero-config.json web/group-mappings.json config/biomero-importer
+
+# verify fails when the newest set is older than this.
+MAX_AGE_HOURS=26
+
+# When the timer installed by "backup.sh install" runs (systemd OnCalendar).
+ON_CALENDAR=*-*-* 02:30:00

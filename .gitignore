@@ -9,9 +9,7 @@ local.env
 web/L-Drive/*
 !web/L-Drive/uploads/user_0/Cell-Granules.tif
 web/group-mappings.json
-backup_and_restore/backups/
-backup_and_restore/biomero*
-backup_and_restore/omero*
+backup.conf
 
 
 host-mounts

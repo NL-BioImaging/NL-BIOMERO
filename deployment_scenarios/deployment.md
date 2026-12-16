@@ -37,20 +37,13 @@ For detailed docker-compose configurations for each scenario, see {doc}`docker-c
 
 ## Scenario 2: Fresh Deployment with Existing Data
 
-- Use this if restoring an existing OMERO backup.
-- Requires OMERO backup (just follow the standard <a href="https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html#backing-up-omero" target="_blank" rel="noopener noreferrer">OMERO.server backup and restore</a>):
-  - PostgreSQL dump (`pg_dump ...`)
-  - Config dump (`omero config get`), store in `/OMERO/backup`
-  - `/OMERO` data backup
-- Restore using scripts in `backup_and_restore/`:
-  - `restore/restore_db.sh`/`.ps1`
-  - `restore/restore_server.sh`/`.ps1`
-  - The config dump is picked up by `00-restore-config.sh` on server startup
-- Supports upgrade to newer PostgreSQL too (e.g. dump from 11, restore into 16)
+- Use this to bring an existing OMERO server's data into NL-BIOMERO.
+- Requires a PostgreSQL custom-format dump (`pg_dump -Fc`) of the OMERO database
+  and a copy of the `/OMERO` repository, as in the standard
+  <a href="https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html#backing-up-omero" target="_blank" rel="noopener noreferrer">OMERO.server backup</a>.
+- Load them onto fresh volumes with the restore steps in {doc}`backup-restore`;
+  a dump from an older PostgreSQL version restores into the newer one.
 - OMERO.server version must match w/ container, <a href="https://omero.readthedocs.io/en/stable/sysadmins/index.html#upgrading" target="_blank" rel="noopener noreferrer">upgrade</a> locally first if it doesn't.
-
-→ See `backup_and_restore/README.md` for exact steps of such restore scripts.
-It also describes the opposite (backing up containers).
 
 ---
 
@@ -127,5 +120,3 @@ workflows, or modify the `slurm-config.ini` — not just on version upgrades.
 - Avoiding containers? → Proceed with caution (Scenario 4).
 
 Containers reduce complexity — you're not stuck managing dependencies or OS quirks.
-
----

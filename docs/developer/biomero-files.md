@@ -17,7 +17,9 @@ in-place Zarr under a `.processed` folder as well (see its entry). `.processed`
 is the default name of a configurable folder (`PROCESSED_DATA_FOLDER`). On local
 group storage BIOMERO writes only into these two folders; do not edit or move
 files in them by hand. The exceptions are the files on the HPC cluster and the
-temporary export folder of a workflow input.
+temporary export folder of a workflow input. The files of a backup set
+(manifest, checksums, markers) are described in
+{ref}`Backup and Restore <backup-set>`.
 
 **Reading the entries.** "Delete" answers whether you can remove the file, and
 what happens if you do. Every answer assumes that no BIOMERO process is working

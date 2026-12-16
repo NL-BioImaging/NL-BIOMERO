@@ -101,23 +101,10 @@ docker-compose -f docker-compose-for-ubuntu-with-SSL.yml up -d
 ### Scenario 2.1: Restore from OMERO Backup
 **Purpose**: Deploy with existing OMERO/BIOMERO data
 
-**Docker Compose File**: `docker-compose-with-restored-data.yml`
+**Docker Compose File**: `docker-compose.yml`
 
-**Key Features**:
-- Configured to use external volumes for restored data
-- Compatible with backup/restore scripts
-- Maintains data integrity from previous installations
-
-**Usage**:
-```bash
-# 1. Restore data using backup_and_restore scripts
-./backup_and_restore/restore/restore_db.sh
-./backup_and_restore/restore/restore_server.sh
-./backup_and_restore/restore/restore_metabase.sh
-
-# 2. Deploy with restored data volumes
-docker-compose -f docker-compose-with-restored-data.yml up -d
-```
+Restore the databases and the OMERO repository onto fresh volumes with the
+steps in {doc}`backup-restore`, then start the stack as usual.
 
 ---
 
