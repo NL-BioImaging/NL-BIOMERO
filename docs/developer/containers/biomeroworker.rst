@@ -169,8 +169,8 @@ defaults are in :doc:`../../sysadmin/detached-workflows`.
 .. note::
    Set the detached-mode variables in this stack's ``.env`` file; Compose forwards them to
    the worker container. The enable switch is also forwarded to ``omeroweb``
-   so OMERO.biomero can display the correct session guidance. All four names
-   are centralized in ``biomero.constants.slurm_env``. The enable switch is
+   so OMERO.biomero can display the correct session guidance. The detached-mode
+   variables are centralized in ``biomero.constants.slurm_env``. The enable switch is
    also read by the *script* subprocess and is forwarded there by this
    processor. Detached mode needs a ``biomero`` that ships
    ``biomero.detached``; without it the scripts run inline as before, and the
@@ -191,11 +191,16 @@ Configuration Management
 Slurm Configuration
 ~~~~~~~~~~~~~~~~~~
 
-**Base Configuration** (``slurm-config.ini``):
+**Shared configuration** (``slurm-config.ini``): Compose mounts
+``web/slurm-config.ini`` into the worker and points ``BIOMERO_SLURM_CONFIG_FILE``
+at it:
 
-.. code-block:: dockerfile
+.. code-block:: yaml
 
-    COPY biomeroworker/slurm-config.ini /etc/slurm-config.ini
+    environment:
+      BIOMERO_SLURM_CONFIG_FILE: ${BIOMERO_CONFIG_LOCATION}/slurm-config.ini
+    volumes:
+      - "${SLURM_CONFIG_HOST_PATH:-./web/slurm-config.ini}:${BIOMERO_CONFIG_LOCATION}/slurm-config.ini:ro"
 
 This file contains:
 

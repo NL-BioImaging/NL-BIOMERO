@@ -234,8 +234,9 @@ style; reviewers comment on deviations.
   administrator enables and configures, and its consequences; the **Developer
   Guide** explains how a feature works; the **User Guide** says what a
   researcher does in the interface. Every fact has one home page; other pages
-  link to it. Document released behaviour only: no planned or unreleased
-  versions and no internal process notes. The detailed rules are in the
+  link to it. Describe the behaviour, not its history: do not name planned or
+  unreleased versions, prereleases, pull requests or internal process notes.
+  The detailed rules are in the
   [documentation guidance](.agents/skills/omero-biomero-expert/references/documentation.md).
 - Documentation is part of a feature. When a feature is disabled for a
   release, withdrawn or removed, hide or remove its documentation pages and

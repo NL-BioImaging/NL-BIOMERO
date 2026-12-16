@@ -4,7 +4,9 @@ Metabase Container
 The Metabase container provides analytics and visualization dashboards for OMERO and BIOMERO data. This page covers technical development and integration aspects.
 
 .. note::
-   For administrative setup, security configuration, and deployment procedures, see :doc:`../../sysadmin/metabase-admin`.
+   Database connections, accounts, backups, dashboard upgrades and
+   troubleshooting are administrator tasks; see
+   :doc:`../../sysadmin/metabase-admin`.
 
 
 Why Metabase?
@@ -34,7 +36,7 @@ Dashboards in use
 ~~~~~~~~~~~~~~~~~
 
 The supplied dashboards and their IDs are listed in
-:ref:`metabase-standard-dashboards`. Both are published and embedded in
+:ref:`metabase-standard-dashboards`. They are published and embedded in
 OMERO.web (via OMERO.biomero) using iFrames.
 
 Embedding in OMERO.web
@@ -45,42 +47,17 @@ Embedding in OMERO.web
 * iFrame embedding supports parameters (e.g., user id) that can prefill dashboard filters. These parameters are provided by the OMERO.biomero app based on the logged-in OMERO user.
 * See and test options via ``Sharing > Static embedding`` on the dashboard.
 
+.. _metabase-edit-dashboards:
+
 Editing dashboards
 ~~~~~~~~~~~~~~~~~~
 
-* Open a dashboard and click ``Edit`` to add or modify cards (graphs/tables).
-* Queries can be written in SQL or built via Metabase “Questions”.
-* Cards can:
-
-  - Link to other pages or set on-click behavior
-  - Be connected to top-level filters (selectors) so they respond to filter changes (e.g., user/group)
-* All changes are reflected immediately in embedded iFrames.
-
-Adding a new dashboard
-~~~~~~~~~~~~~~~~~~~~~~
-
-1. Create a new dashboard and add your cards (SQL or Questions).
-2. Enable static embedding and note the embed URL/parameters.
-3. Add a new iFrame integration in the relevant front-end plugin (see OMERO.biomero docs for examples).
-4. Align dashboard parameters with what the embedding app sends (e.g., user id).
-
-Browse attached databases
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-* In Metabase, you can browse the connected databases (OMERO and BIOMERO Postgres) directly from the UI. This is visible to anyone with access to your Metabase instance.
-
-.. _metabase-edit-dashboards:
-
-Editing dashboards step by step
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Database connections, accounts, backups and dashboard upgrades are
-administrator tasks, described in :doc:`../../sysadmin/metabase-admin`. To change
-the supplied dashboards in place:
-
-- Go to your metabase URL in a browser (e.g. localhost:3000 or whatever you mapped it to with your reverse proxy)
-- Log in with your specific credentials
-- Make all the changes you need to the 2 dashboards manually: Open the sidebar (Ctrl + .), click on the bookmarked dashboard and do a combination of the following:
+Queries can be written in SQL or built as Metabase "Questions". Cards can link
+to other pages, set on-click behaviour, and respond to the dashboard's
+top-level filters (for example user or group). Changes show immediately in the
+embedded iFrames. To edit a dashboard, open your Metabase URL (for example
+localhost:3000, or the path behind your reverse proxy), log in, open the
+sidebar (Ctrl + .) and select the dashboard. Then:
 
 **Edit dashboard layout and components:**
 
@@ -100,8 +77,18 @@ the supplied dashboards in place:
   - Or (if it says "This question is written in SQL.") there is a "OPEN EDITOR" button where you can change the literal SQL query that creates this result for you. When you change something, you can click the play button (Ctrl + enter) to see the result live (or no results if you misformed your SQL). Another important factor in SQL queries in Metabase is the "Variables" which you see at the top (e.g. "User Name") and that are used in the query like "{{user_name}}". You can find more info and change their behavior on the right hand side at the "{x}" button. See also the "HELP" tab there. Also here you can use the "Run query" button to see your changes, very useful.
   - When you're happy, click "Save" and "Replace original question" to immediately have it changed on your dashboard. Or "Save as new question" if so inclined. To add new questions to your dashboard, go to "Edit dashboard" again.
 
-The changes should take effect in Metabase and OMERO.web without any delays or restarts.
+Adding a new dashboard
+~~~~~~~~~~~~~~~~~~~~~~
 
+1. Create a new dashboard and add your cards (SQL or Questions).
+2. Enable static embedding and note the embed URL/parameters.
+3. Add a new iFrame integration in the relevant front-end plugin (see OMERO.biomero docs for examples).
+4. Align dashboard parameters with what the embedding app sends (e.g., user id).
+
+Browse attached databases
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* In Metabase, you can browse the connected databases (OMERO and BIOMERO Postgres) directly from the UI. This is visible to anyone with access to your Metabase instance.
 
 Related Documentation
 ---------------------

@@ -402,11 +402,8 @@ administrator-managed settings in the shared INI (see
 {ref}`analyzer-configuration-management`) and use an override only for a value
 that must be fixed for a deployment.
 
-With **Pull Images via sbatch**, Slurm Init submits one bounded job array for
-missing or invalid workflow and converter images. Per-image logs are written as
-`pull-image-<array>_<task>.log`; **Slurm Check Setup** reports each image as
-`READY`, `RUNNING` or `FAILED`. Re-running Slurm Init skips valid images and
-submits only missing or failed ones.
+Image acquisition on the cluster is described under
+{ref}`image-pull-settings`.
 
 For the variable names, `slurm-config.ini` keys, types, defaults and precedence
 rules, see the

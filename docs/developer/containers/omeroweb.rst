@@ -87,7 +87,7 @@ Supporting Libraries
 **BIOMERO Library**
    - Source: `biomero <https://github.com/NL-BioImaging/biomero>`_
    - Purpose: BIOMERO Django API integration (REST API for BIOMERO via python library)
-   - Configuration: BIOMERO configuration editable via ``/etc/slurm-config.ini`` by the User Interface
+   - Configuration: the shared ``slurm-config.ini``, mounted at ``/opt/omero/web/OMERO.web/var/slurm-config.ini`` and edited through the admin interface
 
 Custom Interface Modifications
 ------------------------------
@@ -128,37 +128,44 @@ The life cycle of a browser upload (see :doc:`../../sysadmin/resumable-uploader`
 for its configuration) and its automatic import follows these steps:
 
 1. **Initialize Uppy Client**
+
    - The user opens the "Upload images" tab in the OMERO.biomero plugin webclient.
-   - The React frontend initializes the `Uppy` uploader with the `Tus` plugin, pointing to the `/omero_biomero/upload/` endpoint.
-   - The chunk size is passed to the client (converted from `UPLOADER.chunk_size` setting).
+   - The React frontend initializes the ``Uppy`` uploader with the ``Tus`` plugin, pointing to the ``/omero_biomero/upload/`` endpoint.
+   - The chunk size is passed to the client (converted from ``UPLOADER.chunk_size`` setting).
 
 2. **Upload Handshake (POST)**
-   - The client initiates an upload by sending a `POST` request to `/omero_biomero/upload/` with `Upload-Length` and base64-encoded `Upload-Metadata` (such as filename, active group, and username).
-   - `TusUploadView` verifies the user's OMERO session.
-   - It generates a unique `resource_id` (UUID), initializes a temporary chunk file, and saves the metadata to `<resource_id>.meta`.
-   - Returns a `201 Created` status with the upload resource `Location` header pointing to `/omero_biomero/upload/<resource_id>`.
+
+   - The client initiates an upload by sending a ``POST`` request to ``/omero_biomero/upload/`` with ``Upload-Length`` and base64-encoded ``Upload-Metadata`` (such as filename, active group, and username).
+   - ``TusUploadView`` verifies the user's OMERO session.
+   - It generates a unique ``resource_id`` (UUID), initializes a temporary chunk file, and saves the metadata to ``<resource_id>.meta``.
+   - Returns a ``201 Created`` status with the upload resource ``Location`` header pointing to ``/omero_biomero/upload/<resource_id>``.
 
 3. **Streaming Chunks (PATCH)**
-   - The client streams file chunks sequentially using `PATCH` requests to `/omero_biomero/upload/<resource_id>` with the current `Upload-Offset`.
+
+   - The client streams file chunks sequentially using ``PATCH`` requests to ``/omero_biomero/upload/<resource_id>`` with the current ``Upload-Offset``.
    - The server validates the offset, streams the bytes in 1MB buffer steps directly to the chunk file, and updates the metadata offset on disk.
 
 4. **File Assembly & Relocation**
-   - Once `new_offset` equals the total file length, the server triggers finalization.
+
+   - Once ``new_offset`` equals the total file length, the server triggers finalization.
    - The server resolves the destination directory based on the user group mapping setting.
-   - The completed file is moved from the chunk directory to the target path. In case of duplicate filenames, a numeric suffix (e.g. `_1`) is appended.
+   - The completed file is moved from the chunk directory to the target path. In case of duplicate filenames, a numeric suffix (e.g. ``_1``) is appended.
    - Temporary chunks and metadata files are deleted.
 
 5. **Import Queue Trigger (POST)**
-   - Upon successful completion, Uppy fires the `upload-success` event.
-   - The frontend receives the finalized filename (exposed via the `Upload-Filename` header) and calls `POST /omero_biomero/importer/import_uploaded_file/`.
-   - The request contains the `filename`, target `datasetId`, `datasetType` (Dataset or Project), and target `group`/`groupId`.
+
+   - Upon successful completion, Uppy fires the ``upload-success`` event.
+   - The frontend receives the finalized filename (exposed via the ``Upload-Filename`` header) and calls ``POST /omero_biomero/importer/import_uploaded_file/``.
+   - The request contains the ``filename``, target ``datasetId``, ``datasetType`` (Dataset or Project), and target ``group``/``groupId``.
 
 6. **Order Creation**
+
    - The backend checks user write access to the target dataset/project.
    - It searches candidate paths for the uploaded file.
    - Once validated, the backend queues a new order in the ingestion database (``imports`` table) via the ``log_ingestion_step`` utility with stage ``STAGE_NEW_ORDER`` ("Import Pending").
 
 7. **Background Import Processing**
+
    - The ``biomero-importer`` daemon continuously polls the database for new orders in the ``STAGE_NEW_ORDER`` stage.
    - The worker validates the files, executes any associated preprocessing OCI containers (e.g., converting Incucyte datasets using Podman), and performs the final OMERO import to link the files in-place.
 

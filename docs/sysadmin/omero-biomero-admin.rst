@@ -308,6 +308,8 @@ per-run CPU/GPU switching, the generated script must also use **Inject GPU Flag*
 Explicit GPU requests in Additional Slurm Parameters still apply independently
 of the toggle.
 
+.. _image-pull-settings:
+
 Image Pull Settings
 """""""""""""""""""
 
@@ -322,8 +324,9 @@ legacy background shell path. These settings apply when running **Slurm Init**.
 * **Pull Concurrency** caps simultaneous image-acquisition tasks to control load
   on shared storage. It does not limit researchers' analysis jobs.
 
-Use **Slurm Check Setup** to inspect readiness and per-image failures. Saving
-these settings or refreshing GitHub version information does not install images.
+Use **Slurm Check Setup** to inspect readiness and per-image failures; each
+image has a log ``pull-image-<array>_<task>.log``. Saving these settings or
+refreshing GitHub version information does not install images.
 
 ZIP Command
 """""""""""
