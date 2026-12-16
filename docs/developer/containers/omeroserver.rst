@@ -39,8 +39,13 @@ The container automatically installs three sets of scripts during build:
 Configuration
 ~~~~~~~~~~~~~
 
-OMERO's configuration comes from the ``CONFIG_*`` environment variables in
-the Compose file and ``.env``, so a recreated container needs no restore step.
+``/startup/00-restore-config.sh`` loads the snapshot
+``/OMERO/backup/omero.config`` (or ``$CONFIG_BACKUP_PATH``) with
+``omero config load`` when it exists, before the image applies mounted
+``*.omero`` files and ``CONFIG_*`` variables. The deprecated
+``backup_and_restore/`` scripts write that snapshot; ``scripts/backup.sh``
+keeps it in its recovery material instead. The order and the restore steps
+are in :ref:`backup-omero-config`.
 
 **LDAP Integration Ready**
    - Config: ``01-ldap-config.omero``
@@ -57,6 +62,8 @@ Dockerfile Key Changes
        git clone --depth 1 --branch ${BIOMERO_VERSION} \
        https://github.com/NL-BioImaging/biomero-scripts.git biomero
 
+   # Configuration restoration on startup
+   ADD server/00-restore-config.sh* /startup/
    # LDAP configuration (commented out until configured)
    # ADD server/01-ldap-config.omero /opt/omero/server/config/
 

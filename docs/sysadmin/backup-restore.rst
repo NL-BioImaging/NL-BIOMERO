@@ -20,6 +20,8 @@ systemd timer runs it every night.
      set: back up that storage yourself.
    * Sets stay on this host. Copy them off the host, encrypted, to survive
      the loss of the host.
+   * The older scripts in ``backup_and_restore/`` still work but are
+     deprecated; see :ref:`backup-deprecated-scripts`.
 
 What is backed up
 -----------------
@@ -37,6 +39,10 @@ What is backed up
    * - The recovery material in ``RECOVERY_FILES``
      - ``.env``, SSH keys for the cluster, ``slurm-config.ini``,
        ``biomero-config.json``, group mappings, importer config.
+   * - OMERO's own configuration
+     - ``omero config get --show-password`` from ``OMERO_SERVER``: also the
+       settings made with ``omero config set``, which Compose and ``.env``
+       do not hold. Stored in the recovery material as ``omero.config``.
    * - Metabase on H2
      - Only while Metabase is stopped; see :ref:`backup-metabase-h2`.
 
@@ -84,6 +90,34 @@ boot, and the service waits for the backup and data mounts. For rootless
 Podman, run ``scripts/backup.sh install --config backup.conf --user`` as the
 account that owns the stack; it writes systemd user units instead.
 
+.. _backup-windows:
+
+Windows hosts
+~~~~~~~~~~~~~
+
+Run ``backup.sh`` in a WSL distribution with Docker Desktop's WSL integration
+turned on for it. Docker Desktop keeps named volumes inside its own VM, where
+the distribution cannot read them, so set ``OMERO_DATA`` to a host path the
+repository is bind-mounted from. Keep ``BACKUP_DIR`` on the distribution's own
+file system (such as ``/var/backups/nl-biomero``): Windows drives under
+``/mnt`` ignore the 0700 and 0600 modes. Run and check a set from WSL:
+
+.. code-block:: bash
+
+   scripts/backup.sh run --config backup.conf
+   scripts/backup.sh verify --config backup.conf
+
+``install`` needs systemd in the distribution. Otherwise schedule the run
+with Task Scheduler, from a Windows prompt, with your distribution and
+paths:
+
+.. code-block:: bat
+
+   schtasks /Create /TN "NL-BIOMERO backup" /SC DAILY /ST 02:30 /TR "wsl.exe -d Ubuntu -u root -- /home/<user>/NL-BIOMERO/scripts/backup.sh run --config /home/<user>/NL-BIOMERO/backup.conf"
+
+The task runs while you are logged on. Hosts without WSL can keep using the
+deprecated PowerShell scripts (:ref:`backup-deprecated-scripts`).
+
 Configuration
 ~~~~~~~~~~~~~
 
@@ -118,6 +152,10 @@ spaces.
    * - ``METABASE_H2_DIR``, ``METABASE_CONTAINER``
      - The Metabase H2 directory and container (default ``metabase``); see
        :ref:`backup-metabase-h2`.
+   * - ``OMERO_SERVER``
+     - The OMERO server container (``omeroserver`` in the demo). Its
+       configuration goes into ``recovery-material.tar.gz``; the run fails
+       when it cannot be read. Empty: not backed up.
    * - ``RECOVERY_FILES``
      - Files and directories for ``recovery-material.tar.gz``. A missing entry
        fails the run.
@@ -170,7 +208,8 @@ Each run writes ``<BACKUP_DIR>/<UTC time>/``, for example
      - The Metabase H2 directory, when configured.
    * - ``recovery-material.tar.gz``
      - The ``RECOVERY_FILES``, stored under their absolute path without the
-       leading ``/``. Contains secrets: mode 0600.
+       leading ``/``, and ``omero.config``, OMERO's configuration with its
+       passwords. Contains secrets: mode 0600.
    * - ``manifest.txt``
      - Time, checksum of the script, consistency mode, each component as
        included or skipped with the reason, the ``*_VERSION`` lines of ``.env``.
@@ -263,21 +302,57 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
 7. If the set has ``metabase-h2.tar.gz``, extract it into the Metabase
    directory with ``tar -xzf ... -C ./metabase``.
 
-8. Start the stack with ``docker compose up -d``. Log in, open an image, check
-   the BIOMERO workflow history and a Metabase dashboard. OMERO rebuilds the
-   Bio-Formats cache on demand; rebuild the search index as described in
-   OMERO's `search documentation
-   <https://omero.readthedocs.io/en/stable/sysadmins/search.html>`_.
+8. If the recovery material has ``omero.config``, let the server image's
+   start-up hook load it once (see :ref:`backup-omero-config`): put it where
+   the hook looks, readable only by the OMERO user, before OMERO starts:
 
-To bring an existing OMERO server's data into NL-BIOMERO, follow steps 4 to 8
-with its OMERO dump and ``/OMERO`` copy.
+   .. code-block:: bash
+
+      repo="$(docker volume inspect --format '{{.Mountpoint}}' nl-biomero_omero)"
+      owner="$(stat -c %u:%g "$repo")"
+      install -d -m 700 -o "${owner%:*}" -g "${owner#*:}" "$repo/backup"
+      install -m 600 -o "${owner%:*}" -g "${owner#*:}" /root/restore/omero.config "$repo/backup/omero.config"
+
+9. Start the stack with ``docker compose up -d``. If you did step 8, check
+   that ``docker compose logs omeroserver`` shows ``Configuration loaded
+   successfully from backup``, then delete ``$repo/backup/omero.config``.
+   Log in, open an image, check the BIOMERO workflow history and a Metabase
+   dashboard. OMERO rebuilds the Bio-Formats cache on demand; rebuild the
+   search index as described in OMERO's `search documentation
+   <https://omero.readthedocs.io/en/stable/sysadmins/search.html>`_.
+   Delete ``/root/restore`` when you no longer need it: it holds the
+   stack's secrets.
+
+.. _backup-omero-config:
+
+OMERO configuration at start-up
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The OMERO server container applies its configuration at every start, in this
+order; a later source wins:
+
+1. The snapshot ``/OMERO/backup/omero.config``, loaded with
+   ``omero config load`` by the image's ``00-restore-config.sh`` hook when the
+   file exists.
+2. Files mounted as ``/opt/omero/server/config/*.omero``.
+3. The ``CONFIG_*`` environment variables of the Compose file and ``.env``.
+
+``omero config load`` refuses a value that differs from one already set, so
+the snapshot can only be loaded into a fresh container, before the other
+sources: that is why step 8 uses the hook rather than loading it into the
+running server. A setting loaded from the snapshot lasts until the container
+is recreated. To keep it, put it in a mounted ``.omero`` file or a
+``CONFIG_*`` variable.
+
+To bring an existing OMERO server's data into NL-BIOMERO, follow steps 4 to 9
+with its OMERO dump, ``/OMERO`` copy and ``omero config get`` output.
 
 PostgreSQL Version Upgrade
 --------------------------
 
 Move to a new PostgreSQL version with a dump and restore: write a set with
 ``scripts/backup.sh run``, change the ``postgres`` image tag of both database
-services in ``docker-compose.yml``, and follow steps 1, 3, 4, 5 and 8 above.
+services in ``docker-compose.yml``, and follow steps 1, 3, 4, 5 and 9 above.
 In step 3 remove only the two database volumes; the OMERO repository stays.
 
 Deployment with Ansible
@@ -301,3 +376,35 @@ release tag and check its checksum:
        mode: "0600"
    - name: Install and enable the nightly timer
      ansible.builtin.command: /usr/local/sbin/nl-biomero-backup install --config /etc/nl-biomero/backup.conf
+
+.. _backup-deprecated-scripts:
+
+Older backup scripts (deprecated)
+---------------------------------
+
+The Bash and PowerShell scripts in ``backup_and_restore/`` (``backup_master``
+and the scripts it calls, the ``restore_*`` scripts) and
+``deployment_scenarios/docker-compose-with-restored-data.yml`` stay for
+existing deployments that call them and for Windows hosts without WSL. They
+get no new features. Their known limits:
+
+* No checksums or completeness marker: nothing tells a finished backup from
+  an interrupted one.
+* Metabase's H2 file is copied while Metabase runs, so the copy can be
+  corrupt.
+* The restore scripts are not tested.
+* ``backup_server`` writes OMERO's configuration, passwords included, to
+  ``/OMERO/backup/omero.config`` on the data volume, where it is copied into
+  every backup of the repository.
+
+To move to ``backup.sh``:
+
+1. Write ``backup.conf`` (see `Setup`_), with ``OMERO_SERVER`` set and your
+   container names; for Podman leave ``COMPOSE_DIR`` empty.
+2. Run and verify one set, then install the timer and stop calling
+   ``backup_master``.
+3. The hook still loads ``/OMERO/backup/omero.config`` at every start. Before
+   you delete that file, move the settings in it that Compose does not set
+   into a mounted ``.omero`` file or ``CONFIG_*`` variables; a recreated
+   container otherwise loses them. Deployments that keep using the old
+   scripts keep the file.

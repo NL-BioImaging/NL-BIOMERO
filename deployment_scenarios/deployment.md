@@ -43,6 +43,8 @@ For detailed docker-compose configurations for each scenario, see {doc}`docker-c
   <a href="https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html#backing-up-omero" target="_blank" rel="noopener noreferrer">OMERO.server backup</a>.
 - Load them onto fresh volumes with the restore steps in {doc}`backup-restore`;
   a dump from an older PostgreSQL version restores into the newer one.
+- Backups made with the deprecated `backup_and_restore/` scripts restore with
+  their own restore scripts (see `backup_and_restore/README.md`).
 - OMERO.server version must match w/ container, <a href="https://omero.readthedocs.io/en/stable/sysadmins/index.html#upgrading" target="_blank" rel="noopener noreferrer">upgrade</a> locally first if it doesn't.
 
 ---

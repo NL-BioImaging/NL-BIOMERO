@@ -1,3 +1,8 @@
+> **Deprecated.** These scripts stay for existing deployments and for Windows hosts without WSL,
+> but get no new features. Use [`scripts/backup.sh`](../scripts/backup.sh) instead; see
+> [Backup and Restore](../docs/sysadmin/backup-restore.rst) for its setup, the known limits of
+> these scripts and how to move.
+
 # NL-BIOMERO Backup & Restore Scripts
 
 **One-command backup and restore for NL-BIOMERO PostgreSQL databases, OMERO server data/config, and Metabase dashboards.**

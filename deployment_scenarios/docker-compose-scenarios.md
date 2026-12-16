@@ -105,6 +105,9 @@ docker-compose -f docker-compose-for-ubuntu-with-SSL.yml up -d
 
 Restore the databases and the OMERO repository onto fresh volumes with the
 steps in {doc}`backup-restore`, then start the stack as usual.
+Sets written by the deprecated `backup_and_restore/` scripts restore with
+their own restore scripts and `docker-compose-with-restored-data.yml`, which
+are kept for existing deployments.
 
 ---
 
