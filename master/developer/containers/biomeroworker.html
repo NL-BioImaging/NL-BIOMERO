@@ -14,6 +14,371 @@
         <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
         <script src="../../_static/doctools.js"></script>
         <script src="../../_static/sphinx_highlight.js"></script>
+        <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs"></script>
+        <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"></script>
+        <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+        <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+        <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+const defaultStyle = document.createElement('style');
+defaultStyle.textContent = `pre.mermaid {
+    /* Same as .mermaid-container > pre */
+    display: block;
+    width: 100%;
+}
+
+pre.mermaid > svg {
+    /* Same as .mermaid-container > pre > svg */
+    height: 500px;
+    width: 100%;
+    max-width: 100% !important;
+}
+`;
+document.head.appendChild(defaultStyle);
+
+const fullscreenStyle = document.createElement('style');
+fullscreenStyle.textContent = `.mermaid-container {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+
+.mermaid-container > pre {
+    display: block;
+    width: 100%;
+}
+
+.mermaid-container > pre > svg {
+    height: 500px;
+    width: 100%;
+    max-width: 100% !important;
+}
+
+.mermaid-fullscreen-btn {
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+    color: #333;
+}
+
+.mermaid-fullscreen-btn:hover {
+    opacity: 100% !important;
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    transform: scale(1.1);
+}
+
+.mermaid-fullscreen-btn.dark-theme {
+    background: rgba(50, 50, 50, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #e0e0e0;
+}
+
+.mermaid-fullscreen-btn.dark-theme:hover {
+    background: rgba(60, 60, 60, 1);
+    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);
+}
+
+.mermaid-fullscreen-modal {
+    display: none;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 95vw;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.98);
+    z-index: 9999;
+    padding: 20px;
+    overflow: auto;
+}
+
+.mermaid-fullscreen-modal.dark-theme {
+    background: rgba(0, 0, 0, 0.98);
+}
+
+.mermaid-fullscreen-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen {
+    position: relative;
+    width: 95vw;
+    height: 90vh;
+    max-width: 95vw;
+    max-height: 90vh;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen.dark-theme {
+    background: #1a1a1a;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.mermaid-container-fullscreen pre.mermaid {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mermaid-container-fullscreen .mermaid svg {
+    height: 100% !important;
+    width: 100% !important;
+    cursor: grab;
+}
+
+.mermaid-fullscreen-close {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s;
+    font-size: 24px;
+    line-height: 1;
+    color: #333;
+}
+
+.mermaid-fullscreen-close:hover {
+    background: white;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    transform: scale(1.1);
+}
+
+.mermaid-fullscreen-close.dark-theme {
+    background: rgba(50, 50, 50, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e0e0e0;
+}
+
+.mermaid-fullscreen-close.dark-theme:hover {
+    background: rgba(60, 60, 60, 1);
+    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);
+}
+
+.mermaid-fullscreen-modal .mermaid-fullscreen-btn {
+    display: none !important;
+}`;
+document.head.appendChild(fullscreenStyle);
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        return brightness < 128;
+    }
+    return false;
+};
+
+const load = async () => {
+    await mermaid.run();
+
+    const all_mermaids = document.querySelectorAll(".mermaid");
+    const mermaids_processed = document.querySelectorAll(".mermaid[data-processed='true']");
+
+    if ("True" === "True") {
+        const mermaids_to_add_zoom = -1 === -1 ? all_mermaids.length : -1;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll(".mermaid svg");
+            if(all_mermaids.length !== mermaids_processed.length) {
+                setTimeout(load, 200);
+                return;
+            } else if(svgs.size() !== mermaids_to_add_zoom) {
+                setTimeout(load, 200);
+                return;
+            } else {
+                svgs.each(function() {
+                    var svg = d3.select(this);
+                    svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+                    var inner = svg.select("g");
+                    var zoom = d3.zoom().on("zoom", function(event) {
+                        inner.attr("transform", event.transform);
+                    });
+                    svg.call(zoom);
+                });
+            }
+        }
+    } else if(all_mermaids.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(load, 200);
+        return;
+    }
+
+    const darkTheme = isDarkTheme();
+
+    // Stop here if not adding fullscreen capability
+    if ("True" !== "True") return;
+
+    const modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    const modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    let previousScrollOffset = [window.scrollX, window.scrollY];
+
+    const closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    const allButtons = [];
+
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = '⛶';
+        fullscreenBtn.style.opacity = '50%';
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scroll, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.sdisplay = 'block';
+
+                if ("True" === "True") {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        container.appendChild(fullscreenBtn);
+        allButtons.push(fullscreenBtn);
+    });
+
+    // Update theme classes when theme changes
+    const updateTheme = () => {
+        const dark = isDarkTheme();
+        allButtons.forEach(btn => {
+            if (dark) {
+                btn.classList.add('dark-theme');
+            } else {
+                btn.classList.remove('dark-theme');
+            }
+        });
+        if (dark) {
+            modal.classList.add('dark-theme');
+            modalContent.classList.add('dark-theme');
+            closeBtn.classList.add('dark-theme');
+        } else {
+            modal.classList.remove('dark-theme');
+            modalContent.classList.remove('dark-theme');
+            closeBtn.classList.remove('dark-theme');
+        }
+    };
+
+    // Watch for theme changes
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style']
+    });
+};
+
+window.addEventListener("load", load);
+</script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -296,9 +661,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#session-and-timeout-settings">Session and timeout settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#operational-behavior">Operational behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#see-also">See also</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../sysadmin/resumable-uploader.html">Resumable Web Uploader</a><ul>
@@ -314,7 +679,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#deployment-options">Deployment Options</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#uploader-data-flow">Uploader Data Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#upload-hangs-or-resets">Upload Hangs or Resets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#import-not-triggered">Import Not Triggered</a></li>
@@ -410,6 +774,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/backup-restore.html#help">Help</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../sysadmin/metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -578,78 +943,32 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="omeroweb.html">OMERO Web Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development-workflow">Development Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#development-mode">Development Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#omero-biomero-plugin-development">OMERO.biomero Plugin Development</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#key-installed-plugins">Key Installed Plugins</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#core-omero-plugins">Core OMERO Plugins</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#supporting-libraries">Supporting Libraries</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#custom-interface-modifications">Custom Interface Modifications</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#dockerfile-key-sections">Dockerfile Key Sections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#starting-development">Starting Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#making-changes">Making Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#customizing-login-page-with-volume-mounts">Customizing Login Page with Volume Mounts</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#testing">Testing</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#template-changes">Template changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development">Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#resumable-uploader-data-flow">Resumable Uploader Data Flow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="omeroweb.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">BIOMERO Worker Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#container-customizations">Container Customizations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#ssh-integration">SSH Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#database-integration">Database Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#data-export-pipeline">Data Export Pipeline</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#biomero-library-integration">BIOMERO Library Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#custom-processor-implementation">Custom Processor Implementation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#detached-workflow-execution">Detached Workflow Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-a-workflow-s-data-travels">How a workflow’s data travels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#custom-processor">Custom processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#developing-and-inspecting">Developing and inspecting</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#workflow-tracking">Workflow tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#configuration-management">Configuration Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#slurm-configuration">Slurm Configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#analytics-configuration">Analytics Configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#worker-startup-process">Worker Startup Process</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#configuration-generation">Configuration Generation</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#biomero-script-development">BIOMERO Script Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ssh-key-management">SSH Key Management</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#configuration-testing">Configuration Testing</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#eventsourcing">Eventsourcing</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#performance-optimization">Performance Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#upgrade-considerations">Upgrade Considerations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#biomero-library-updates">BIOMERO Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#processor-py-maintenance">Processor.py Maintenance</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#related-documentation">Related Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#external-resources">External Resources</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="database.html">Database Containers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="database.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#key-components">Key Components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#schema-customization">Schema customization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="database.html#migration">Migration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#performance-tuning">Performance tuning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="database.html#backup-automation">Backup automation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="database.html#backup-and-version-upgrades">Backup and version upgrades</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#accessing-postgresql">Accessing PostgreSQL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#related-documentation">Related Documentation</a></li>
 </ul>
@@ -663,14 +982,6 @@
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#editing-dashboards">Editing dashboards</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#adding-a-new-dashboard">Adding a new dashboard</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#browse-attached-databases">Browse attached databases</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#managing-database-connections">Managing database connections</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#user-account-and-password">User account and password</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#versioning-and-migration">Versioning and migration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#upgrading-metabase-dashboards">Upgrading Metabase Dashboards</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="metabase.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#common-issues-and-solutions">Common Issues and Solutions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="metabase.html#related-documentation">Related Documentation</a></li>
@@ -694,75 +1005,13 @@
 <li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#how-it-works">How it works</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#script-selection">Script selection</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#permanent-storage-layout">Permanent storage layout</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#group-base-path-resolution">Group base path resolution</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#permission-requirements">Permission requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#result-folder-and-group-path">Result folder and group path</a></li>
 <li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#upload-order-and-in-place-import">Upload order and in-place import</a></li>
 <li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#progress-tracking">Progress tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#infrastructure-requirements">Infrastructure requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#shared-storage-mount">Shared storage mount</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#environment-variables-for-biomeroworker">Environment variables for biomeroworker</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#volume-mounts-for-biomeroworker">Volume mounts for biomeroworker</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#docker-compose-changes">Docker Compose changes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#non-docker-deployments">Non-Docker deployments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#results-end-up-on-omero-server-storage-instead-of-remote-storage">Results end up on OMERO server storage instead of remote storage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#upload-order-created-but-import-never-completes">Upload order created but import never completes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#files-not-found-at-expected-path">Files not found at expected path</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#permissionerror-writing-to-analyzed-folder">PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="analyzer-importer-integration.html#import-polling-times-out">Import polling times out</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#configuration">Configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="analyzer-importer-integration.html#related-documentation">Related documentation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="releases.html">Container Releases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#release-overview">Release Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#release-workflow">Release Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#container-build-automation">Container Build Automation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#typical-release-process">Typical Release Process</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#versioning-guidelines">Versioning Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#semantic-versioning">Semantic Versioning</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#pre-release-versions">Pre-release Versions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-examples">Release Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#dependency-management">Dependency Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#library-updates">Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#example-dependency-update">Example Dependency Update</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#omero-adi-submodule">OMERO ADI Submodule</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#special-handling">Special Handling</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#docker-hub-management">Docker Hub Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#container-registry">Container Registry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#repository-management">Repository Management</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#communication-announcements">Communication &amp; Announcements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-communication">Release Communication</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-notes-template">Release Notes Template</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#troubleshooting-releases">Troubleshooting Releases</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#emergency-releases">Emergency Releases</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#best-practices">Best Practices</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-checklist">Release Checklist</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-quality">Release Quality</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 </ul>
@@ -833,515 +1082,205 @@
 
   <section id="biomero-worker-container">
 <h1>BIOMERO Worker Container<a class="headerlink" href="#biomero-worker-container" title="Permalink to this heading"></a></h1>
-<p>The BIOMERO worker container handles distributed image analysis processing through Slurm integration and serves as the dedicated OMERO.grid Processor node.</p>
-<section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Permalink to this heading"></a></h2>
-<p>Based on the <code class="docutils literal notranslate"><span class="pre">openmicroscopy/omero-server</span></code> image, this container is configured as a specialized OMERO worker node that exclusively handles script execution via the <strong>Processor-0</strong> role in OMERO.grid.</p>
-<p><strong>Grid Role Assignment</strong>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">CONFIG_omero_server_nodedescriptors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<p>The <code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code> image (<code class="docutils literal notranslate"><span class="pre">biomeroworker/Dockerfile</span></code>) is an
+<code class="docutils literal notranslate"><span class="pre">openmicroscopy/omero-server</span></code> node that runs only the <strong>Processor-0</strong> role of
+OMERO.grid. Every OMERO script, including the BIOMERO scripts, therefore runs
+here, next to the SSH access, Python packages and Slurm configuration that
+BIOMERO needs.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># docker-compose.yml, omeroserver service</span>
+<span class="nt">CONFIG_omero_server_nodedescriptors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
 <span class="w">  </span><span class="no">master:Blitz-0</span>
 <span class="w">  </span><span class="no">omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm</span>
-<span class="w">  </span><span class="no">biomeroworker-external:Processor-0</span>
+<span class="w">  </span><span class="no">biomeroworker:Processor-0</span>
 </pre></div>
 </div>
-<p>This ensures all OMERO script execution (<strong>including BIOMERO.scripts</strong>) is routed to this container, which has the specialized environment needed for HPC cluster integration.</p>
+<p>The split deployment in <code class="docutils literal notranslate"><span class="pre">deployment_scenarios/docker-compose-biomero-client.yml</span></code>
+runs the same image on another host as <code class="docutils literal notranslate"><span class="pre">biomeroworker-external</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">99-run-external.sh</span></code> as its start script.</p>
+<section id="what-the-image-adds">
+<h2>What the image adds<a class="headerlink" href="#what-the-image-adds" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">biomero[full]</span></code></p></td>
+<td><p>BIOMERO core at <code class="docutils literal notranslate"><span class="pre">BIOMERO_VERSION</span></code>, from PyPI. The <code class="docutils literal notranslate"><span class="pre">full</span></code> extra
+brings BIOMERO.importer, BIOMERO.shallower and the OMERO and Zarr
+libraries the scripts use (<code class="docutils literal notranslate"><span class="pre">omero-cli-zarr</span></code>, <code class="docutils literal notranslate"><span class="pre">ezomero</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ome-zarr</span></code>, <code class="docutils literal notranslate"><span class="pre">tifffile</span></code>, <code class="docutils literal notranslate"><span class="pre">omero-metadata</span></code> and others).</p></td>
+</tr>
+<tr class="row-odd"><td><p>BIOMERO scripts</p></td>
+<td><p>The <a class="reference external" href="https://github.com/NL-BioImaging/biomero-scripts">biomero-scripts</a>
+tag <code class="docutils literal notranslate"><span class="pre">BIOMERO_SCRIPTS_VERSION</span></code>, cloned into
+<code class="docutils literal notranslate"><span class="pre">lib/scripts/biomero</span></code>. The server image installs the same tag: OMERO
+lists the scripts from the server, and the detached supervisor imports
+the workflow pipeline here.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bioformats2raw</span></code></p></td>
+<td><p>Bio-Formats to OME-Zarr converter on the worker’s <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; the
+release is pinned in the Dockerfile.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">openssh-clients</span></code>, <code class="docutils literal notranslate"><span class="pre">10-mount-ssh.sh</span></code></p></td>
+<td><p>SSH to the cluster. The start script copies the keys mounted at
+<code class="docutils literal notranslate"><span class="pre">/tmp/.ssh</span></code> (<code class="docutils literal notranslate"><span class="pre">SSH_HOST_PATH</span></code>) to <code class="docutils literal notranslate"><span class="pre">/opt/omero/server/.ssh</span></code> and sets
+their permissions, so no key is built into the image. Key and account
+setup: <a class="reference internal" href="../../sysadmin/slurm-integration.html"><span class="doc">BIOMERO.analyzer SLURM Integration for NL-BIOMERO</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">processor.py</span></code></p></td>
+<td><p>The custom OMERO processor, described below.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">99-run.sh</span></code></p></td>
+<td><p>Replaces the base image’s <code class="docutils literal notranslate"><span class="pre">99-run.sh</span></code>: fills the worker address and
+master host into the <code class="docutils literal notranslate"><span class="pre">worker.cfg</span></code> and <code class="docutils literal notranslate"><span class="pre">ice.config</span></code> templates, then
+starts the node. The Dockerfile also removes <code class="docutils literal notranslate"><span class="pre">60-database.sh</span></code>, which a
+worker does not need.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="key-features">
-<h2>Key Features<a class="headerlink" href="#key-features" title="Permalink to this heading"></a></h2>
-<dl class="simple">
-<dt><strong>HPC Integration</strong></dt><dd><ul class="simple">
-<li><p><strong>SSH Access</strong>: Direct SSH connectivity to Slurm clusters</p></li>
-<li><p><strong>Single Account Model</strong>: One SSH key, one Slurm account per deployment</p></li>
-<li><p><strong>Secure Mounting</strong>: SSH keys mounted securely via startup scripts, not prepackaged</p></li>
-</ul>
-</dd>
-<dt><strong>Workflow Processing</strong></dt><dd><ul class="simple">
-<li><p><strong>OMERO Script Execution</strong>: All script processing via Processor-0 role</p></li>
-<li><p><strong>Event Sourcing</strong>: Complete workflow tracking in PostgreSQL database</p></li>
-<li><p><strong>Data Export</strong>: ZARR format export for HPC workflows</p></li>
-</ul>
-</dd>
-<dt><strong>Analysis Pipeline</strong></dt><dd><ul class="simple">
-<li><p><strong>Format Conversion</strong>: OMERO → ZARR → TIFF workflow</p></li>
-<li><p><strong>Multi-format Support</strong>: Handles diverse input formats via bioformats2raw</p></li>
-<li><p><strong>Workflow Management</strong>: Configurable analysis pipelines</p></li>
-</ul>
-</dd>
-</dl>
-</section>
-<section id="container-customizations">
-<h2>Container Customizations<a class="headerlink" href="#container-customizations" title="Permalink to this heading"></a></h2>
-<section id="ssh-integration">
-<h3>SSH Integration<a class="headerlink" href="#ssh-integration" title="Permalink to this heading"></a></h3>
-<p><strong>SSH Client Installation</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>openssh-clients
-<span class="k">COPY</span><span class="w"> </span>biomeroworker/10-mount-ssh.sh<span class="w"> </span>/startup/10-mount-ssh.sh
-</pre></div>
-</div>
-<p><strong>SSH Key Mounting</strong> (<code class="docutils literal notranslate"><span class="pre">10-mount-ssh.sh</span></code>):</p>
-<ul class="simple">
-<li><p>Copies SSH keys from <code class="docutils literal notranslate"><span class="pre">/tmp/.ssh</span></code> to <code class="docutils literal notranslate"><span class="pre">/opt/omero/server/.ssh</span></code></p></li>
-<li><p>Sets proper permissions (700 for directory, 600 for private keys)</p></li>
-<li><p>Enables secure HPC cluster access, without baking secrets into the container image</p></li>
-</ul>
-<p><strong>Usage</strong>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># Mount SSH keys in docker-compose</span>
-<span class="nt">volumes</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"$HOME/.ssh:/tmp/.ssh:ro"</span>
-</pre></div>
-</div>
-</section>
-<section id="database-integration">
-<h3>Database Integration<a class="headerlink" href="#database-integration" title="Permalink to this heading"></a></h3>
-<p><strong>PostgreSQL Support</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>python3-devel<span class="w"> </span>postgresql-devel<span class="w"> </span>gcc
-</pre></div>
-</div>
-<p><strong>Purpose</strong>:</p>
-<ul class="simple">
-<li><p><strong>Event Sourcing</strong>: Complete workflow execution tracking</p></li>
-<li><p><strong>Analytics</strong>: Detailed workflow performance data</p></li>
-<li><p><strong>Audit Trail</strong>: Full history of analysis jobs and statuses</p></li>
-<li><p><strong>SLURM Job Accounting</strong>: Tracks resource usage per job and per OMERO user</p></li>
-</ul>
-<p><strong>BIOMERO 2.0 Feature</strong>: Near real-time event logging provides a single source of truth for all workflow events.</p>
-</section>
-<section id="data-export-pipeline">
-<h3>Data Export Pipeline<a class="headerlink" href="#data-export-pipeline" title="Permalink to this heading"></a></h3>
+<section id="how-a-workflow-s-data-travels">
+<h2>How a workflow’s data travels<a class="headerlink" href="#how-a-workflow-s-data-travels" title="Permalink to this heading"></a></h2>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>🎥 <strong>Visual explanation · 0:58:</strong> <a class="reference internal" href="../../overview.html#video-one-format-flexible-workflows"><span class="std std-ref">See how OME-Zarr connects OMERO data to flexible workflow inputs</span></a>.</p>
 </div>
-<p><strong>bioformats2raw Installation</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span>wget<span class="w"> </span>https://github.com/glencoesoftware/bioformats2raw/releases/download/v0.7.0/bioformats2raw-0.7.0.zip
-</pre></div>
-</div>
-<p><strong>ZARR Export Support</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>blosc-devel
-<span class="c"># ...</span>
-<span class="k">RUN</span><span class="w"> </span><span class="nv">$VIRTUAL_ENV</span>/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>omero-cli-zarr<span class="o">==</span><span class="m">0</span>.5.5
-</pre></div>
-</div>
-<p><strong>Export Workflow</strong>:</p>
-<ol class="arabic simple">
-<li><p><strong>OMERO Data</strong> → Export via <code class="docutils literal notranslate"><span class="pre">omero-cli-zarr</span></code></p></li>
-<li><p><strong>ZARR Format</strong> → Universal intermediate format</p></li>
-<li><p><strong>TIFF Conversion</strong> → On HPC cluster for analysis tools</p></li>
-<li><p><strong>Results Import</strong> → Back to OMERO as new images/annotations</p></li>
-</ol>
+<pre  class="mermaid">
+        flowchart LR
+    omero[(OMERO)] --&gt;|reuse or export&lt;br/&gt;OME-Zarr| zarr[OME-Zarr input]
+    zarr --&gt;|SSH transfer| hpc[Slurm cluster]
+    hpc --&gt;|TIFF workflows only:&lt;br/&gt;convert on Slurm| wf[Workflow job]
+    hpc --&gt;|Zarr workflows| wf
+    wf --&gt;|results archive| imp[Result import]
+    imp --&gt; omero
+    </pre><p>How inputs are reused, reconstructed or exported is explained in
+<a class="reference internal" href="../biomero-shallow-zarr.html"><span class="doc">Working with shallow OME-Zarr results</span></a>; how results are imported through
+BIOMERO.importer in <a class="reference internal" href="analyzer-importer-integration.html"><span class="doc">Analyzer → Importer Integration</span></a>.</p>
 </section>
-<section id="biomero-library-integration">
-<h3>BIOMERO Library Integration<a class="headerlink" href="#biomero-library-integration" title="Permalink to this heading"></a></h3>
-<p><strong>Core BIOMERO Installation</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span><span class="nv">$VIRTUAL_ENV</span>/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">biomero</span><span class="o">==</span><span class="si">${</span><span class="nv">BIOMERO_VERSION</span><span class="si">}</span>
-</pre></div>
-</div>
-<p><strong>Supporting Libraries</strong>:</p>
-<p>For BIOMERO.scripts. These can have extra dependencies above just BIOMERO.analyzer python library.</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span><span class="nv">$VIRTUAL_ENV</span>/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="nv">ezomero</span><span class="o">==</span><span class="m">1</span>.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="nv">tifffile</span><span class="o">==</span><span class="m">2020</span>.9.3<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>omero-metadata<span class="o">==</span><span class="m">0</span>.12.0
-</pre></div>
-</div>
-<p><strong>Zero-C ICE Pre-built Wheels</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span>wget<span class="w"> </span>https://github.com/glencoesoftware/zeroc-ice-py-linux-x86_64/releases/download/20240202/zeroc_ice-3.6.5-cp39-cp39-manylinux_2_28_x86_64.whl
-</pre></div>
-</div>
-</section>
-<section id="custom-processor-implementation">
-<h3>Custom Processor Implementation<a class="headerlink" href="#custom-processor-implementation" title="Permalink to this heading"></a></h3>
-<p><strong>Modified processor.py</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">COPY</span><span class="w"> </span>biomeroworker/processor.py<span class="w"> </span>/opt/omero/server/venv3/lib/python3.9/site-packages/omero/
-</pre></div>
-</div>
+<section id="custom-processor">
+<h2>Custom processor<a class="headerlink" href="#custom-processor" title="Permalink to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">biomeroworker/processor.py</span></code> replaces OMERO’s <code class="docutils literal notranslate"><span class="pre">processor.py</span></code> in the
+worker’s Python environment. It adds:</p>
+<ul class="simple">
+<li><p><strong>Environment forwarding:</strong> OMERO scripts run as subprocesses that only
+receive the variables in <code class="docutils literal notranslate"><span class="pre">ProcessI.make_env()</span></code>. The list adds the proxy
+variables, the database URLs, <code class="docutils literal notranslate"><span class="pre">IMPORTER_ENABLED</span></code>, <code class="docutils literal notranslate"><span class="pre">IMPORT_MOUNT_PATH</span></code>,
+the <code class="docutils literal notranslate"><span class="pre">OMERO_BIOMERO_*</span></code> configuration files and every variable in
+<code class="docutils literal notranslate"><span class="pre">biomero.constants.slurm_env</span></code>. A script that reads a new variable needs it
+on the Compose service and in this list (or in <code class="docutils literal notranslate"><span class="pre">slurm_env</span></code>); rebuild and
+recreate the worker afterwards.</p></li>
+<li><p><strong>Detached workflows:</strong> with <code class="docutils literal notranslate"><span class="pre">BIOMERO_DETACHED_WORKFLOWS</span></code> enabled, the
+workflow scripts record a <em>launcher task</em> and return; a
+<code class="docutils literal notranslate"><span class="pre">WorkflowSupervisor</span></code> thread in this processor runs each queued workflow
+through the same <code class="docutils literal notranslate"><span class="pre">execute_workflow_pipeline()</span></code> that inline runs use. The
+switch is read through <code class="docutils literal notranslate"><span class="pre">biomero.detached.detached_mode_enabled()</span></code> and is
+also forwarded to <code class="docutils literal notranslate"><span class="pre">omeroweb</span></code>, so OMERO.biomero shows the right session
+guidance. Settings: <a class="reference internal" href="../../sysadmin/detached-workflows.html"><span class="doc">Detached BIOMERO Workflows</span></a>; launcher,
+claims and recovery: <a class="reference internal" href="../detached-workflow-supervisor.html"><span class="doc">Detached Workflow Supervisor</span></a>.</p></li>
+</ul>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p><strong>Maintenance Alert</strong>: This file overrides the base OMERO processor.py and may conflict with future OMERO updates.</p>
-<p><strong>Key Changes</strong>:
-* Environment variable forwarding to subprocesses (HTTP_PROXY, etc.)
-* Enhanced subprocess handling for BIOMERO workflows
-* Detached workflow supervision, recovery, and OMERO sub-script polling</p>
-<p><strong>Maintenance Required</strong>: Periodically merge important changes from upstream OMERO processor.py to maintain compatibility.</p>
-</div>
-<p><strong>Original Source</strong>: <a class="reference external" href="https://raw.githubusercontent.com/ome/omero-py/master/src/omero/processor.py">ome/omero-py processor.py</a></p>
-</section>
-<section id="detached-workflow-execution">
-<h3>Detached Workflow Execution<a class="headerlink" href="#detached-workflow-execution" title="Permalink to this heading"></a></h3>
-<p>A workflow run outlives the OMERO session that asks for it: data transfer,
-conversion, Slurm execution and result import together take longer than a
-browser tab, or an OMERO session timeout, can be relied on to last.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">BIOMERO_DETACHED_WORKFLOWS</span></code> enabled, <code class="docutils literal notranslate"><span class="pre">SLURM_Run_Workflow.py</span></code> and
-<code class="docutils literal notranslate"><span class="pre">SLURM_Run_Workflow_Batched.py</span></code> no longer run the pipeline themselves. They
-validate the request, start the workflow in the tracker, record everything the
-run needs in a <em>launcher task</em> and return, so the user can close the tab. A
-<code class="docutils literal notranslate"><span class="pre">WorkflowSupervisor</span></code> thread in this processor then finds those queued runs
-and executes each one in a worker thread, calling the same
-<code class="docutils literal notranslate"><span class="pre">execute_workflow_pipeline()</span></code> the script would have called inline.</p>
-<p>Each worker connects as the processor’s own OMERO user and sudoes into the
-requesting user’s account and group, so results are created and owned exactly
-as an inline run creates them.</p>
-<p>An interrupted run (worker crash, container restart) is picked up again once
-its supervisor’s claim has run out (at once after a clean shutdown, when
-IceGrid stops the Processor and so runs <code class="docutils literal notranslate"><span class="pre">ProcessorI.cleanup</span></code>; after a
-container stop or a kill, the lease, at most about five minutes): the
-pipeline skips a transfer or conversion that already completed and resumes
-monitoring a Slurm job it already submitted, rather than submitting it twice.
-A job that failed or was cancelled is submitted anew, and a run that cannot
-read its task history fails instead of starting over.</p>
-<p><strong>Settings</strong>:</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Variable</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_DETACHED_WORKFLOWS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (<code class="docutils literal notranslate"><span class="pre">true</span></code> in this stack’s compose file)</p></td>
-<td><p>Queue workflow runs for the supervisor instead of running them inline.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_MAX_ACTIVE_WORKFLOWS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">4</span></code></p></td>
-<td><p>How many workflows to drive at once. Batched parents do not count
-towards this, since they only wait for their children.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_SUPERVISOR_POLL_SECONDS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
-<td><p>How often to look for newly queued workflows.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BIOMERO_SUPERVISOR_STARTUP_GRACE_SECONDS</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">60</span></code></p></td>
-<td><p>How long to wait after processor startup before recovering queued or
-interrupted workflows.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Set these variables in this stack’s <code class="docutils literal notranslate"><span class="pre">.env</span></code> file; Compose forwards them to
-the worker container. The enable switch is also forwarded to <code class="docutils literal notranslate"><span class="pre">omeroweb</span></code>
-so OMERO.biomero can display the correct session guidance. All four names
-are centralized in <code class="docutils literal notranslate"><span class="pre">biomero.constants.slurm_env</span></code>. The enable switch is
-also read by the <em>script</em> subprocess and is forwarded there by this
-processor. Detached mode needs a <code class="docutils literal notranslate"><span class="pre">biomero</span></code> that ships
-<code class="docutils literal notranslate"><span class="pre">biomero.detached</span></code>; without it the scripts run inline as before, and the
-supervisor does not start. The switch is read through
-<code class="docutils literal notranslate"><span class="pre">biomero.detached.detached_mode_enabled()</span></code> everywhere.</p>
-</div>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../../sysadmin/detached-workflows.html"><span class="doc">Detached BIOMERO Workflows</span></a> for the complete enablement,
-session-timeout, recovery, verification, and troubleshooting guide.</p>
-<p><a class="reference internal" href="../detached-workflow-supervisor.html"><span class="doc">Detached Workflow Supervisor</span></a> for the launcher contract, claim and
-recovery semantics, concurrency behavior, and supported deployment
-topology.</p>
+<p>This file overrides OMERO’s own processor. When the OMERO base image is
+upgraded, compare it with the
+<a class="reference external" href="https://github.com/ome/omero-py/commits/master/src/omero/processor.py">upstream processor.py</a>
+and merge relevant changes while keeping the additions above.</p>
 </div>
 </section>
-</section>
-<section id="configuration-management">
-<h2>Configuration Management<a class="headerlink" href="#configuration-management" title="Permalink to this heading"></a></h2>
-<section id="slurm-configuration">
-<h3>Slurm Configuration<a class="headerlink" href="#slurm-configuration" title="Permalink to this heading"></a></h3>
-<p><strong>Base Configuration</strong> (<code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code>):</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">COPY</span><span class="w"> </span>biomeroworker/slurm-config.ini<span class="w"> </span>/etc/slurm-config.ini
-</pre></div>
-</div>
-<p>This file contains:</p>
-<p><strong>SSH Settings</strong>:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[SSH]</span>
-<span class="na">host</span><span class="o">=</span><span class="s">localslurm</span><span class="w">  </span><span class="c1"># SSH alias for cluster connection</span>
-</pre></div>
-</div>
-<p><strong>Slurm Paths</strong>:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[SLURM]</span>
-<span class="na">slurm_data_path</span><span class="o">=</span><span class="s">/data/my-scratch/data</span>
-<span class="na">slurm_images_path</span><span class="o">=</span><span class="s">/data/my-scratch/singularity_images/workflows</span>
-<span class="na">slurm_script_path</span><span class="o">=</span><span class="s">/data/my-scratch/slurm-scripts</span>
-</pre></div>
-</div>
-<p><strong>Workflow Models</strong>:</p>
-<ul class="simple">
-<li><p>Cellpose segmentation</p></li>
-<li><p>StarDist segmentation</p></li>
-<li><p>CellProfiler measurements</p></li>
-<li><p>Custom analysis workflows</p></li>
-</ul>
-<p><strong>Configuration Override</strong>:</p>
-<p>The web interface can mount a different configuration that overrides this base file:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># In docker-compose</span>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Permalink to this heading"></a></h2>
+<p>Compose mounts the shared <code class="docutils literal notranslate"><span class="pre">web/slurm-config.ini</span></code> into the worker and points
+<code class="docutils literal notranslate"><span class="pre">BIOMERO_SLURM_CONFIG_FILE</span></code> at it; OMERO.biomero’s admin form writes the same
+file:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">BIOMERO_SLURM_CONFIG_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${BIOMERO_CONFIG_LOCATION}/slurm-config.ini</span>
+<span class="w">  </span><span class="nt">SQLALCHEMY_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql+psycopg2://...@database-biomero:5432/...</span>
 <span class="nt">volumes</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"./slurm-config-override.ini:/etc/slurm-config.ini:ro"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"${SLURM_CONFIG_HOST_PATH:-./web/slurm-config.ini}:${BIOMERO_CONFIG_LOCATION}/slurm-config.ini:ro"</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><strong>Configuration Hierarchy</strong>:</p>
-<ol class="arabic simple">
-<li><p><strong>Base file</strong> (in container): Default workflows and settings</p></li>
-<li><p><strong>Override file</strong> (mounted): Admin customizations via web interface</p></li>
-<li><p><strong>Limitation</strong>: Override can modify/add but cannot delete base configurations</p></li>
-</ol>
-</div>
+<p>What each setting does is in <a class="reference internal" href="../../sysadmin/omero-biomero-admin.html"><span class="doc">OMERO.biomero Plugin Administration</span></a>; how
+the shared file and the legacy layered configuration behave is in
+<a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#analyzer-configuration-management"><span class="std std-ref">Configuration Management</span></a>. <code class="docutils literal notranslate"><span class="pre">SQLALCHEMY_URL</span></code> connects the
+workflow tracking database and takes precedence over the INI value.</p>
 </section>
-<section id="analytics-configuration">
-<h3>Analytics Configuration<a class="headerlink" href="#analytics-configuration" title="Permalink to this heading"></a></h3>
-<p><strong>BIOMERO 2.0 Analytics</strong> (from <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code>):</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[ANALYTICS]</span>
-<span class="na">track_workflows</span><span class="o">=</span><span class="s">True</span>
-<span class="na">enable_job_accounting</span><span class="o">=</span><span class="s">True</span>
-<span class="na">enable_job_progress</span><span class="o">=</span><span class="s">True</span>
-<span class="na">enable_workflow_analytics</span><span class="o">=</span><span class="s">True</span>
+<section id="developing-and-inspecting">
+<h2>Developing and inspecting<a class="headerlink" href="#developing-and-inspecting" title="Permalink to this heading"></a></h2>
+<p>During development you can upload a changed script through OMERO.web and run
+it without rebuilding. With detached workflows on (the demo default), the
+supervisor runs the workflow pipeline from the scripts installed in this
+image, so an uploaded <code class="docutils literal notranslate"><span class="pre">SLURM_Run_Workflow</span></code> only changes the launcher: rebuild
+the worker, or turn detached mode off, to test pipeline changes. A release
+installs the scripts from their tag. New
+workflows are added in the admin interface (<a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#adding-new-workflows"><span class="std std-ref">Adding New Workflows</span></a>); see
+<a class="reference internal" href="../workflow-development.html"><span class="doc">Adding Your Workflow to BIOMERO</span></a> for packaging them.</p>
+<p>Check the cluster connection and configuration from the container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>biomeroworker<span class="w"> </span>bash
+ssh<span class="w"> </span>localslurm<span class="w">   </span><span class="c1"># the [SSH] host alias from slurm-config.ini</span>
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from biomero import SlurmClient; print(SlurmClient.from_config().validate())"</span>
 </pre></div>
 </div>
-<p><strong>Database Connection</strong>:</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="c1"># Uses environment variable SQLALCHEMY_URL or container's PostgreSQL connection</span>
-<span class="na">sqlalchemy_url</span><span class="o">=</span><span class="s">postgresql+psycopg2://user:password@localhost:5432/biomero</span>
-</pre></div>
-</div>
-</section>
-</section>
-<section id="worker-startup-process">
-<h2>Worker Startup Process<a class="headerlink" href="#worker-startup-process" title="Permalink to this heading"></a></h2>
-<section id="configuration-generation">
-<h3>Configuration Generation<a class="headerlink" href="#configuration-generation" title="Permalink to this heading"></a></h3>
-<p>The startup script dynamically generates OMERO configuration:</p>
-<p><strong>Internal Worker</strong> (<code class="docutils literal notranslate"><span class="pre">99-run.sh</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># For workers in same Docker network</span>
-<span class="nv">MASTER_ADDR</span><span class="o">=</span><span class="k">$(</span>getent<span class="w"> </span>hosts<span class="w"> </span><span class="nv">$CONFIG_omero_master_host</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="se">\ </span><span class="w"> </span>-f1<span class="k">)</span>
-<span class="nv">WORKER_ADDR</span><span class="o">=</span><span class="k">$(</span>getent<span class="w"> </span>hosts<span class="w"> </span><span class="nv">$OMERO_WORKER_NAME</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="se">\ </span><span class="w"> </span>-f1<span class="k">)</span>
-</pre></div>
-</div>
-<p><strong>Worker Configuration</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>&gt;<span class="w"> </span>OMERO.server/etc/<span class="nv">$OMERO_WORKER_NAME</span>.cfg<span class="w"> </span><span class="s">&lt;&lt; EOF</span>
-<span class="s">IceGrid.Node.Endpoints=tcp -h $WORKER_ADDR -p $WORKER_PORT</span>
-<span class="s">IceGrid.Node.Name=$OMERO_WORKER_NAME</span>
-<span class="s">IceGrid.Node.Data=var/$OMERO_WORKER_NAME</span>
-<span class="s">Ice.StdOut=var/log/$OMERO_WORKER_NAME.out</span>
-<span class="s">EOF</span>
-</pre></div>
-</div>
-<p><strong>ICE Configuration</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sed<span class="w"> </span>-e<span class="w"> </span><span class="s2">"s/@omero.master.host@/</span><span class="nv">$MASTER_ADDR</span><span class="s2">/"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>OMERO.server/etc/templates/ice.config<span class="w"> </span>&gt;<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>OMERO.server/etc/ice.config
-</pre></div>
-</div>
-</section>
-</section>
-<section id="development-guidelines">
-<h2>Development Guidelines<a class="headerlink" href="#development-guidelines" title="Permalink to this heading"></a></h2>
-<section id="biomero-script-development">
-<h3>BIOMERO Script Development<a class="headerlink" href="#biomero-script-development" title="Permalink to this heading"></a></h3>
-<p><strong>Script Location</strong>: BIOMERO.scripts are installed on the <strong>OMERO server container</strong>, not the worker:</p>
-<ul class="simple">
-<li><p>Scripts live in: <code class="docutils literal notranslate"><span class="pre">/opt/omero/server/OMERO.server/lib/scripts/biomero/</span></code></p></li>
-<li><p>Worker executes scripts via OMERO.grid Processor-0 role</p></li>
-<li><p>Script changes require OMERO server container rebuild on release, but during development you can just upload them through web for on-the-fly testing!</p></li>
-</ul>
-<p><strong>Workflow Development</strong>:</p>
-<ol class="arabic simple">
-<li><p><strong>Create workflow</strong>: In separate repository (e.g., <a class="reference external" href="https://github.com/TorecLuik/W_NucleiSegmentation-Cellpose">W_NucleiSegmentation-Cellpose</a>)</p></li>
-<li><p><strong>Add to config</strong>: Update <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code> with new workflow</p></li>
-<li><p><strong>Test locally</strong>: Use development environment</p></li>
-<li><p><strong>Deploy</strong>: Release NL-BIOMERO with new workflow support via the config. Or just set it via admin in a live environment.</p></li>
-</ol>
-</section>
-<section id="ssh-key-management">
-<h3>SSH Key Management<a class="headerlink" href="#ssh-key-management" title="Permalink to this heading"></a></h3>
-<p><strong>Development Setup</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Generate SSH key for HPC access</span>
-ssh-keygen<span class="w"> </span>-t<span class="w"> </span>rsa<span class="w"> </span>-f<span class="w"> </span>~/.ssh/hpc_key
-<span class="c1"># Add public key to HPC cluster</span>
-<span class="c1"># Mount in development docker-compose</span>
-</pre></div>
-</div>
-<p><strong>Production Deployment</strong>:</p>
-<ul class="simple">
-<li><p><strong>Single SSH Key</strong>: One key per deployment</p></li>
-<li><p><strong>Single Slurm Account</strong>: One account per deployment</p></li>
-<li><p><strong>Security</strong>: Keys should be rotated regularly</p></li>
-<li><p><strong>Access Control</strong>: Limit SSH key to specific HPC resources</p></li>
-</ul>
-</section>
-<section id="configuration-testing">
-<h3>Configuration Testing<a class="headerlink" href="#configuration-testing" title="Permalink to this heading"></a></h3>
-<p><strong>Test Slurm Configuration</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Access worker container</span>
-docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>biomeroworker<span class="w"> </span>bash
-
-<span class="c1"># Test SSH connection</span>
-ssh<span class="w"> </span>localslurm<span class="w"> </span><span class="c1"># SSH alias for HPC cluster in config.ini</span>
-
-<span class="c1"># Test BIOMERO configuration</span>
-python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from biomero.slurm_client import SlurmClient; client = SlurmClient.from_config(); print(client.validate())"</span>
-</pre></div>
-</div>
-<p><strong>Test Analytics Database</strong>:</p>
-<p>Check database connection and initialize analytics (Option 1: direct configuration)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">biomero</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlurmClient</span>
-
-<span class="n">slurmClient</span> <span class="o">=</span> <span class="n">SlurmClient</span><span class="p">(</span><span class="n">track_workflows</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                          <span class="n">enable_job_accounting</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-                          <span class="n">enable_job_progress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                          <span class="n">enable_workflow_analytics</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">slurmClient</span><span class="o">.</span><span class="n">initialize_analytics_system</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Analytics system initialized'</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Option 2: From config file</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">biomero</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlurmClient</span>
-
-<span class="n">slurmClient</span> <span class="o">=</span> <span class="n">SlurmClient</span><span class="o">.</span><span class="n">from_config</span><span class="p">()</span>
-<span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span><span class="o">.</span><span class="n">notification_log</span><span class="o">.</span><span class="n">section_size</span> <span class="o">=</span> <span class="mi">100</span>
-</pre></div>
-</div>
-<p>Inspect workflow notifications</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
-
-<span class="n">notifications</span> <span class="o">=</span> <span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span><span class="o">.</span><span class="n">notification_log</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="mi">54</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">notifications</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">notifications</span><span class="p">)</span><span class="si">}</span><span class="s1"> workflow notifications'</span><span class="p">)</span>
-    <span class="p">[</span><span class="n">pprint</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">notifications</span><span class="p">]</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'No workflow notifications found'</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="eventsourcing">
-<h3>Eventsourcing<a class="headerlink" href="#eventsourcing" title="Permalink to this heading"></a></h3>
+<section id="workflow-tracking">
+<h3>Workflow tracking<a class="headerlink" href="#workflow-tracking" title="Permalink to this heading"></a></h3>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>🎥 <strong>Visual explanation · 1:26:</strong> <a class="reference internal" href="../../overview.html#video-provenance-while-working"><span class="std std-ref">See how immutable events provide live progress and later provenance</span></a>.</p>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">biomero</span><span class="w"> </span><span class="kn">import</span> <span class="n">WorkflowTracker</span>
+<p>BIOMERO records every workflow event in the tracking database. To inspect it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">biomero</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlurmClient</span><span class="p">,</span> <span class="n">WorkflowTracker</span>
 
-<span class="c1"># Process events from the start (use any leader name if desired)</span>
-<span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span><span class="o">.</span><span class="n">pull_and_process</span><span class="p">(</span>
-    <span class="n">leader_name</span><span class="o">=</span><span class="n">WorkflowTracker</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-    <span class="n">start</span><span class="o">=</span><span class="mi">1</span>
-<span class="p">)</span>
+<span class="n">slurmClient</span> <span class="o">=</span> <span class="n">SlurmClient</span><span class="o">.</span><span class="n">from_config</span><span class="p">()</span>
+<span class="n">tracker</span> <span class="o">=</span> <span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span>
+
+<span class="c1"># Read notifications (events) from the log</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">tracker</span><span class="o">.</span><span class="n">notification_log</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="n">pprint</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>
+
+<span class="c1"># Load one workflow aggregate by its UUID</span>
+<span class="n">tracker</span><span class="o">.</span><span class="n">repository</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'00000000-0000-0000-0000-000000000000'</span><span class="p">)</span>
+
+<span class="c1"># Replay events into the views from the start</span>
+<span class="n">tracker</span><span class="o">.</span><span class="n">pull_and_process</span><span class="p">(</span><span class="n">leader_name</span><span class="o">=</span><span class="n">WorkflowTracker</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>NotificationLog</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Read the first page of notifications</span>
-<span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span><span class="o">.</span><span class="n">notification_log</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Aggregate view</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load an aggregate by its UUID</span>
-<span class="n">slurmClient</span><span class="o">.</span><span class="n">workflowTracker</span><span class="o">.</span><span class="n">repository</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'00000000-0000-0000-0000-000000000000'</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>To rebuild the analytics views on an installation, run <strong>Slurm Init</strong> (see
+the Analytics Settings in <a class="reference internal" href="../../sysadmin/omero-biomero-admin.html"><span class="doc">OMERO.biomero Plugin Administration</span></a>).
+<code class="docutils literal notranslate"><span class="pre">SlurmClient.initialize_analytics_system(True)</span></code> drops all view tables and
+rebuilds only the listeners enabled on that client, so do not call it with
+listeners switched off on a live installation.</p>
 </section>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permalink to this heading"></a></h2>
-<section id="common-issues">
-<h3>Common Issues<a class="headerlink" href="#common-issues" title="Permalink to this heading"></a></h3>
-<p><strong>SSH Connection Failures</strong>:</p>
-<ul class="simple">
-<li><p>Check SSH key permissions (600 for private keys)</p></li>
-<li><p>Verify SSH key is added to HPC cluster</p></li>
-<li><p>Test SSH connection manually from container</p></li>
-</ul>
-<p><strong>Processor Role Issues</strong>:</p>
-<ul class="simple">
-<li><p>Verify grid role assignment in docker-compose</p></li>
-<li><p>Check OMERO.grid node status: <code class="docutils literal notranslate"><span class="pre">omero</span> <span class="pre">admin</span> <span class="pre">diagnostics</span></code></p></li>
-<li><p>Ensure only one detached supervisor is active for each BIOMERO tracking
-database (launcher claims keep two from running the same workflow, but
-metadata maintenance requests are not claimed)</p></li>
-</ul>
-<p><strong>BIOMERO Script Failures</strong>:</p>
-<ul class="simple">
-<li><p>Check script installation on OMERO server container</p></li>
-<li><p>Verify BIOMERO library version compatibility</p></li>
-<li><p>Review workflow configuration in <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code></p></li>
-</ul>
-<p><strong>Database Connection Issues</strong>:</p>
-<ul class="simple">
-<li><p>Verify PostgreSQL connection settings</p></li>
-<li><p>Check SQLALCHEMY_URL environment variable</p></li>
-<li><p>Ensure database schema is initialized</p></li>
-</ul>
-</section>
-<section id="performance-optimization">
-<h3>Performance Optimization<a class="headerlink" href="#performance-optimization" title="Permalink to this heading"></a></h3>
-<p><strong>Resource Allocation</strong>:</p>
-<ul class="simple">
-<li><p><strong>CPU</strong>: Processor-intensive role benefits from multiple cores</p></li>
-<li><p><strong>Memory</strong>: OME-ZARR export requires sufficient memory for large datasets</p></li>
-<li><p><strong>Storage</strong>: Temporary data storage for ZARR exports and Slurm imports</p></li>
-</ul>
-<p><strong>Network Optimization</strong>:</p>
-<ul class="simple">
-<li><p><strong>External Workers</strong>: Consider network latency to master</p></li>
-<li><p><strong>HPC Access</strong>: Optimize SSH connection pooling</p></li>
-<li><p><strong>Data Transfer</strong>: Monitor ZARR export/import performance</p></li>
-</ul>
-</section>
-</section>
-<section id="upgrade-considerations">
-<h2>Upgrade Considerations<a class="headerlink" href="#upgrade-considerations" title="Permalink to this heading"></a></h2>
-<section id="biomero-library-updates">
-<h3>BIOMERO Library Updates<a class="headerlink" href="#biomero-library-updates" title="Permalink to this heading"></a></h3>
-<p><strong>Version Management</strong>:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">ARG</span><span class="w"> </span>BIOMERO_VERSION
-<span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">biomero</span><span class="o">==</span><span class="si">${</span><span class="nv">BIOMERO_VERSION</span><span class="si">}</span>
-</pre></div>
-</div>
-<p><strong>Upgrade Process</strong>:</p>
-<ol class="arabic simple">
-<li><p><strong>Test new BIOMERO version</strong> in development</p></li>
-<li><p><strong>Update Dockerfile</strong> with new version</p></li>
-<li><p><strong>Rebuild container</strong> with updated dependencies</p></li>
-<li><p><strong>Validate workflows</strong> in staging environment</p></li>
-</ol>
-</section>
-<section id="processor-py-maintenance">
-<h3>Processor.py Maintenance<a class="headerlink" href="#processor-py-maintenance" title="Permalink to this heading"></a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p><strong>Critical Maintenance Task</strong>: The custom <code class="docutils literal notranslate"><span class="pre">processor.py</span></code> requires periodic review and merging with upstream changes.</p>
-</div>
-<p><strong>Maintenance Process</strong>:</p>
-<ol class="arabic simple">
-<li><p><strong>Monitor</strong> <a class="reference external" href="https://github.com/ome/omero-py/commits/master/src/omero/processor.py">OMERO processor.py updates</a></p></li>
-<li><p><strong>Review changes</strong> for compatibility and security fixes</p></li>
-<li><p><strong>Merge important updates</strong> while preserving the NL-BIOMERO extensions</p></li>
-<li><p><strong>Test thoroughly</strong> before deploying to production</p></li>
-</ol>
-<p><strong>Current Custom Features</strong>:</p>
-<ul class="simple">
-<li><p>HTTP_PROXY and HTTPS_PROXY forwarding to subprocesses</p></li>
-<li><p>Enhanced environment variable support for BIOMERO workflows</p></li>
-<li><p>Detached workflow supervision, restart recovery, and OMERO sub-script
-polling</p></li>
-</ul>
-</section>
+<p>SSH, Slurm and configuration problems are covered in
+<a class="reference internal" href="../../sysadmin/slurm-integration.html"><span class="doc">BIOMERO.analyzer SLURM Integration for NL-BIOMERO</span></a>. Specific to this container:</p>
+<dl class="simple">
+<dt><strong>Scripts do not run, or run on the wrong node</strong></dt><dd><p>Check the <code class="docutils literal notranslate"><span class="pre">nodedescriptors</span></code> above and the grid with
+<code class="docutils literal notranslate"><span class="pre">omero</span> <span class="pre">admin</span> <span class="pre">diagnostics</span></code>. Run one worker per tracking database
+(<a class="reference internal" href="../../sysadmin/detached-workflows.html"><span class="doc">Detached BIOMERO Workflows</span></a>).</p>
+</dd>
+<dt><strong>A script does not see an environment variable</strong></dt><dd><p>See <em>Environment forwarding</em> under <a class="reference internal" href="#custom-processor">Custom processor</a>.</p>
+</dd>
+<dt><strong>Script and library versions do not match</strong></dt><dd><p>The worker and the server must use the same <code class="docutils literal notranslate"><span class="pre">BIOMERO_SCRIPTS_VERSION</span></code>,
+and it must match <code class="docutils literal notranslate"><span class="pre">BIOMERO_VERSION</span></code>; rebuild both images after changing
+<code class="docutils literal notranslate"><span class="pre">.env</span></code>.</p>
+</dd>
+</dl>
 </section>
 <section id="related-documentation">
 <h2>Related Documentation<a class="headerlink" href="#related-documentation" title="Permalink to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="omeroserver.html"><span class="doc">OMERO Server Container</span></a> - Server container and script installation</p></li>
-<li><p><a class="reference internal" href="../architecture.html"><span class="doc">Architecture Overview</span></a> - Overall system architecture</p></li>
-<li><p><a class="reference internal" href="releases.html"><span class="doc">Container Releases</span></a> - Container release process</p></li>
-<li><p><a class="reference internal" href="analyzer-importer-integration.html"><span class="doc">Analyzer → Importer Integration</span></a> - Analyzer + Importer integration (technical)</p></li>
-<li><p><a class="reference external" href="../../sysadmin/analyzer-importer-admin.html">BIOMERO.analyzer + Importer Admin Guide</a> - Deployment guide</p></li>
-<li><p><a class="reference external" href="https://github.com/NL-BioImaging/biomero">BIOMERO Documentation</a></p></li>
-<li><p><a class="reference external" href="https://omero.readthedocs.io/en/stable/sysadmins/grid.html">OMERO.grid Documentation</a></p></li>
-<li><p><a class="reference external" href="https://slurm.schedmd.com/documentation.html">Slurm Documentation</a></p></li>
-</ul>
-</section>
-<section id="external-resources">
-<h2>External Resources<a class="headerlink" href="#external-resources" title="Permalink to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference external" href="https://github.com/NL-BioImaging/biomero-scripts">BIOMERO Scripts Repository</a></p></li>
-<li><p><a class="reference external" href="https://github.com/TorecLuik/W_NucleiSegmentation-Cellpose">Example Workflow: Cellpose</a></p></li>
-<li><p><a class="reference external" href="https://github.com/glencoesoftware/bioformats2raw">bioformats2raw Documentation</a></p></li>
-<li><p><a class="reference external" href="https://github.com/ome/omero-cli-zarr">OMERO CLI ZARR Plugin</a></p></li>
+<li><p><a class="reference internal" href="omeroserver.html"><span class="doc">OMERO Server Container</span></a> - Server container</p></li>
+<li><p><a class="reference internal" href="analyzer-importer-integration.html"><span class="doc">Analyzer → Importer Integration</span></a> - Analyzer + Importer integration</p></li>
+<li><p><a class="reference internal" href="../../sysadmin/analyzer-importer-admin.html"><span class="doc">BIOMERO.analyzer + BIOMERO.importer Integration</span></a> - Analyzer + Importer setup</p></li>
+<li><p><a class="reference external" href="https://nl-bioimaging.github.io/biomero/">BIOMERO documentation</a></p></li>
+<li><p><a class="reference external" href="https://omero.readthedocs.io/en/stable/sysadmins/grid.html">OMERO.grid documentation</a></p></li>
 </ul>
 </section>
 </section>

@@ -18,7 +18,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Container Releases" href="releases.html" />
+    <link rel="next" title="Getting Started" href="../../user/getting-started.html" />
     <link rel="prev" title="BIOMERO.importer Container" href="biomero-importer.html" /> 
 </head>
 
@@ -296,9 +296,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#session-and-timeout-settings">Session and timeout settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#operational-behavior">Operational behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#see-also">See also</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../sysadmin/resumable-uploader.html">Resumable Web Uploader</a><ul>
@@ -314,7 +314,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#deployment-options">Deployment Options</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#uploader-data-flow">Uploader Data Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#upload-hangs-or-resets">Upload Hangs or Resets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/resumable-uploader.html#import-not-triggered">Import Not Triggered</a></li>
@@ -410,6 +409,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/backup-restore.html#help">Help</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysadmin/backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../sysadmin/metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -578,78 +578,32 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="omeroweb.html">OMERO Web Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development-workflow">Development Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#development-mode">Development Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#omero-biomero-plugin-development">OMERO.biomero Plugin Development</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#key-installed-plugins">Key Installed Plugins</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#core-omero-plugins">Core OMERO Plugins</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#supporting-libraries">Supporting Libraries</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#custom-interface-modifications">Custom Interface Modifications</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#dockerfile-key-sections">Dockerfile Key Sections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#starting-development">Starting Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#making-changes">Making Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#customizing-login-page-with-volume-mounts">Customizing Login Page with Volume Mounts</a></li>
-<li class="toctree-l4"><a class="reference internal" href="omeroweb.html#testing">Testing</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#template-changes">Template changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#development">Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omeroweb.html#resumable-uploader-data-flow">Resumable Uploader Data Flow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="omeroweb.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="biomeroworker.html">BIOMERO Worker Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#container-customizations">Container Customizations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#ssh-integration">SSH Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#database-integration">Database Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#data-export-pipeline">Data Export Pipeline</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#biomero-library-integration">BIOMERO Library Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#custom-processor-implementation">Custom Processor Implementation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#detached-workflow-execution">Detached Workflow Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#how-a-workflow-s-data-travels">How a workflow’s data travels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#custom-processor">Custom processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#developing-and-inspecting">Developing and inspecting</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#workflow-tracking">Workflow tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#configuration-management">Configuration Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#slurm-configuration">Slurm Configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#analytics-configuration">Analytics Configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#worker-startup-process">Worker Startup Process</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#configuration-generation">Configuration Generation</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#biomero-script-development">BIOMERO Script Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#ssh-key-management">SSH Key Management</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#configuration-testing">Configuration Testing</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#eventsourcing">Eventsourcing</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#performance-optimization">Performance Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#upgrade-considerations">Upgrade Considerations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#biomero-library-updates">BIOMERO Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="biomeroworker.html#processor-py-maintenance">Processor.py Maintenance</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#related-documentation">Related Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="biomeroworker.html#external-resources">External Resources</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="database.html">Database Containers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="database.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#key-components">Key Components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#schema-customization">Schema customization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="database.html#migration">Migration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#performance-tuning">Performance tuning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="database.html#backup-automation">Backup automation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="database.html#backup-and-version-upgrades">Backup and version upgrades</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#accessing-postgresql">Accessing PostgreSQL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="database.html#related-documentation">Related Documentation</a></li>
 </ul>
@@ -663,14 +617,6 @@
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#editing-dashboards">Editing dashboards</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#adding-a-new-dashboard">Adding a new dashboard</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metabase.html#browse-attached-databases">Browse attached databases</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#managing-database-connections">Managing database connections</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#user-account-and-password">User account and password</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#versioning-and-migration">Versioning and migration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#upgrading-metabase-dashboards">Upgrading Metabase Dashboards</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="metabase.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="metabase.html#common-issues-and-solutions">Common Issues and Solutions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="metabase.html#related-documentation">Related Documentation</a></li>
@@ -694,75 +640,13 @@
 <li class="toctree-l3"><a class="reference internal" href="#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#how-it-works">How it works</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#script-selection">Script selection</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#permanent-storage-layout">Permanent storage layout</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#group-base-path-resolution">Group base path resolution</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#permission-requirements">Permission requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#result-folder-and-group-path">Result folder and group path</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#upload-order-and-in-place-import">Upload order and in-place import</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#progress-tracking">Progress tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#infrastructure-requirements">Infrastructure requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#shared-storage-mount">Shared storage mount</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#environment-variables-for-biomeroworker">Environment variables for biomeroworker</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#volume-mounts-for-biomeroworker">Volume mounts for biomeroworker</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#docker-compose-changes">Docker Compose changes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#non-docker-deployments">Non-Docker deployments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#results-end-up-on-omero-server-storage-instead-of-remote-storage">Results end up on OMERO server storage instead of remote storage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#upload-order-created-but-import-never-completes">Upload order created but import never completes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#files-not-found-at-expected-path">Files not found at expected path</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#permissionerror-writing-to-analyzed-folder">PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#import-polling-times-out">Import polling times out</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">Configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#related-documentation">Related documentation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="releases.html">Container Releases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#release-overview">Release Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#release-workflow">Release Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#container-build-automation">Container Build Automation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#typical-release-process">Typical Release Process</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#versioning-guidelines">Versioning Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#semantic-versioning">Semantic Versioning</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#pre-release-versions">Pre-release Versions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-examples">Release Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#dependency-management">Dependency Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#library-updates">Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#example-dependency-update">Example Dependency Update</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#omero-adi-submodule">OMERO ADI Submodule</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#special-handling">Special Handling</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#docker-hub-management">Docker Hub Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#container-registry">Container Registry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#repository-management">Repository Management</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#communication-announcements">Communication &amp; Announcements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-communication">Release Communication</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-notes-template">Release Notes Template</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#troubleshooting-releases">Troubleshooting Releases</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#emergency-releases">Emergency Releases</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#best-practices">Best Practices</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-checklist">Release Checklist</a></li>
-<li class="toctree-l4"><a class="reference internal" href="releases.html#release-quality">Release Quality</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="releases.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 </ul>
@@ -835,8 +719,8 @@
 <h1>Analyzer → Importer Integration<a class="headerlink" href="#analyzer-importer-integration" title="Permalink to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This integration is available from <strong>BIOMERO v2.3.0</strong> / <strong>NL-BIOMERO v1.3.0</strong> onward and requires
-<code class="docutils literal notranslate"><span class="pre">IMPORTER_ENABLED=true</span></code> in your deployment.</p>
+<p>This page explains how the integration works. To enable and configure it,
+see <a class="reference internal" href="../../sysadmin/analyzer-importer-admin.html"><span class="doc">BIOMERO.analyzer + BIOMERO.importer Integration</span></a>.</p>
 </div>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Permalink to this heading"></a></h2>
@@ -858,11 +742,11 @@ the original zip, metadata CSV, and SLURM log file, for full traceability.</p></
 </ol>
 <p>This makes analysis results a first-class citizen of the same storage and permission model as incoming
 research data, and avoids a split between “imported data” and “analysis results”.</p>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/flow_diagram_ADI_import.png"><img alt="Analyzer result import flow via BIOMERO.importer" src="../../_images/flow_diagram_ADI_import.png" style="width: 80%;" /></a>
 <figcaption>
 <p><span class="caption-text">Analysis results are moved to remote (importer) storage and then imported in-place by
-BIOMERO.importer, using the same pipeline as manual imports.</span><a class="headerlink" href="#id2" title="Permalink to this image"></a></p>
+BIOMERO.importer, using the same pipeline as manual imports.</span><a class="headerlink" href="#id1" title="Permalink to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -879,49 +763,15 @@ BIOMERO.importer, using the same pipeline as manual imports.</span><a class="hea
 biomeroworker reads the env-var at runtime and passes the correct script name to the workflow
 orchestrator.</p>
 </section>
-<section id="permanent-storage-layout">
-<h3>Permanent storage layout<a class="headerlink" href="#permanent-storage-layout" title="Permalink to this heading"></a></h3>
-<p>Results are written to the shared drive under the group’s subfolder:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;group_base_path&gt;/
-└── .analyzed/
-    └── &lt;workflow-uuid&gt;/
-        └── &lt;YYYYMMDD_HHMMSS&gt;/
-            ├── result_image.zarr/        # result images (or .tiff) and other outputs,
-            ├── measurements.csv          #   as the workflow wrote them to data/out
-            ├── metadata.csv              # workflow provenance, beside the images
-            ├── &lt;job_id&gt;_out.zip          # results archive; removed after the import
-            │                             #   unless it was attached to OMERO
-            └── omero-&lt;job_id&gt;.log        # SLURM job log
-</pre></div>
-</div>
-<p>The <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> hidden directory distinguishes archived analysis results from raw incoming data.
-Each workflow run gets its own <code class="docutils literal notranslate"><span class="pre">&lt;workflow-uuid&gt;/&lt;timestamp&gt;</span></code> directory, making multiple imports from
-the same workflow safe.</p>
-</section>
-<section id="group-base-path-resolution">
-<h3>Group base path resolution<a class="headerlink" href="#group-base-path-resolution" title="Permalink to this heading"></a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">&lt;group_base_path&gt;</span></code> is resolved in order:</p>
-<ol class="arabic simple">
-<li><p><strong>Explicit group mapping</strong> in <code class="docutils literal notranslate"><span class="pre">biomero-config.json</span></code> (same mappings used by the OMERO.biomero UI).
-If the user’s OMERO group has a configured folder mapping, that folder is used.</p></li>
-<li><p><strong>Fallback</strong>: <code class="docutils literal notranslate"><span class="pre">&lt;base_dir&gt;/&lt;group_name&gt;</span></code> where <code class="docutils literal notranslate"><span class="pre">base_dir</span></code> comes from the importer’s
-<code class="docutils literal notranslate"><span class="pre">settings.yml</span></code>.  For example, group <code class="docutils literal notranslate"><span class="pre">system</span></code> with no explicit mapping → <code class="docutils literal notranslate"><span class="pre">/data/system/</span></code>.</p></li>
-</ol>
-<p>The group is taken from the OMERO user’s <strong>active group at the time they launched the analysis
-workflow</strong>.  This means results always land in the group’s designated storage area.</p>
-</section>
-<section id="permission-requirements">
-<span id="id1"></span><h3>Permission requirements<a class="headerlink" href="#permission-requirements" title="Permalink to this heading"></a></h3>
-<p>The BIOMERO worker process (running inside the <code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code> container) must have <strong>write
-permission</strong> on the group folder in the mounted storage:</p>
-<ul class="simple">
-<li><p>If explicit mappings are configured, write permission is required on the mapped path.</p></li>
-<li><p>If no mapping exists, write permission is required to <strong>create the group-named subfolder</strong> under
-<code class="docutils literal notranslate"><span class="pre">base_dir</span></code>.  For example, if <code class="docutils literal notranslate"><span class="pre">base_dir=/data</span></code> and a user in group <code class="docutils literal notranslate"><span class="pre">team-a</span></code> runs their first
-workflow, the worker needs to be able to create <code class="docutils literal notranslate"><span class="pre">/data/team-a/</span></code>.</p></li>
-</ul>
-<p>The default setup in NL-BIOMERO runs the biomeroworker as the <code class="docutils literal notranslate"><span class="pre">omero-server</span></code> user.  Ensure this user
-(or its UID, typically <code class="docutils literal notranslate"><span class="pre">999</span></code>) has write access to the relevant directories on the host/NAS.</p>
+<section id="result-folder-and-group-path">
+<h3>Result folder and group path<a class="headerlink" href="#result-folder-and-group-path" title="Permalink to this heading"></a></h3>
+<p>The worker writes each run’s results to its own
+<code class="docutils literal notranslate"><span class="pre">.analyzed/&lt;workflow-uuid&gt;/&lt;timestamp&gt;/</span></code> folder under the base path of the
+user’s active OMERO group. The hidden <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> directory keeps archived
+analysis results apart from raw incoming data, and the per-run folder makes
+repeated imports from the same workflow safe. The folder layout, how the group
+base path is resolved and the permissions the worker needs are in the
+<a class="reference internal" href="../../sysadmin/analyzer-importer-admin.html#analyzed-result-folder"><span class="std std-ref">administration guide</span></a>.</p>
 </section>
 <section id="upload-order-and-in-place-import">
 <h3>Upload order and in-place import<a class="headerlink" href="#upload-order-and-in-place-import" title="Permalink to this heading"></a></h3>
@@ -948,201 +798,11 @@ OMERO.biomero web interface:</p>
 </ul>
 </section>
 </section>
-<section id="infrastructure-requirements">
-<h2>Infrastructure requirements<a class="headerlink" href="#infrastructure-requirements" title="Permalink to this heading"></a></h2>
-<section id="shared-storage-mount">
-<h3>Shared storage mount<a class="headerlink" href="#shared-storage-mount" title="Permalink to this heading"></a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code>, the <code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code>, and the <code class="docutils literal notranslate"><span class="pre">omeroserver</span></code> containers all need to mount
-the <strong>same remote storage volume at the same path</strong>:</p>
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Container</p></th>
-<th class="head"><p>Purpose</p></th>
-<th class="head"><p>Mount</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code></p></td>
-<td><p>Write analysis results to <code class="docutils literal notranslate"><span class="pre">.analyzed/</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">./web/L-Drive:/data</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code></p></td>
-<td><p>Read files, perform in-place import</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">./web/L-Drive:/data</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">omeroserver</span></code></p></td>
-<td><p>Resolve symlinks from in-place import</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">./web/L-Drive:/data</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<p>The path must be identical in all three containers.  If using a NAS/NFS mount on the host, bind-mount
-the same host path into each container.</p>
-</section>
-<section id="environment-variables-for-biomeroworker">
-<h3>Environment variables for biomeroworker<a class="headerlink" href="#environment-variables-for-biomeroworker" title="Permalink to this heading"></a></h3>
-<p>The following env-vars must be set on the biomeroworker (in addition to the standard BIOMERO ones):</p>
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 55%" />
-<col style="width: 10%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Variable</p></th>
-<th class="head"><p>Purpose</p></th>
-<th class="head"><p>Required</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IMPORTER_ENABLED</span></code></p></td>
-<td><p>Switches the import script to <code class="docutils literal notranslate"><span class="pre">SLURM_Import_Results.py</span></code></p></td>
-<td><p>Yes</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">INGEST_TRACKING_DB_URL</span></code></p></td>
-<td><p>PostgreSQL URL for the importer tracking database (same DB as BIOMERO.importer)</p></td>
-<td><p>Yes</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SQLALCHEMY_URL</span></code></p></td>
-<td><p>PostgreSQL URL for BIOMERO event-sourcing (workflow tracking)</p></td>
-<td><p>Yes (existing)</p></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="volume-mounts-for-biomeroworker">
-<h3>Volume mounts for biomeroworker<a class="headerlink" href="#volume-mounts-for-biomeroworker" title="Permalink to this heading"></a></h3>
-<p>Two additional volume mounts are required so the worker can read the importer configuration
-and the group-mapping JSON:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">volumes</span><span class="p">:</span>
-<span class="w">  </span><span class="c1"># ... existing mounts ...</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"./config/biomero-importer:/opt/omero/server/config-importer:ro"</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"./web/biomero-config.json:/opt/omero/server/biomero-config.json:ro"</span>
-</pre></div>
-</div>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">config/biomero-importer</span></code> — contains <code class="docutils literal notranslate"><span class="pre">settings.yml</span></code> for BIOMERO.importer (same directory
-mounted into the <code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code> container).  The worker reads <code class="docutils literal notranslate"><span class="pre">base_dir</span></code> from this file.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">web/biomero-config.json</span></code> — contains group-folder mappings used by OMERO.biomero.  The worker
-uses these to resolve the correct destination path for each group.</p></li>
-</ul>
-</section>
-</section>
-<section id="docker-compose-changes">
-<h2>Docker Compose changes<a class="headerlink" href="#docker-compose-changes" title="Permalink to this heading"></a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code> service in <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code> now looks like:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">biomeroworker</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">build</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./</span>
-<span class="w">    </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./biomeroworker/Dockerfile</span>
-<span class="w">    </span><span class="nt">args</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">BIOMERO_VERSION</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${BIOMERO_VERSION}</span>
-<span class="w">      </span><span class="nt">BIOMERO_IMPORTER_VERSION</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${BIOMERO_IMPORTER_VERSION}</span><span class="w">   </span><span class="c1"># new</span>
-<span class="w">  </span><span class="nt">environment</span><span class="p">:</span>
-<span class="w">    </span><span class="c1"># ... existing ...</span>
-<span class="w">    </span><span class="nt">INGEST_TRACKING_DB_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql+psycopg2://${BIOMERO_POSTGRES_USER}:${BIOMERO_POSTGRES_PASSWORD}@database-biomero:5432/${BIOMERO_POSTGRES_DB}</span><span class="w">   </span><span class="c1"># new</span>
-<span class="w">    </span><span class="nt">IMPORTER_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${IMPORTER_ENABLED}</span>
-<span class="w">  </span><span class="nt">volumes</span><span class="p">:</span>
-<span class="w">    </span><span class="c1"># ... existing ...</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"./config/biomero-importer:/opt/omero/server/config-importer:ro"</span><span class="w">   </span><span class="c1"># new</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"./web/biomero-config.json:/opt/omero/server/biomero-config.json:ro"</span><span class="w">   </span><span class="c1"># new</span>
-</pre></div>
-</div>
-<p>The Dockerfile itself installs <code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code> (Python library, not the service) as a separate
-layer so that it is available to the worker’s script execution environment:</p>
-<div class="highlight-dockerfile notranslate"><div class="highlight"><pre><span></span><span class="k">RUN</span><span class="w"> </span><span class="nv">$VIRTUAL_ENV</span>/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--ignore-requires-python<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>biomero-importer<span class="o">==</span><span class="si">${</span><span class="nv">BIOMERO_IMPORTER_VERSION</span><span class="si">}</span>
-</pre></div>
-</div>
-</section>
-<section id="non-docker-deployments">
-<h2>Non-Docker deployments<a class="headerlink" href="#non-docker-deployments" title="Permalink to this heading"></a></h2>
-<p>If you are not using the NL-BIOMERO Docker Compose stack, you need to replicate the same setup
-manually on the BIOMERO worker host:</p>
-<ol class="arabic">
-<li><p><strong>Install biomero-importer Python library</strong> in the same virtual environment as <code class="docutils literal notranslate"><span class="pre">biomero</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>biomero-importer<span class="o">==</span>&lt;version&gt;
-</pre></div>
-</div>
-</li>
-<li><p><strong>Set environment variables</strong> before starting the OMERO processor:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">IMPORTER_ENABLED</span><span class="o">=</span><span class="nb">true</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">INGEST_TRACKING_DB_URL</span><span class="o">=</span>postgresql+psycopg2://user:pass@db-host:5432/biomero
-</pre></div>
-</div>
-</li>
-<li><p><strong>Mount / configure file-system access</strong> so the worker process can write to the same storage
-location that BIOMERO.importer monitors.</p></li>
-<li><p><strong>Place configuration files</strong> at the paths the script expects:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">settings.yml</span></code> → <code class="docutils literal notranslate"><span class="pre">/opt/omero/server/config-importer/settings.yml</span></code>
-(or set <code class="docutils literal notranslate"><span class="pre">IMPORTER_CONFIG_PATH</span></code> if you customise this)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">biomero-config.json</span></code> → <code class="docutils literal notranslate"><span class="pre">/opt/omero/server/biomero-config.json</span></code></p></li>
-</ul>
-</li>
-<li><p><strong>Permissions</strong>: ensure the worker process UID has write access to the group folders as described
-in <a class="reference internal" href="#id1">Permission requirements</a> above.</p></li>
-</ol>
-</section>
-<section id="troubleshooting">
-<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permalink to this heading"></a></h2>
-<section id="results-end-up-on-omero-server-storage-instead-of-remote-storage">
-<h3>Results end up on OMERO server storage instead of remote storage<a class="headerlink" href="#results-end-up-on-omero-server-storage-instead-of-remote-storage" title="Permalink to this heading"></a></h3>
-<ul>
-<li><p>Check that <code class="docutils literal notranslate"><span class="pre">IMPORTER_ENABLED=true</span></code> is set on the biomeroworker container/process (not just on
-omeroweb or biomero-importer).</p></li>
-<li><p>Verify the biomero-importer Python library is installed in the worker’s virtual environment:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker-compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>biomeroworker<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>/opt/omero/server/venv3/bin/python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import biomero_importer; print('ok')"</span>
-</pre></div>
-</div>
-</li>
-</ul>
-</section>
-<section id="upload-order-created-but-import-never-completes">
-<h3>Upload order created but import never completes<a class="headerlink" href="#upload-order-created-but-import-never-completes" title="Permalink to this heading"></a></h3>
-<ul>
-<li><p>Confirm biomero-importer container is running and healthy.</p></li>
-<li><p>Check that the <code class="docutils literal notranslate"><span class="pre">INGEST_TRACKING_DB_URL</span></code> on both the biomeroworker and the biomero-importer
-service point to the <strong>same</strong> database.</p></li>
-<li><p>Check biomero-importer logs for errors:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker-compose<span class="w"> </span>logs<span class="w"> </span>biomero-importer
-</pre></div>
-</div>
-</li>
-</ul>
-</section>
-<section id="files-not-found-at-expected-path">
-<h3>Files not found at expected path<a class="headerlink" href="#files-not-found-at-expected-path" title="Permalink to this heading"></a></h3>
-<ul class="simple">
-<li><p>Confirm all three containers (biomeroworker, biomero-importer, omeroserver) mount the storage at
-the <strong>same path</strong> (<code class="docutils literal notranslate"><span class="pre">/data</span></code> by default); a mismatch will cause “file not found” errors at import
-time.</p></li>
-<li><p>Check that the group-folder mapping in <code class="docutils literal notranslate"><span class="pre">biomero-config.json</span></code> points to a path that exists under
-the mounted storage root.</p></li>
-</ul>
-</section>
-<section id="permissionerror-writing-to-analyzed-folder">
-<h3>PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder<a class="headerlink" href="#permissionerror-writing-to-analyzed-folder" title="Permalink to this heading"></a></h3>
-<ul class="simple">
-<li><p>Verify the worker process UID has write access to the group base path on the host storage.</p></li>
-<li><p>For new groups (first workflow run), the worker also needs permission to <strong>create</strong> the group
-subfolder under <code class="docutils literal notranslate"><span class="pre">base_dir</span></code> if it does not exist yet.</p></li>
-</ul>
-</section>
-<section id="import-polling-times-out">
-<h3>Import polling times out<a class="headerlink" href="#import-polling-times-out" title="Permalink to this heading"></a></h3>
-<ul class="simple">
-<li><p>The default timeout is 3600 seconds (1 hour).  For very large datasets the importer may take longer.</p></li>
-<li><p>This timeout can be adjusted; please open an issue or customise <code class="docutils literal notranslate"><span class="pre">SLURM_Import_Results.py</span></code> for your
-site.</p></li>
-</ul>
-</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Permalink to this heading"></a></h2>
+<p>Enabling the integration, the shared storage mount, the worker’s environment
+variables and volume mounts, non-Docker deployments and troubleshooting are
+described in <a class="reference internal" href="../../sysadmin/analyzer-importer-admin.html"><span class="doc">BIOMERO.analyzer + BIOMERO.importer Integration</span></a>.</p>
 </section>
 <section id="related-documentation">
 <h2>Related documentation<a class="headerlink" href="#related-documentation" title="Permalink to this heading"></a></h2>
@@ -1161,7 +821,7 @@ site.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="biomero-importer.html" class="btn btn-neutral float-left" title="BIOMERO.importer Container" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="releases.html" class="btn btn-neutral float-right" title="Container Releases" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../../user/getting-started.html" class="btn btn-neutral float-right" title="Getting Started" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

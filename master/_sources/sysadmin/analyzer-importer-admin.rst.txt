@@ -21,7 +21,7 @@ analysis results land on your managed **remote storage** rather than on OMERO se
    * With the flag disabled, analysis uses classic Get Results rather than this
      importer path. Disabling it does not migrate existing results.
 
-For full technical detail see :doc:`../developer/containers/analyzer-importer-integration`.
+For how the integration works, see :doc:`../developer/containers/analyzer-importer-integration`.
 
 Overview
 --------
@@ -131,6 +131,8 @@ The three containers below must all mount the same storage at the **same contain
    For a custom folder with ``BIOMERO_SHALLOW_ZARR=true``, also set the same value
    on ``biomeroworker`` so generated canonical Zarrs use that folder. No worker
    setting is needed when shallow-Zarr is disabled.
+
+.. _analyzed-result-folder:
 
 Result folder structure
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -283,6 +285,10 @@ OMERO images not created after import succeeds
   The shared storage must be mounted at the **same path** in all three containers.  Check that
   the paths in docker-compose are consistent.
 
+Import polling times out
+  The worker waits up to 24 hours for each import order. If an import takes
+  longer, check the importer logs; the limit is fixed in ``SLURM_Import_Results.py``.
+
 Related documentation
 ---------------------
 
@@ -291,4 +297,4 @@ Related documentation
 * :doc:`../developer/containers/biomero-importer` — BIOMERO.importer container reference
 * :doc:`../developer/containers/biomeroworker` — biomeroworker container reference
 * :doc:`omero-biomero-admin` — Zarr workflow type configuration in the Analyzer Admin UI
-* :doc:`../developer/biomero-shallow-zarr` — experimental shallow Zarr storage
+* :doc:`../developer/biomero-shallow-zarr` — how shallow results are stored

@@ -13,7 +13,7 @@ Clone the repository and set up your development environment:
 
 .. code-block:: bash
 
-   git clone --recurse-submodules https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO.git
+   git clone --recurse-submodules https://github.com/NL-BioImaging/NL-BIOMERO.git
    cd NL-BIOMERO
 
    # Setup environment
@@ -85,7 +85,7 @@ pipelines, monitoring, and workflow-development model.
 Deployment Documentation
 ------------------------
 
-* :doc:`../sysadmin/development-setup` for a detailed development environment
+* :doc:`../sysadmin/development-setup` for a local demo setup without frontend development
 * :doc:`../sysadmin/deployment` for production deployment
 * :doc:`../sysadmin/linux-deployment` for Linux-specific deployment guidance
 * `Repository README <https://github.com/NL-BioImaging/NL-BIOMERO>`_ for the

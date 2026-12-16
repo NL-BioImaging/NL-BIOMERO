@@ -296,9 +296,9 @@
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#session-and-timeout-settings">Session and timeout settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#operational-behavior">Operational behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#see-also">See also</a></li>
-<li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Resumable Web Uploader</a><ul>
@@ -314,7 +314,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#deployment-options">Deployment Options</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#uploader-data-flow">Uploader Data Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#upload-hangs-or-resets">Upload Hangs or Resets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#import-not-triggered">Import Not Triggered</a></li>
@@ -410,6 +409,7 @@
 <li class="toctree-l3"><a class="reference internal" href="backup-restore.html#help">Help</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -578,78 +578,32 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/omeroweb.html">OMERO Web Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development-workflow">Development Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#development-mode">Development Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#omero-biomero-plugin-development">OMERO.biomero Plugin Development</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#key-installed-plugins">Key Installed Plugins</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#core-omero-plugins">Core OMERO Plugins</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#supporting-libraries">Supporting Libraries</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#custom-interface-modifications">Custom Interface Modifications</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#dockerfile-key-sections">Dockerfile Key Sections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#starting-development">Starting Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#making-changes">Making Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#customizing-login-page-with-volume-mounts">Customizing Login Page with Volume Mounts</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#testing">Testing</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#template-changes">Template changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development">Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#resumable-uploader-data-flow">Resumable Uploader Data Flow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/biomeroworker.html">BIOMERO Worker Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#container-customizations">Container Customizations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#ssh-integration">SSH Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#database-integration">Database Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#data-export-pipeline">Data Export Pipeline</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-library-integration">BIOMERO Library Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#custom-processor-implementation">Custom Processor Implementation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#detached-workflow-execution">Detached Workflow Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#how-a-workflow-s-data-travels">How a workflow’s data travels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#custom-processor">Custom processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#developing-and-inspecting">Developing and inspecting</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#workflow-tracking">Workflow tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-management">Configuration Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#slurm-configuration">Slurm Configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#analytics-configuration">Analytics Configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#worker-startup-process">Worker Startup Process</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-generation">Configuration Generation</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-script-development">BIOMERO Script Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#ssh-key-management">SSH Key Management</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-testing">Configuration Testing</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#eventsourcing">Eventsourcing</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#performance-optimization">Performance Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#upgrade-considerations">Upgrade Considerations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-library-updates">BIOMERO Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#processor-py-maintenance">Processor.py Maintenance</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#related-documentation">Related Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#external-resources">External Resources</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/database.html">Database Containers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#key-components">Key Components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#schema-customization">Schema customization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#migration">Migration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#performance-tuning">Performance tuning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#backup-automation">Backup automation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#backup-and-version-upgrades">Backup and version upgrades</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#accessing-postgresql">Accessing PostgreSQL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#related-documentation">Related Documentation</a></li>
 </ul>
@@ -663,14 +617,6 @@
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#editing-dashboards">Editing dashboards</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#adding-a-new-dashboard">Adding a new dashboard</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#browse-attached-databases">Browse attached databases</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#managing-database-connections">Managing database connections</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#user-account-and-password">User account and password</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#versioning-and-migration">Versioning and migration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#upgrading-metabase-dashboards">Upgrading Metabase Dashboards</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/metabase.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#common-issues-and-solutions">Common Issues and Solutions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/metabase.html#related-documentation">Related Documentation</a></li>
@@ -694,75 +640,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#how-it-works">How it works</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#script-selection">Script selection</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permanent-storage-layout">Permanent storage layout</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#group-base-path-resolution">Group base path resolution</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permission-requirements">Permission requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#result-folder-and-group-path">Result folder and group path</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#upload-order-and-in-place-import">Upload order and in-place import</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#progress-tracking">Progress tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#infrastructure-requirements">Infrastructure requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#shared-storage-mount">Shared storage mount</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#environment-variables-for-biomeroworker">Environment variables for biomeroworker</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#volume-mounts-for-biomeroworker">Volume mounts for biomeroworker</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#docker-compose-changes">Docker Compose changes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#non-docker-deployments">Non-Docker deployments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#results-end-up-on-omero-server-storage-instead-of-remote-storage">Results end up on OMERO server storage instead of remote storage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#upload-order-created-but-import-never-completes">Upload order created but import never completes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#files-not-found-at-expected-path">Files not found at expected path</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permissionerror-writing-to-analyzed-folder">PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#import-polling-times-out">Import polling times out</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#configuration">Configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#related-documentation">Related documentation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../developer/containers/releases.html">Container Releases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#release-overview">Release Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#release-workflow">Release Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#container-build-automation">Container Build Automation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#typical-release-process">Typical Release Process</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#versioning-guidelines">Versioning Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#semantic-versioning">Semantic Versioning</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#pre-release-versions">Pre-release Versions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-examples">Release Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#dependency-management">Dependency Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#library-updates">Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#example-dependency-update">Example Dependency Update</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#omero-adi-submodule">OMERO ADI Submodule</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#special-handling">Special Handling</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#docker-hub-management">Docker Hub Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#container-registry">Container Registry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#repository-management">Repository Management</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#communication-announcements">Communication &amp; Announcements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-communication">Release Communication</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-notes-template">Release Notes Template</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#troubleshooting-releases">Troubleshooting Releases</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#emergency-releases">Emergency Releases</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#best-practices">Best Practices</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-checklist">Release Checklist</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-quality">Release Quality</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 </ul>
@@ -870,19 +754,13 @@ datasets should use the in-place importer instead.</p></li>
 <h2>Administrative Configuration<a class="headerlink" href="#administrative-configuration" title="Permalink to this heading"></a></h2>
 <section id="uploader-settings">
 <h3>Uploader Settings<a class="headerlink" href="#uploader-settings" title="Permalink to this heading"></a></h3>
-<p>The web uploader can be configured via the <strong>Import -&gt; Admin</strong> tab under the <strong>General Settings</strong> section. These options are saved in the JSON configuration file (configured via the <code class="docutils literal notranslate"><span class="pre">OMERO_BIOMERO_CONFIG_FILE</span></code> environment variable, defaulting to <code class="docutils literal notranslate"><span class="pre">~/.biomero/biomero-config.json</span></code>) inside the <code class="docutils literal notranslate"><span class="pre">UPLOADER</span></code> object:</p>
-<ol class="arabic simple">
-<li><p><strong>Enable Web Uploader</strong>:
-- <strong>JSON Key</strong>: <code class="docutils literal notranslate"><span class="pre">enabled</span></code> (bool, e.g., <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>)
-- <strong>Description</strong>: Toggles the visibility of the “Upload images” tab in the OMERO.biomero plugin UI for users.</p></li>
-<li><p><strong>Upload to group folder</strong>:
-- <strong>JSON Key</strong>: <code class="docutils literal notranslate"><span class="pre">upload_to_group_folder</span></code> (bool, e.g., <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>)
-- <strong>Description</strong>: When enabled, completed uploads are assembled inside the active group’s mapped folder under <code class="docutils literal notranslate"><span class="pre">uploads/&lt;username&gt;/</span></code> instead of the shared destination.
-- <strong>Fallback</strong>: If no group mapping exists for the group, it falls back to the default uploader destination subdirectory.</p></li>
-<li><p><strong>Uploader Chunk Size (MB)</strong>:
-- <strong>JSON Key</strong>: <code class="docutils literal notranslate"><span class="pre">chunk_size</span></code> (integer, default: <code class="docutils literal notranslate"><span class="pre">100</span></code>)
-- <strong>Description</strong>: Specifies the chunk size in MB for resumable uploads sent by the client. Lowering this value can help bypass proxy body limits (e.g., Nginx).</p></li>
-</ol>
+<p>Configure the uploader in <strong>Import -&gt; Admin -&gt; General Settings</strong>; each control
+is described in <a class="reference internal" href="omero-biomero-admin.html#importer-general-settings"><span class="std std-ref">General Settings</span></a>. The values are saved in the
+<code class="docutils literal notranslate"><span class="pre">UPLOADER</span></code> object of the JSON configuration file selected by
+<code class="docutils literal notranslate"><span class="pre">OMERO_BIOMERO_CONFIG_FILE</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.biomero/biomero-config.json</span></code>) as
+<code class="docutils literal notranslate"><span class="pre">enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">upload_to_group_folder</span></code> and <code class="docutils literal notranslate"><span class="pre">chunk_size</span></code> (MB, default 100).
+Lowering the chunk size helps stay within the reverse proxy’s request-body
+limit.</p>
 </section>
 <section id="storage-configuration">
 <h3>Storage Configuration<a class="headerlink" href="#storage-configuration" title="Permalink to this heading"></a></h3>
@@ -957,46 +835,9 @@ datasets should use the in-place importer instead.</p></li>
 chown<span class="w"> </span>-R<span class="w"> </span><span class="m">1000</span>:1000<span class="w"> </span>/path/to/shared/group/directories
 </pre></div>
 </div>
+<p>How an upload travels from the browser to the importer is described in the
+developer guide: <a class="reference internal" href="../developer/containers/omeroweb.html#uploader-data-flow"><span class="std std-ref">Resumable Uploader Data Flow</span></a>.</p>
 </section>
-</section>
-<section id="uploader-data-flow">
-<span id="id1"></span><h2>Uploader Data Flow<a class="headerlink" href="#uploader-data-flow" title="Permalink to this heading"></a></h2>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>🎥 <strong>Visual explanation · 1:24:</strong> <a class="reference internal" href="../overview.html#video-in-place-importing"><span class="std std-ref">See how uploads enter the same
-asynchronous in-place import route</span></a>.</p>
-</div>
-<p>The life cycle of an upload and its automatic import follows these steps:</p>
-<ol class="arabic simple">
-<li><p><strong>Initialize Uppy Client</strong>
-- The user opens the “Upload images” tab in the OMERO.biomero plugin webclient.
-- The React frontend initializes the <cite>Uppy</cite> uploader with the <cite>Tus</cite> plugin, pointing to the <cite>/omero_biomero/upload/</cite> endpoint.
-- The chunk size is passed to the client (converted from <cite>UPLOADER.chunk_size</cite> setting).</p></li>
-<li><p><strong>Upload Handshake (POST)</strong>
-- The client initiates an upload by sending a <cite>POST</cite> request to <cite>/omero_biomero/upload/</cite> with <cite>Upload-Length</cite> and base64-encoded <cite>Upload-Metadata</cite> (such as filename, active group, and username).
-- <cite>TusUploadView</cite> verifies the user’s OMERO session.
-- It generates a unique <cite>resource_id</cite> (UUID), initializes a temporary chunk file, and saves the metadata to <cite>&lt;resource_id&gt;.meta</cite>.
-- Returns a <cite>201 Created</cite> status with the upload resource <cite>Location</cite> header pointing to <cite>/omero_biomero/upload/&lt;resource_id&gt;</cite>.</p></li>
-<li><p><strong>Streaming Chunks (PATCH)</strong>
-- The client streams file chunks sequentially using <cite>PATCH</cite> requests to <cite>/omero_biomero/upload/&lt;resource_id&gt;</cite> with the current <cite>Upload-Offset</cite>.
-- The server validates the offset, streams the bytes in 1MB buffer steps directly to the chunk file, and updates the metadata offset on disk.</p></li>
-<li><p><strong>File Assembly &amp; Relocation</strong>
-- Once <cite>new_offset</cite> equals the total file length, the server triggers finalization.
-- The server resolves the destination directory based on the user group mapping setting.
-- The completed file is moved from the chunk directory to the target path. In case of duplicate filenames, a numeric suffix (e.g. <cite>_1</cite>) is appended.
-- Temporary chunks and metadata files are deleted.</p></li>
-<li><p><strong>Import Queue Trigger (POST)</strong>
-- Upon successful completion, Uppy fires the <cite>upload-success</cite> event.
-- The frontend receives the finalized filename (exposed via the <cite>Upload-Filename</cite> header) and calls <cite>POST /omero_biomero/importer/import_uploaded_file/</cite>.
-- The request contains the <cite>filename</cite>, target <cite>datasetId</cite>, <cite>datasetType</cite> (Dataset or Project), and target <cite>group</cite>/<cite>groupId</cite>.</p></li>
-<li><p><strong>Order Creation</strong>
-- The backend checks user write access to the target dataset/project.
-- It searches candidate paths for the uploaded file.
-- Once validated, the backend queues a new order in the ingestion database (<code class="docutils literal notranslate"><span class="pre">imports</span></code> table) via the <code class="docutils literal notranslate"><span class="pre">log_ingestion_step</span></code> utility with stage <code class="docutils literal notranslate"><span class="pre">STAGE_NEW_ORDER</span></code> (“Import Pending”).</p></li>
-<li><p><strong>Background Import Processing</strong>
-- The <code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code> daemon continuously polls the database for new orders in the <code class="docutils literal notranslate"><span class="pre">STAGE_NEW_ORDER</span></code> stage.
-- The worker validates the files, executes any associated preprocessing OCI containers (e.g., converting Incucyte datasets using Podman), and performs the final OMERO import to link the files in-place.</p></li>
-</ol>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permalink to this heading"></a></h2>

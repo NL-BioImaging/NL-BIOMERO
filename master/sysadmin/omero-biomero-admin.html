@@ -296,9 +296,9 @@
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#session-and-timeout-settings">Session and timeout settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#operational-behavior">Operational behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#see-also">See also</a></li>
-<li class="toctree-l2"><a class="reference internal" href="detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="resumable-uploader.html">Resumable Web Uploader</a><ul>
@@ -314,7 +314,6 @@
 <li class="toctree-l3"><a class="reference internal" href="resumable-uploader.html#deployment-options">Deployment Options</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="resumable-uploader.html#uploader-data-flow">Uploader Data Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="resumable-uploader.html#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="resumable-uploader.html#upload-hangs-or-resets">Upload Hangs or Resets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="resumable-uploader.html#import-not-triggered">Import Not Triggered</a></li>
@@ -410,6 +409,7 @@
 <li class="toctree-l3"><a class="reference internal" href="backup-restore.html#help">Help</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -578,78 +578,32 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/omeroweb.html">OMERO Web Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development-workflow">Development Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#development-mode">Development Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#omero-biomero-plugin-development">OMERO.biomero Plugin Development</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#key-installed-plugins">Key Installed Plugins</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#core-omero-plugins">Core OMERO Plugins</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#supporting-libraries">Supporting Libraries</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#custom-interface-modifications">Custom Interface Modifications</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#dockerfile-key-sections">Dockerfile Key Sections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#starting-development">Starting Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#making-changes">Making Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#customizing-login-page-with-volume-mounts">Customizing Login Page with Volume Mounts</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroweb.html#testing">Testing</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#template-changes">Template changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#development">Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#resumable-uploader-data-flow">Resumable Uploader Data Flow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroweb.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/biomeroworker.html">BIOMERO Worker Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#container-customizations">Container Customizations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#ssh-integration">SSH Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#database-integration">Database Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#data-export-pipeline">Data Export Pipeline</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-library-integration">BIOMERO Library Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#custom-processor-implementation">Custom Processor Implementation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#detached-workflow-execution">Detached Workflow Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#how-a-workflow-s-data-travels">How a workflow’s data travels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#custom-processor">Custom processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#developing-and-inspecting">Developing and inspecting</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#workflow-tracking">Workflow tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-management">Configuration Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#slurm-configuration">Slurm Configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#analytics-configuration">Analytics Configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#worker-startup-process">Worker Startup Process</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-generation">Configuration Generation</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-script-development">BIOMERO Script Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#ssh-key-management">SSH Key Management</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#configuration-testing">Configuration Testing</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#eventsourcing">Eventsourcing</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#performance-optimization">Performance Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#upgrade-considerations">Upgrade Considerations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#biomero-library-updates">BIOMERO Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/biomeroworker.html#processor-py-maintenance">Processor.py Maintenance</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#related-documentation">Related Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/biomeroworker.html#external-resources">External Resources</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../developer/containers/database.html">Database Containers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#key-components">Key Components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#schema-customization">Schema customization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#migration">Migration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#performance-tuning">Performance tuning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#backup-automation">Backup automation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#backup-and-version-upgrades">Backup and version upgrades</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#accessing-postgresql">Accessing PostgreSQL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/database.html#related-documentation">Related Documentation</a></li>
 </ul>
@@ -663,14 +617,6 @@
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#editing-dashboards">Editing dashboards</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#adding-a-new-dashboard">Adding a new dashboard</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#browse-attached-databases">Browse attached databases</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#managing-database-connections">Managing database connections</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#user-account-and-password">User account and password</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#versioning-and-migration">Versioning and migration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#upgrading-metabase-dashboards">Upgrading Metabase Dashboards</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/metabase.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/metabase.html#common-issues-and-solutions">Common Issues and Solutions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/metabase.html#related-documentation">Related Documentation</a></li>
@@ -694,75 +640,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#how-it-works">How it works</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#script-selection">Script selection</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permanent-storage-layout">Permanent storage layout</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#group-base-path-resolution">Group base path resolution</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permission-requirements">Permission requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#result-folder-and-group-path">Result folder and group path</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#upload-order-and-in-place-import">Upload order and in-place import</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#progress-tracking">Progress tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#infrastructure-requirements">Infrastructure requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#shared-storage-mount">Shared storage mount</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#environment-variables-for-biomeroworker">Environment variables for biomeroworker</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#volume-mounts-for-biomeroworker">Volume mounts for biomeroworker</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#docker-compose-changes">Docker Compose changes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#non-docker-deployments">Non-Docker deployments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#results-end-up-on-omero-server-storage-instead-of-remote-storage">Results end up on OMERO server storage instead of remote storage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#upload-order-created-but-import-never-completes">Upload order created but import never completes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#files-not-found-at-expected-path">Files not found at expected path</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#permissionerror-writing-to-analyzed-folder">PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#import-polling-times-out">Import polling times out</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#configuration">Configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/analyzer-importer-integration.html#related-documentation">Related documentation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../developer/containers/releases.html">Container Releases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#release-overview">Release Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#release-workflow">Release Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#container-build-automation">Container Build Automation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#typical-release-process">Typical Release Process</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#versioning-guidelines">Versioning Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#semantic-versioning">Semantic Versioning</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#pre-release-versions">Pre-release Versions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-examples">Release Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#dependency-management">Dependency Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#library-updates">Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#example-dependency-update">Example Dependency Update</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#omero-adi-submodule">OMERO ADI Submodule</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#special-handling">Special Handling</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#docker-hub-management">Docker Hub Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#container-registry">Container Registry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#repository-management">Repository Management</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#communication-announcements">Communication &amp; Announcements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-communication">Release Communication</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-notes-template">Release Notes Template</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#troubleshooting-releases">Troubleshooting Releases</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#emergency-releases">Emergency Releases</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#best-practices">Best Practices</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-checklist">Release Checklist</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/releases.html#release-quality">Release Quality</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../developer/containers/releases.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 </ul>
@@ -836,12 +720,6 @@
 <strong>Analyze → Admin</strong> to configure workflows and their Slurm resources. This page
 follows the plugin’s settings sections and explains what to change, when it
 takes effect, and which deployment features it requires.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>For technical details about the Metabase integration and container configuration,
-see <a class="reference internal" href="../developer/containers/metabase.html"><span class="doc">Metabase Container</span></a>. For Metabase administrative setup
-and security configuration, see <a class="reference internal" href="metabase-admin.html"><span class="doc">Metabase Administration</span></a>.</p>
-</div>
 <section id="accessing-admin-interfaces">
 <h2>Accessing Admin Interfaces<a class="headerlink" href="#accessing-admin-interfaces" title="Permalink to this heading"></a></h2>
 <p>The admin interfaces are available through the OMERO.web plugin after logging in as an administrator:</p>
@@ -854,11 +732,11 @@ and security configuration, see <a class="reference internal" href="metabase-adm
 <h2>Importer Admin Configuration<a class="headerlink" href="#importer-admin-configuration" title="Permalink to this heading"></a></h2>
 <p>The Importer Admin tab manages settings for BIOMERO.importer (formerly ADI).</p>
 <section id="general-settings">
-<h3>General Settings<a class="headerlink" href="#general-settings" title="Permalink to this heading"></a></h3>
+<span id="importer-general-settings"></span><h3>General Settings<a class="headerlink" href="#general-settings" title="Permalink to this heading"></a></h3>
 <p>These controls save automatically to the <code class="docutils literal notranslate"><span class="pre">UPLOADER</span></code> section of
 <code class="docutils literal notranslate"><span class="pre">biomero-config.json</span></code>. They do not use the Analyzer’s <strong>Save Settings</strong> button.</p>
-<table class="docutils align-default" id="id5">
-<caption><span class="caption-text">Browser upload controls</span><a class="headerlink" href="#id5" title="Permalink to this table"></a></caption>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">Browser upload controls</span><a class="headerlink" href="#id7" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 30%" />
 <col style="width: 70%" />
@@ -960,7 +838,7 @@ images, regenerate scripts or rebuild analytics as applicable.</p></li>
 recreating the affected services. They are distinct from both indicators.</p>
 </section>
 <section id="configuration-management">
-<h3>Configuration Management<a class="headerlink" href="#configuration-management" title="Permalink to this heading"></a></h3>
+<span id="analyzer-configuration-management"></span><h3>Configuration Management<a class="headerlink" href="#configuration-management" title="Permalink to this heading"></a></h3>
 <p>The Analyzer form manages <code class="docutils literal notranslate"><span class="pre">slurm-config.ini</span></code>. NL-BIOMERO shares this file
 between OMERO.web and the workflow worker. With <code class="docutils literal notranslate"><span class="pre">BIOMERO_SLURM_CONFIG_FILE</span></code>
 set on both services, it is the authoritative file: additions, edits and
@@ -1006,7 +884,7 @@ Run <strong>Slurm Init</strong> after changing the cluster connection.</p>
 <p>The alias must match an entry in your SSH config. For SSH setup and configuration details, see <a class="reference internal" href="slurm-integration.html"><span class="doc">BIOMERO.analyzer SLURM Integration for NL-BIOMERO</span></a>.</p>
 </div>
 <section id="ssh-recovery-window">
-<h4>SSH recovery window<a class="headerlink" href="#ssh-recovery-window" title="Permalink to this heading"></a></h4>
+<span id="id3"></span><h4>SSH recovery window<a class="headerlink" href="#ssh-recovery-window" title="Permalink to this heading"></a></h4>
 <p><strong>SSH recovery window (seconds)</strong> is a Runtime setting stored as
 <code class="docutils literal notranslate"><span class="pre">[SLURM]</span> <span class="pre">ssh_recovery_timeout</span></code>. Temporary HPC connection failures are retried
 for up to 900 seconds (15 minutes) by default, in both inline and detached
@@ -1029,8 +907,8 @@ See <a class="reference internal" href="detached-workflows.html"><span class="do
 compute nodes. Absolute paths are clearest; relative paths are resolved against
 the remote account’s home directory. Changing a path does not migrate existing
 data or installed images.</p>
-<table class="docutils align-default" id="id6">
-<caption><span class="caption-text">Storage and container paths</span><a class="headerlink" href="#id6" title="Permalink to this table"></a></caption>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">Storage and container paths</span><a class="headerlink" href="#id8" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 28%" />
 <col style="width: 57%" />
@@ -1105,8 +983,8 @@ GPUs by itself; resource requests come from the settings below.</p></li>
 <h5>Partition and GPU Fallback<a class="headerlink" href="#partition-and-gpu-fallback" title="Permalink to this heading"></a></h5>
 <p>These are runtime defaults. Leave partition fields blank when the scheduler’s
 defaults are appropriate.</p>
-<table class="docutils align-default" id="id7">
-<caption><span class="caption-text">Submission defaults</span><a class="headerlink" href="#id7" title="Permalink to this table"></a></caption>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">Submission defaults</span><a class="headerlink" href="#id9" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 30%" />
 <col style="width: 70%" />
@@ -1141,7 +1019,7 @@ Explicit GPU requests in Additional Slurm Parameters still apply independently
 of the toggle.</p>
 </section>
 <section id="image-pull-settings">
-<h5>Image Pull Settings<a class="headerlink" href="#image-pull-settings" title="Permalink to this heading"></a></h5>
+<span id="id4"></span><h5>Image Pull Settings<a class="headerlink" href="#image-pull-settings" title="Permalink to this heading"></a></h5>
 <p><strong>Pull Images via sbatch</strong> moves container acquisition from the login node to
 scheduled compute tasks. Slurm Init submits a bounded array for missing or
 invalid images and reuses valid installed versions. When disabled, it uses the
@@ -1153,8 +1031,9 @@ inherit matching global SBATCH settings, then scheduler defaults.</p></li>
 <li><p><strong>Pull Concurrency</strong> caps simultaneous image-acquisition tasks to control load
 on shared storage. It does not limit researchers’ analysis jobs.</p></li>
 </ul>
-<p>Use <strong>Slurm Check Setup</strong> to inspect readiness and per-image failures. Saving
-these settings or refreshing GitHub version information does not install images.</p>
+<p>Use <strong>Slurm Check Setup</strong> to inspect readiness and per-image failures; each
+image has a log <code class="docutils literal notranslate"><span class="pre">pull-image-&lt;array&gt;_&lt;task&gt;.log</span></code>. Saving these settings or
+refreshing GitHub version information does not install images.</p>
 </section>
 <section id="zip-command">
 <h5>ZIP Command<a class="headerlink" href="#zip-command" title="Permalink to this heading"></a></h5>
@@ -1164,7 +1043,7 @@ executable must also be available. This controls archive handling, not
 compression inside Zarr arrays.</p>
 </section>
 <section id="slurm-lock-command">
-<span id="id3"></span><h5>Slurm Lock Command<a class="headerlink" href="#slurm-lock-command" title="Permalink to this heading"></a></h5>
+<span id="id5"></span><h5>Slurm Lock Command<a class="headerlink" href="#slurm-lock-command" title="Permalink to this heading"></a></h5>
 <p><strong>Slurm Lock Command</strong> is a Runtime setting stored as <code class="docutils literal notranslate"><span class="pre">[SLURM]</span> <span class="pre">slurm_lock_cmd</span></code>.
 BIOMERO runs it on the HPC in front of scripts that must not run twice at once:
 job submission, input extraction and result archive creation. It is a template
@@ -1207,36 +1086,9 @@ ambiguous results stay full. Referenced sources must remain available.</p>
 it also requires the Analyzer–Importer integration. The demo enables shallow
 storage. Other deployments opt in explicitly. The <strong>Remote shallowing</strong> switch
 chooses where processing happens; turning it off selects local importer
-processing rather than disabling shallow storage.</p>
-<p>Result handling follows this order:</p>
-<table class="docutils align-default" id="id8">
-<caption><span class="caption-text">Result storage decision</span><a class="headerlink" href="#id8" title="Permalink to this table"></a></caption>
-<colgroup>
-<col style="width: 42%" />
-<col style="width: 58%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Condition</p></th>
-<th class="head"><p>Behaviour</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Shallow storage disabled</p></td>
-<td><p>Keep full results; metadata and workflow settings cannot trigger pruning.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Usable, run-bound RO-Crate label output declaration</p></td>
-<td><p>Reuse the known input automatically, without original-pixel comparison
-or another administrator approval.</p></td>
-</tr>
-<tr class="row-even"><td><p>No usable declaration; workflow shortcut enabled</p></td>
-<td><p>Reuse the known input according to the saved workflow policy.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Neither declaration nor shortcut</p></td>
-<td><p>Compare compatible stored pyramid pixels; retain the full result when
-no supported match can be established.</p></td>
-</tr>
-</tbody>
-</table>
+processing rather than disabling shallow storage. The order in which BIOMERO
+decides whether a result is shallowed is in the developer guide:
+<a class="reference internal" href="../developer/biomero-shallow-zarr.html#shallow-output-handling"><span class="std std-ref">Which results are shallowed</span></a>.</p>
 <p>The <strong>Skip original-pixel comparison</strong> switch is on each workflow card under
 <strong>Shallow result storage</strong>. Shallow storage saves space, but comparing returned
 pixels with the input takes time. Enable the switch for a workflow you know
@@ -1254,11 +1106,8 @@ independent of input format and is not inferred from Bilayers descriptors.</p>
 script input when launching a new run. An explicitly supplied input takes
 precedence, including false. Running the OMERO script directly uses its own
 default of false; scripts do not read the web interface’s <code class="docutils literal notranslate"><span class="pre">[UI]</span></code> settings.</p>
-<p>This path supports results containing an enclosing image and its produced label
-datasets. A bare labels-only output is not automatically materialized into a
-full result. See <a class="reference internal" href="../developer/biomero-shallow-zarr-details.html#shallow-output-details"><span class="std std-ref">Output declarations and comparison</span></a> for comparison semantics.</p>
-<table class="docutils align-default" id="id9">
-<caption><span class="caption-text">Shallow result processing controls</span><a class="headerlink" href="#id9" title="Permalink to this table"></a></caption>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">Shallow result processing controls</span><a class="headerlink" href="#id10" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 28%" />
 <col style="width: 57%" />
@@ -1323,8 +1172,8 @@ cluster and OMERO capacity. These options apply after saving without Slurm Init.
 dashboards. Keep <strong>Track Workflows</strong> enabled for the normal BIOMERO deployment.
 Disabling it stops event recording and disables the listeners below, even when
 their individual switches are on. Missing events cannot be reconstructed later.</p>
-<table class="docutils align-default" id="id10">
-<caption><span class="caption-text">Tracking controls</span><a class="headerlink" href="#id10" title="Permalink to this table"></a></caption>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">Tracking controls</span><a class="headerlink" href="#id11" title="Permalink to this table"></a></caption>
 <colgroup>
 <col style="width: 30%" />
 <col style="width: 70%" />
@@ -1379,7 +1228,7 @@ receives v2 / OME-Zarr 0.4 input; native Zarr workflows skip that conversion.</p
 <h3>Workflows Settings<a class="headerlink" href="#workflows-settings" title="Permalink to this heading"></a></h3>
 <p><strong>Purpose</strong>: Add and manage analysis workflows available to users</p>
 <section id="adding-new-workflows">
-<span id="id4"></span><h4>Adding New Workflows<a class="headerlink" href="#adding-new-workflows" title="Permalink to this heading"></a></h4>
+<span id="id6"></span><h4>Adding New Workflows<a class="headerlink" href="#adding-new-workflows" title="Permalink to this heading"></a></h4>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>🎥 <strong>Visual explanation · 1:26:</strong> <a class="reference internal" href="../overview.html#video-adding-analysis-workflow"><span class="std std-ref">See how a pinned container and
@@ -1479,13 +1328,11 @@ remains. Both the form and API reject saving v3 without Zarr or plate input.</p>
 tooltip names the Zarr and OME-Zarr versions. Plate workflows keep their plate
 icon, with the same version color and tooltip. These indicators follow current
 edits; <strong>Save Settings</strong> applies them to new runs.</p>
-<p>Existing stores keep their original format. The web app passes the selected
-version to the workflow script. Compatible stores are reused; a mismatch uses
-the normal OMERO export in the requested format and retains full results for
-that run. It neither replaces the canonical nor registers a second one.
-Matching shallow inputs reconstruct their managed labels; mismatched inputs
-export the selected OMERO pixels without reconstructing inherited label layers.
-This setting does not change importer preprocessing output formats.</p>
+<p>Choosing a version does not convert existing stores. When an input is stored
+in the other version, that run exports it from OMERO in the selected version
+and keeps its result full. See <a class="reference internal" href="../developer/zarr-workflow-development.html"><span class="doc">Developing OME-Zarr workflows</span></a>
+for how input formats are matched. This setting does not change importer
+preprocessing output formats.</p>
 </section>
 <section id="plate-and-image-input">
 <h4>Plate and Image Input<a class="headerlink" href="#plate-and-image-input" title="Permalink to this heading"></a></h4>
@@ -1504,9 +1351,7 @@ apply at runtime. Administrators can additionally enable supported input modes
 manually. BIAFLOWS descriptors do not declare these file-type requirements.</p>
 <p>Bilayers does not yet declare Zarr v2/v3 capabilities. The version is therefore
 an explicit administrator choice: general Zarr support never automatically
-selects v3. Rereading a descriptor preserves a valid manual version choice.
-Version capability interpretation can use this same descriptor path once the
-Bilayers contract defines it.</p>
+selects v3. Rereading a descriptor preserves a valid manual version choice.</p>
 <p><strong>Save Settings</strong> persists JSON workflow-name lists in the existing INI <code class="docutils literal notranslate"><span class="pre">[UI]</span></code>
 section: <code class="docutils literal notranslate"><span class="pre">plate_workflows</span></code>, <code class="docutils literal notranslate"><span class="pre">dual_mode_workflows</span></code>, <code class="docutils literal notranslate"><span class="pre">zarr_workflows</span></code> and
 <code class="docutils literal notranslate"><span class="pre">zarr_v3_workflows</span></code>. A missing or empty v3 list selects v2. Renaming or deleting
@@ -1556,7 +1401,7 @@ the mounted storage, service permissions and the picker’s dot-name filter.</p>
 <p><strong>Model Not Available After Adding</strong>: Run the “Slurm Init” script after saving new workflow configurations</p>
 <p>For SLURM connection, SSH, and deployment issues, see <a class="reference internal" href="slurm-integration.html"><span class="doc">BIOMERO.analyzer SLURM Integration for NL-BIOMERO</span></a>.</p>
 <p>For Metabase-specific troubleshooting (e.g., “Message seems corrupt” errors),
-see <a class="reference internal" href="../developer/containers/metabase.html"><span class="doc">Metabase Container</span></a>.</p>
+see <a class="reference internal" href="metabase-admin.html"><span class="doc">Metabase Administration</span></a>.</p>
 </section>
 <section id="related-documentation">
 <h2>Related Documentation<a class="headerlink" href="#related-documentation" title="Permalink to this heading"></a></h2>
@@ -1566,7 +1411,7 @@ see <a class="reference internal" href="../developer/containers/metabase.html"><
 <li><p><a class="reference internal" href="remote-shallower.html"><span class="doc">Shallow OME-Zarr Storage</span></a> - Shallow storage deployment, helper setup and performance</p></li>
 <li><p><a class="reference internal" href="resumable-uploader.html"><span class="doc">Resumable Web Uploader</span></a> - Browser upload storage, formats and reverse-proxy setup</p></li>
 <li><p><a class="reference external" href="https://nl-bioimaging.github.io/biomero/slurm-configuration.html">BIOMERO configuration reference</a> - INI keys, environment overrides and submission precedence</p></li>
-<li><p><a class="reference internal" href="../developer/containers/metabase.html"><span class="doc">Metabase Container</span></a> - Metabase container configuration and troubleshooting</p></li>
+<li><p><a class="reference internal" href="metabase-admin.html"><span class="doc">Metabase Administration</span></a> - Metabase dashboards, embedding and troubleshooting</p></li>
 <li><p><a class="reference internal" href="../developer/containers/omeroweb.html"><span class="doc">OMERO Web Container</span></a> - OMERO.web container setup</p></li>
 <li><p><a class="reference internal" href="deployment.html"><span class="doc">Advanced Deployment Guide</span></a> - Initial deployment configuration</p></li>
 <li><p><a class="reference internal" href="docker-compose-scenarios.html"><span class="doc">Docker Compose Scenarios</span></a> - Container orchestration examples</p></li>

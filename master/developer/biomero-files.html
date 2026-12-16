@@ -296,9 +296,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#configuration">Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#session-and-timeout-settings">Session and timeout settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#operational-behavior">Operational behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#see-also">See also</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../sysadmin/detached-workflows.html#hpc-connection-interruptions">HPC Connection Interruptions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../sysadmin/resumable-uploader.html">Resumable Web Uploader</a><ul>
@@ -314,7 +314,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../sysadmin/resumable-uploader.html#deployment-options">Deployment Options</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../sysadmin/resumable-uploader.html#uploader-data-flow">Uploader Data Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sysadmin/resumable-uploader.html#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../sysadmin/resumable-uploader.html#upload-hangs-or-resets">Upload Hangs or Resets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../sysadmin/resumable-uploader.html#import-not-triggered">Import Not Triggered</a></li>
@@ -410,6 +409,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../sysadmin/backup-restore.html#help">Help</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../sysadmin/backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../sysadmin/metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -578,78 +578,32 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="containers/omeroweb.html">OMERO Web Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#development-workflow">Development Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#development-mode">Development Mode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#omero-biomero-plugin-development">OMERO.biomero Plugin Development</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#key-installed-plugins">Key Installed Plugins</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#core-omero-plugins">Core OMERO Plugins</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#supporting-libraries">Supporting Libraries</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#custom-interface-modifications">Custom Interface Modifications</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#dockerfile-key-sections">Dockerfile Key Sections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#starting-development">Starting Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#making-changes">Making Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#customizing-login-page-with-volume-mounts">Customizing Login Page with Volume Mounts</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/omeroweb.html#testing">Testing</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#template-changes">Template changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#development">Development</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#resumable-uploader-data-flow">Resumable Uploader Data Flow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/omeroweb.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="containers/biomeroworker.html">BIOMERO Worker Container</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#overview">Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#container-customizations">Container Customizations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#ssh-integration">SSH Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#database-integration">Database Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#data-export-pipeline">Data Export Pipeline</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#biomero-library-integration">BIOMERO Library Integration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#custom-processor-implementation">Custom Processor Implementation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#detached-workflow-execution">Detached Workflow Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#what-the-image-adds">What the image adds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#how-a-workflow-s-data-travels">How a workflow’s data travels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#custom-processor">Custom processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#developing-and-inspecting">Developing and inspecting</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#workflow-tracking">Workflow tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#configuration-management">Configuration Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#slurm-configuration">Slurm Configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#analytics-configuration">Analytics Configuration</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#worker-startup-process">Worker Startup Process</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#configuration-generation">Configuration Generation</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#development-guidelines">Development Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#biomero-script-development">BIOMERO Script Development</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#ssh-key-management">SSH Key Management</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#configuration-testing">Configuration Testing</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#eventsourcing">Eventsourcing</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#performance-optimization">Performance Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#upgrade-considerations">Upgrade Considerations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#biomero-library-updates">BIOMERO Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/biomeroworker.html#processor-py-maintenance">Processor.py Maintenance</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#troubleshooting">Troubleshooting</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#related-documentation">Related Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/biomeroworker.html#external-resources">External Resources</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="containers/database.html">Database Containers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#key-components">Key Components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#schema-customization">Schema customization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/database.html#migration">Migration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#performance-tuning">Performance tuning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/database.html#backup-automation">Backup automation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="containers/database.html#backup-and-version-upgrades">Backup and version upgrades</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#accessing-postgresql">Accessing PostgreSQL</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/database.html#related-documentation">Related Documentation</a></li>
 </ul>
@@ -663,14 +617,6 @@
 <li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#editing-dashboards">Editing dashboards</a></li>
 <li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#adding-a-new-dashboard">Adding a new dashboard</a></li>
 <li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#browse-attached-databases">Browse attached databases</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#managing-database-connections">Managing database connections</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#user-account-and-password">User account and password</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#versioning-and-migration">Versioning and migration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#upgrading-metabase-dashboards">Upgrading Metabase Dashboards</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/metabase.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/metabase.html#common-issues-and-solutions">Common Issues and Solutions</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="containers/metabase.html#related-documentation">Related Documentation</a></li>
@@ -694,75 +640,13 @@
 <li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#how-it-works">How it works</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#script-selection">Script selection</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#permanent-storage-layout">Permanent storage layout</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#group-base-path-resolution">Group base path resolution</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#permission-requirements">Permission requirements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#result-folder-and-group-path">Result folder and group path</a></li>
 <li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#upload-order-and-in-place-import">Upload order and in-place import</a></li>
 <li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#progress-tracking">Progress tracking</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#infrastructure-requirements">Infrastructure requirements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#shared-storage-mount">Shared storage mount</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#environment-variables-for-biomeroworker">Environment variables for biomeroworker</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#volume-mounts-for-biomeroworker">Volume mounts for biomeroworker</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#docker-compose-changes">Docker Compose changes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#non-docker-deployments">Non-Docker deployments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#troubleshooting">Troubleshooting</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#results-end-up-on-omero-server-storage-instead-of-remote-storage">Results end up on OMERO server storage instead of remote storage</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#upload-order-created-but-import-never-completes">Upload order created but import never completes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#files-not-found-at-expected-path">Files not found at expected path</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#permissionerror-writing-to-analyzed-folder">PermissionError writing to <code class="docutils literal notranslate"><span class="pre">.analyzed</span></code> folder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/analyzer-importer-integration.html#import-polling-times-out">Import polling times out</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#configuration">Configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="containers/analyzer-importer-integration.html#related-documentation">Related documentation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="containers/releases.html">Container Releases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#release-overview">Release Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#release-workflow">Release Workflow</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#container-build-automation">Container Build Automation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#typical-release-process">Typical Release Process</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#versioning-guidelines">Versioning Guidelines</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#semantic-versioning">Semantic Versioning</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#pre-release-versions">Pre-release Versions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#release-examples">Release Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#dependency-management">Dependency Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#library-updates">Library Updates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#example-dependency-update">Example Dependency Update</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#omero-adi-submodule">OMERO ADI Submodule</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#special-handling">Special Handling</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#docker-hub-management">Docker Hub Management</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#container-registry">Container Registry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#repository-management">Repository Management</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#communication-announcements">Communication &amp; Announcements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#release-communication">Release Communication</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#release-notes-template">Release Notes Template</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#troubleshooting-releases">Troubleshooting Releases</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#common-issues">Common Issues</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#emergency-releases">Emergency Releases</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#best-practices">Best Practices</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#release-checklist">Release Checklist</a></li>
-<li class="toctree-l4"><a class="reference internal" href="containers/releases.html#release-quality">Release Quality</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="containers/releases.html#related-documentation">Related Documentation</a></li>
 </ul>
 </li>
 </ul>
@@ -843,10 +727,8 @@ stored under <code class="docutils literal notranslate"><span class="pre">&lt;so
 in-place Zarr under a <code class="docutils literal notranslate"><span class="pre">.processed</span></code> folder as well (see its entry). <code class="docutils literal notranslate"><span class="pre">.processed</span></code>
 is the default name of a configurable folder (<code class="docutils literal notranslate"><span class="pre">PROCESSED_DATA_FOLDER</span></code>). On local
 group storage BIOMERO writes only into these two folders; do not edit or move
-files in them by hand. The exceptions are the files on the HPC cluster, the
-temporary export folder of a workflow input, and, for importer versions before
-the one described in the <a class="reference internal" href="#canonical-sidecar">canonical sidecar</a> entry, the
-sidecar next to the input.</p>
+files in them by hand. The exceptions are the files on the HPC cluster and the
+temporary export folder of a workflow input.</p>
 <p><strong>Reading the entries.</strong> “Delete” answers whether you can remove the file, and
 what happens if you do. Every answer assumes that no BIOMERO process is working
 on that result. A file ending in <code class="docutils literal notranslate"><span class="pre">.tmp</span></code> next to any of these files is an
@@ -928,7 +810,7 @@ apply to all models there).</p>
 <td><p>Cache; for a Plate it is the only detailed inventory</p></td>
 <td><p><a class="reference internal" href="#canonical-sidecar">entry</a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.ome.zarr.biomero-lock</span></code> (legacy: <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.ome.zarr.lock</span></code>)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.ome.zarr.biomero-lock</span></code></p></td>
 <td><p>Yes, when nothing is creating the store</p></td>
 <td><p><a class="reference internal" href="#ome-zarr-lock">entry</a></p></td>
 </tr>
@@ -978,7 +860,7 @@ apply to all models there).</p>
 <tr class="row-odd"><td><p>Remote helper left a report but no receipt and did not shallow</p></td>
 <td><p><a class="reference internal" href="#biomero-remote-attempt-json">remote-attempt record</a> replaces the operation report, then the importer handles the store as in the local rows</p></td>
 </tr>
-<tr class="row-even"><td><p>Local shallowing failed and the importer kept the full result (from the importer version containing BIOMERO.importer#55)</p></td>
+<tr class="row-even"><td><p>Local shallowing failed and the importer kept the full result</p></td>
 <td><p>import-storage record (<code class="docutils literal notranslate"><span class="pre">location:</span> <span class="pre">importer</span></code>, with the reason)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Zarr promoted to a canonical store in <code class="docutils literal notranslate"><span class="pre">.processed</span></code></p></td>
@@ -1033,8 +915,7 @@ migration rewrites it.</p></li>
 <li><p><strong>Read by:</strong> BIOMERO.shallower (checks that each image node links to the
 manifest, migration).</p></li>
 <li><p><strong>Schema:</strong> none of its own; the manifest it points to carries the version.
-Model: <code class="docutils literal notranslate"><span class="pre">ShallowNodePointer</span></code> (<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#shallow-node-pointer">model</a>, from the
-biomero-schema version containing #14).</p></li>
+Model: <code class="docutils literal notranslate"><span class="pre">ShallowNodePointer</span></code> (<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#shallow-node-pointer">model</a>).</p></li>
 <li><p><strong>Delete:</strong> do not edit it. Without the pointer the node no longer links to
 its manifest and the shallow store fails validation.</p></li>
 </ul>
@@ -1099,9 +980,7 @@ and the storage-provenance view.</p></li>
 <code class="docutils literal notranslate"><span class="pre">importer</span></code>), and then, depending on the kind of record, <code class="docutils literal notranslate"><span class="pre">tool_version</span></code>,
 <code class="docutils literal notranslate"><span class="pre">decision_basis</span></code>, <code class="docutils literal notranslate"><span class="pre">reason</span></code>, <code class="docutils literal notranslate"><span class="pre">container</span></code>, <code class="docutils literal notranslate"><span class="pre">task_id</span></code>, <code class="docutils literal notranslate"><span class="pre">job_id</span></code>,
 <code class="docutils literal notranslate"><span class="pre">report_sha256</span></code>. Model: <code class="docutils literal notranslate"><span class="pre">ImportStorageRecordUnion</span></code>
-(<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#import-storage-record">model</a>, from the biomero-schema version
-containing #14). The outcome “local shallowing failed, full result kept” is
-recorded from the importer version containing BIOMERO.importer#55.</p></li>
+(<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#import-storage-record">model</a>).</p></li>
 <li><p><strong>Delete:</strong> safe once the result is imported and its provenance is recorded.
 Without it, scripts record the storage location of a shallow result as
 <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, and the evidence of a full result is lost.</p></li>
@@ -1141,18 +1020,15 @@ where <code class="docutils literal notranslate"><span class="pre">source</span>
 (Plate), each <code class="docutils literal notranslate"><span class="pre">schema:</span> <span class="pre">1</span></code>
 (<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/zarr-contracts/#models">models</a>).
 The wrapper is modelled as <code class="docutils literal notranslate"><span class="pre">CanonicalMarker</span></code>
-(<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#canonical-marker">model</a>, from the biomero-schema version containing
-#14).</p></li>
+(<a class="reference external" href="https://nl-bioimaging.github.io/biomero-schema/persisted-files/#canonical-marker">model</a>).</p></li>
 <li><p><strong>Delete:</strong> no. The importer refuses a canonical store that has no committed
 marker (<code class="docutils literal notranslate"><span class="pre">InvalidCanonicalStore</span></code>) and the cached pixel identity is lost.</p></li>
 </ul>
 </section>
 <section id="name-canonical-json-in-processed-biomero-canonical-sidecar">
 <span id="canonical-sidecar"></span><h3><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.canonical.json</span></code> in <code class="docutils literal notranslate"><span class="pre">.processed/.biomero</span></code> (canonical sidecar)<a class="headerlink" href="#name-canonical-json-in-processed-biomero-canonical-sidecar" title="Permalink to this heading"></a></h3>
-<!-- Update when BIOMERO.importer#59 is released: add the importer version. -->
 <ul class="simple">
-<li><p><strong>Appears:</strong> for a user Zarr that BIOMERO indexes in place, from the importer
-version that contains BIOMERO.importer#59:
+<li><p><strong>Appears:</strong> for a user Zarr that BIOMERO indexes in place:
 <code class="docutils literal notranslate"><span class="pre">&lt;Zarr</span> <span class="pre">parent&gt;/&lt;processed</span> <span class="pre">folder&gt;/.biomero/&lt;Zarr</span> <span class="pre">name&gt;.canonical.json</span></code>, where
 the processed folder is <code class="docutils literal notranslate"><span class="pre">.processed</span></code> by default (if the Zarr already sits
 directly in a processed folder, that folder is used and no second one is
@@ -1161,11 +1037,6 @@ folder cannot be written, the importer logs a warning, skips the sidecar and
 the workflow continues; an old sidecar stays in place. Zarrs that BIOMERO created
 keep an internal <a class="reference internal" href="#biomero-canonical-json"><code class="docutils literal notranslate"><span class="pre">.biomero-canonical.json</span></code></a>
 instead.</p></li>
-<li><p><strong>Earlier betas:</strong> older importer versions wrote the sidecar to
-<code class="docutils literal notranslate"><span class="pre">&lt;input</span> <span class="pre">parent&gt;/.biomero/&lt;name&gt;.canonical.json</span></code>, next to the input. The
-importer still reads that file. The next time it writes the sidecar, it
-writes it to the new location and removes only its own old file, and the old
-<code class="docutils literal notranslate"><span class="pre">.biomero</span></code> folder only if it is empty.</p></li>
 <li><p><strong>What:</strong> the same canonical marker as above, for a Zarr that BIOMERO indexed
 in place instead of promoting. For a Plate it holds the detailed per-image
 inventory behind the compact <code class="docutils literal notranslate"><span class="pre">biomero.zarr.plate-source</span></code> annotation in OMERO.</p></li>
@@ -1173,7 +1044,7 @@ inventory behind the compact <code class="docutils literal notranslate"><span cl
 and Migrate Shallow Storage), when it indexes an existing backing Zarr in
 place and when comparison metadata is refreshed.</p></li>
 <li><p><strong>Read by:</strong> BIOMERO.importer and biomero-scripts, which look for the internal
-marker first, then the sidecar, then the old location.</p></li>
+marker first, then the sidecar.</p></li>
 <li><p><strong>Schema:</strong> the same wrapper as the canonical marker (<code class="docutils literal notranslate"><span class="pre">markerSchema:</span> <span class="pre">1</span></code>).</p></li>
 <li><p><strong>Delete:</strong> it holds cached detail, not the only record. For an Image the
 OMERO <code class="docutils literal notranslate"><span class="pre">biomero.zarr.source</span></code> annotation still holds the record. For a Plate
@@ -1281,12 +1152,11 @@ also restores from it when it fails.</p></li>
 back to schema 1.</p></li>
 </ul>
 </section>
-<section id="name-ome-zarr-biomero-lock-and-the-legacy-name-ome-zarr-lock">
-<span id="ome-zarr-lock"></span><h4><code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.ome.zarr.biomero-lock</span></code> and the legacy <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.ome.zarr.lock</span></code><a class="headerlink" href="#name-ome-zarr-biomero-lock-and-the-legacy-name-ome-zarr-lock" title="Permalink to this heading"></a></h4>
-<!-- Update when BIOMERO.importer#61 is released: add the importer version. -->
+<section id="name-ome-zarr-biomero-lock">
+<span id="ome-zarr-lock"></span><h4><code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.ome.zarr.biomero-lock</span></code><a class="headerlink" href="#name-ome-zarr-biomero-lock" title="Permalink to this heading"></a></h4>
 <ul class="simple">
-<li><p><strong>Appears:</strong> beside a canonical store in <code class="docutils literal notranslate"><span class="pre">.processed</span></code>, from the importer
-version containing BIOMERO.importer#61: <code class="docutils literal notranslate"><span class="pre">.processed/.&lt;name&gt;.ome.zarr.biomero-lock</span></code>.
+<li><p><strong>Appears:</strong> beside a canonical store in <code class="docutils literal notranslate"><span class="pre">.processed</span></code>:
+<code class="docutils literal notranslate"><span class="pre">.processed/.&lt;name&gt;.ome.zarr.biomero-lock</span></code>.
 It is created when the store is created.</p></li>
 <li><p><strong>What:</strong> the creation lock, a kernel lock taken through BIOMERO.shallower’s
 <code class="docutils literal notranslate"><span class="pre">locked()</span></code>. The operating system releases it when the process ends, also
@@ -1294,12 +1164,6 @@ after a crash. The empty file stays behind and never blocks a later creation.</p
 <li><p><strong>Written and read by:</strong> BIOMERO.importer code, called by biomero-scripts’
 canonical promotion in the OMERO script worker.</p></li>
 <li><p><strong>Delete:</strong> yes, when nothing is creating that store.</p></li>
-<li><p><strong>Legacy <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.ome.zarr.lock</span></code>:</strong> older importer versions created this file
-with the process ID as content and removed it when the creation ended. From
-the importer version containing #61 it is no longer written, and a leftover
-file is ignored and can be deleted. With the older versions, a leftover file
-after a crash blocks creating the store (<code class="docutils literal notranslate"><span class="pre">CanonicalCreationLocked</span></code>) until you
-remove it, and you may delete it only when no importer is creating that store.</p></li>
 </ul>
 </section>
 </section>
