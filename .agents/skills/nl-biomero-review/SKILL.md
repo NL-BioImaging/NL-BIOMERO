@@ -35,7 +35,12 @@ change fits. Check, in this order:
 
 1. **Correctness:** wrong behavior, data loss, broken contracts between
    components, missing error handling, security problems.
-2. **Engineering principles** from `CONTRIBUTING.md`. Developers focus on
+2. **Admins and regular users:** for a change users can see or call,
+   check it works for a regular group member as well as for an admin: what
+   settings and data a non-admin receives, whether permission checks run on
+   the server (not only in the browser), and what each OMERO group
+   permission level allows. Tests that only run as admin do not cover this.
+3. **Engineering principles** from `CONTRIBUTING.md`. Developers focus on
    functionality, so reviewers own readability and maintainability: reuse
    instead of parallel code, descriptive names, small functions built from
    named steps, no hardcoded values, comments where needed, and the
@@ -54,14 +59,14 @@ change fits. Check, in this order:
    internals), suggest it as a should-fix finding. Code that rests on an
    unconfirmed root cause, or works around how a third-party tool (OME, Slurm)
    behaves inside, needs evidence that the simple version is not enough.
-3. **Existing style:** compare everything the PR adds (code, frontend,
+4. **Existing style:** compare everything the PR adds (code, frontend,
    documentation, configuration, tests) with the established style of the
    repository, meaning what was there before the current release, not the
    most recent addition. Name each deviation as a finding with the existing
    example it should match (for example a docs card without the icons the
    other cards use). Where recent additions already differ, the established
    style wins; fix them in the PR when small.
-4. **Tests:** regression tests at the lowest useful layer; every changed
+5. **Tests:** regression tests at the lowest useful layer; every changed
    behavior and flag state (enabled, false, missing, empty) covered.
    Assertions check the exact outcome (for example the log level), not one of
    several acceptable outcomes.
@@ -77,7 +82,7 @@ change fits. Check, in this order:
    broken one. A broken change must make a test fail, not hang (give polling
    stubs a call budget), and tests that need a dependency must fail rather
    than skip in CI when it is missing.
-5. **Configuration and documentation:** feature-flag and settings rules,
+6. **Configuration and documentation:** feature-flag and settings rules,
    docs and guidance updated with the behavior.
    For documentation, review every page the PR touches as its reader sees it,
    not only the changed lines. Check it against the audience and "Explain a
@@ -95,22 +100,22 @@ change fits. Check, in this order:
    check that the file reference (NL-BIOMERO `docs/developer/biomero-files.md`)
    changes with it; a PR in another repository names the NL-BIOMERO docs PR
    that does.
-6. **Parallel PRs:** when other open PRs change the same files, merge them
+7. **Parallel PRs:** when other open PRs change the same files, merge them
    with this one (`git merge-tree`) and check the result for duplicate
    definitions or changed signatures that merge without a conflict; agree
    which PR owns the shared code and the merge order.
-7. **Dependencies:** a PR that uses a feature of another component must not
+8. **Dependencies:** a PR that uses a feature of another component must not
    be ready for merge before that component's prerelease is published and the
    minimum version is raised in the PR. A pin the PR adds or changes uses
    the latest compatible release of that dependency.
-8. **Stored data:** review every change to event classes, aggregate
+9. **Stored data:** review every change to event classes, aggregate
    attributes, event handlers, constructors and database tables against the
    history already stored in installs. Check that event names (topics) and
    attributes are unchanged, new attributes are initialised so old histories
    replay, new parameters have defaults, a test replays a history from the
    previous release, and the PR says whether a downgrade still works. Ask
    whether the change is needed at all; prefer designs without one.
-9. **Planned work:** check the open stories on the project board
+10. **Planned work:** check the open stories on the project board
    (`gh project item-list 2 --owner NL-BioImaging`, if you have access to it) and the issues of the
    touched repositories for planned work in the same area; in the public
    review cite only public issue numbers, never board details. Report a change
@@ -119,9 +124,9 @@ change fits. Check, in this order:
    an extension point in an existing function) would make the story easier
    later, suggest it, but do not build the story itself or add code nothing
    uses yet; mention larger preparations in the story instead.
-10. **Traceability:** the PR links its issue with `Closes` or `Refs`, or says
+11. **Traceability:** the PR links its issue with `Closes` or `Refs`, or says
    why it has none.
-11. **FAIR baseline (never blocking):** for a PR that creates a repository or
+12. **FAIR baseline (never blocking):** for a PR that creates a repository or
    prepares a release, check the
    [FAIR research software baseline](../../../CONTRIBUTING.md#fair-research-software)
    and list gaps as nits. For any other PR, report a gap as a suggested
@@ -143,9 +148,10 @@ proportion to the change:
   When the maintainer needs to see what was checked to trust the result, add
   at most a few bullets inside a collapsed `<details>` block.
 - Put behaviour that only a real stack can confirm (UI calls, cluster
-  commands, upgrades of existing data) and work outside the PR's scope in a
-  comment on the linked issue or a new issue, not in the review, so it
-  reaches the release checklist.
+  commands, upgrades of existing data, non-admin versus admin use) in a row of
+  the release test checklist on the open release PR, with this PR as its
+  source. Work outside the PR's scope goes in a comment on the linked issue or
+  a new issue, not in the review.
 
 The review is public: cite planned work by its public issue number only,
 never project board fields, priorities or private notes. Return the findings

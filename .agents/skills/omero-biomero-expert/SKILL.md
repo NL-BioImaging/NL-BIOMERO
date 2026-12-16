@@ -194,7 +194,9 @@ means all artifacts are ready:
    and add a row for each functional change that its own story's tests did
    not cover in a real stack, for example a workflow swap in the Slurm INIs.
    Stories test themselves; integration tests belong to the release, as rows
-   in this checklist, not as separate issues or board items. Step 6 runs every item
+   in this checklist, not as separate issues or board items. Each row says
+   whether it must be checked as a regular group member as well as an admin;
+   local acceptance and ACC run those rows as both. Step 6 runs every item
    locally; mark which items the ACC smoke tests cover and ask for the rest to
    be added to ACC. Set the **Release** field on the BIOMERO Roadmap board for
    every issue and PR that goes into the release, in any repository (add PRs
