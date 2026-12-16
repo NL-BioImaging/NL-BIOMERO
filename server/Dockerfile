@@ -25,6 +25,8 @@ RUN echo 'skip_if_unavailable=True' >> /etc/dnf/dnf.conf
 RUN yum -y install git
 USER omero-server
 
+# Configuration files - use shell script for restore
+ADD server/00-restore-config.sh* /startup/
 # LDAP configuration - add with correct values
 # ADD server/01-ldap-config.omero /opt/omero/server/config/
 

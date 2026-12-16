@@ -20,6 +20,7 @@ services:
     # Define named volumes to persist data on host after shutdown
     volumes:
       - "database:${POSTGRES_DATA_LOCATION}"
+      # - .\backup_and_restore\omero-2025-07-24-14-06-06-pg16:${POSTGRES_DATA_LOCATION}
 
   database-biomero:
     # Define a prebuilt Postgres image with a version
@@ -311,8 +312,15 @@ networks:
   omero:
 
 # Define the named volume(s) to persist data to the host computer
+# Mount restored data to the named volumes with external: true and name: <volume_name>
 volumes:
   database:
+    # external: true
+    # name: nl-biomero_database16 # If you upgraded from 11 to 16, use the restored db name here
   database-biomero:
+    # external: true
+    # name: biomero-2025-07-24-14-06-06-pg16 # Restored data
   omero:
+    # external: true
+    # name: omero-server-2025-07-29_12-09-40-UTC #  Restored data
   biomero-importer-containers:
