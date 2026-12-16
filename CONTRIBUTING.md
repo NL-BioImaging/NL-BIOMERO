@@ -154,6 +154,11 @@ is a requirement, not polish.
   DEBUG, and use WARNING when a feature is enabled but cannot run, so results
   silently fall back. Either log an error or raise it with its context, not
   both; the code that handles the exception logs it once, with its traceback.
+- Log every step of a multi-step or long-running operation (transfer, copy,
+  extraction, import, rebuild). Log its start and end at INFO with the
+  duration and the size or count it handled, so the logs show where the time
+  goes and where an interrupted run stopped. Details within a step go at
+  DEBUG.
 - Prefer typed structures over free-form dicts and string keys for state
   that crosses functions or components.
 - Give every setting one source, one reader and one parser. Other code and

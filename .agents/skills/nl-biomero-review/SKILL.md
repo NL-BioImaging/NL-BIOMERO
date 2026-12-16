@@ -65,6 +65,8 @@ this order:
    internals), suggest it as a should-fix finding. Code that rests on an
    unconfirmed root cause, or works around how a third-party tool (OME, Slurm)
    behaves inside, needs evidence that the simple version is not enough.
+   Check the logging rules explicitly: a decision without a log line, or a
+   step of a long operation without start, end and duration, is a should-fix.
 4. **Existing style:** compare everything the PR adds (code, frontend,
    documentation, configuration, tests) with the established style of the
    repository, meaning what was there before the current release, not the
