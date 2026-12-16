@@ -251,6 +251,10 @@ means all artifacts are ready:
    submit, read the result), and keeps screenshots with the checklist row.
    Scripted checks only reach what their author thought of; the browser shows
    what a user actually receives.
+   When a release changes documentation, the tester also builds the docs and
+   clicks through the rendered site, not only the RST source: the changed
+   pages, navigation, links, images and the front page. Screenshots of moved or
+   new pages go with the checklist row.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
 8. Publishing the GitHub prerelease, such as `vX.Y.Z-beta.N`, needs its own
