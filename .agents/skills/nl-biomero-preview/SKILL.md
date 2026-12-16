@@ -53,7 +53,14 @@ Check the plan, in this order:
 1. **Right place:** is this the layer that owns the behaviour (core,
    scripts, plugin backend, frontend, deployment)? Is a check the frontend
    makes also enforced on the server or API? Does the change belong upstream
-   in another component?
+   in another component? Place work only where its runtime can do it. In the
+   `omeroweb` container biomero is installed but only partly works: a
+   config-only `SlurmClient` (no SSH, no Slurm) and a bare `WorkflowTracker`
+   that reaches the event store through the tracking database but runs no
+   views. Anything that needs Slurm, the views or the supervisor runs in
+   `biomeroworker`. Core biomero stays free of OMERO concepts: OMERO.biomero
+   turns the session into plain values (user ID, admin flag) before it calls
+   core.
 2. **Cross-repository impact:** other components that call, store or show
    what changes; release order and pins; stored events and views that need
    compatibility or a rebuild.
@@ -65,9 +72,7 @@ Check the plan, in this order:
    backups and stored events. Search the deployment repositories and runbooks
    you can read for callers. Without a replacement for every user, deprecate
    and keep it; dropping existing support is a maintainer question, never an
-   "out of scope" line. Check what each process actually runs (for example,
-   OMERO.web has only a config-only biomero and a bare tracker) before you
-   place work there.
+   "out of scope" line.
 4. **Reuse and style:** existing components, helpers and constants are
    named and reused; the plan follows the component's reference module and
    the established style, not the newest addition.
