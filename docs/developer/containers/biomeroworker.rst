@@ -50,9 +50,10 @@ What the image adds
    * - ``processor.py``
      - The custom OMERO processor, described below.
    * - ``99-run.sh``
-     - Fills the worker address and master host into the ``worker.cfg`` and
-       ``ice.config`` templates, then starts the node. It replaces the
-       server's database start script, which a worker does not need.
+     - Replaces the base image's ``99-run.sh``: fills the worker address and
+       master host into the ``worker.cfg`` and ``ice.config`` templates, then
+       starts the node. The Dockerfile also removes ``60-database.sh``, which a
+       worker does not need.
 
 How a workflow's data travels
 -----------------------------
@@ -126,7 +127,11 @@ Developing and inspecting
 -------------------------
 
 During development you can upload a changed script through OMERO.web and run
-it without rebuilding; a release installs the scripts from their tag. New
+it without rebuilding. With detached workflows on (the demo default), the
+supervisor runs the workflow pipeline from the scripts installed in this
+image, so an uploaded ``SLURM_Run_Workflow`` only changes the launcher: rebuild
+the worker, or turn detached mode off, to test pipeline changes. A release
+installs the scripts from their tag. New
 workflows are added in the admin interface (:ref:`adding-new-workflows`); see
 :doc:`../workflow-development` for packaging them.
 
@@ -164,15 +169,11 @@ BIOMERO records every workflow event in the tracking database. To inspect it:
     # Replay events into the views from the start
     tracker.pull_and_process(leader_name=WorkflowTracker.__name__, start=1)
 
-To (re)build the analytics views with explicit listener settings:
-
-.. code-block:: python
-
-    slurmClient = SlurmClient(track_workflows=True,
-                              enable_job_accounting=False,
-                              enable_job_progress=True,
-                              enable_workflow_analytics=False)
-    slurmClient.initialize_analytics_system(True)
+To rebuild the analytics views on an installation, run **Slurm Init** (see
+the Analytics Settings in :doc:`../../sysadmin/omero-biomero-admin`).
+``SlurmClient.initialize_analytics_system(True)`` drops all view tables and
+rebuilds only the listeners enabled on that client, so do not call it with
+listeners switched off on a live installation.
 
 Troubleshooting
 ---------------
@@ -182,13 +183,11 @@ SSH, Slurm and configuration problems are covered in
 
 **Scripts do not run, or run on the wrong node**
    Check the ``nodedescriptors`` above and the grid with
-   ``omero admin diagnostics``. Run one detached supervisor per tracking
-   database: launcher claims keep two from running the same workflow, but
-   metadata maintenance requests are not claimed.
+   ``omero admin diagnostics``. Run one worker per tracking database
+   (:doc:`../../sysadmin/detached-workflows`).
 
 **A script does not see an environment variable**
-   Add it to ``make_env()`` or ``biomero.constants.slurm_env`` and rebuild the
-   image; restarting a container from the old image is not enough.
+   See *Environment forwarding* under `Custom processor`_.
 
 **Script and library versions do not match**
    The worker and the server must use the same ``BIOMERO_SCRIPTS_VERSION``,

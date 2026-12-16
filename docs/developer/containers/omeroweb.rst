@@ -32,7 +32,8 @@ What the image adds
      - OMERO.figure, OMERO.iviewer, OMERO.fpbioimage, OMERO.mapr,
        OMERO.parade and the webtagging autotag/tagsearch apps, with
        ``whitenoise`` and ``django-cors-headers``. Versions are pinned in
-       ``web/Dockerfile``; ``01-default-webapps.omero`` registers them.
+       ``web/Dockerfile``; ``01-default-webapps.omero`` registers them, except
+       the webtagging apps, which are installed but not enabled.
 
 Template changes
 ----------------
@@ -61,13 +62,14 @@ OMERO.web, and mounts ``../OMERO.biomero`` and ``../OMERO.forms`` from the
 folder next to NL-BIOMERO, so you start OMERO.web yourself and see code changes
 without rebuilding. The steps are in :doc:`../getting-started` and the
 `OMERO.biomero README <https://github.com/NL-BioImaging/OMERO.biomero#readme>`_.
-To test a change to the image itself:
+The development container does not run the startup scripts, so test a change
+to the image itself with the normal Compose file:
 
 .. code-block:: bash
 
-   docker compose -f docker-compose-dev.yml build omeroweb
-   docker compose -f docker-compose-dev.yml up -d
-   docker compose -f docker-compose-dev.yml logs omeroweb
+   docker compose build omeroweb
+   docker compose up -d omeroweb
+   docker compose logs omeroweb
 
 .. _uploader-data-flow:
 
