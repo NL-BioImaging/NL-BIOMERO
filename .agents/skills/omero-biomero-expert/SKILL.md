@@ -255,6 +255,11 @@ means all artifacts are ready:
    clicks through the rendered site, not only the RST source: the changed
    pages, navigation, links, images and the front page. Screenshots of moved or
    new pages go with the checklist row.
+   When a PR adds, renames or reorders OMERO script parameters, the tester
+   opens the script's form in OMERO.web and checks that each parameter shows
+   where it is meant to: right group, indentation and order, with nothing else
+   moved. `grouping` rendering in OMERO.web is unreliable, so a correct-looking
+   `grouping` string is not enough. Screenshot the form.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
 8. Publishing the GitHub prerelease, such as `vX.Y.Z-beta.N`, needs its own
