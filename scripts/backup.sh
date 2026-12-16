@@ -127,9 +127,14 @@ require_name() {
 # Relative paths are resolved against the directory of the config file.
 resolve_path() {
   local key="$1" path="$2"
-  [[ "${path}" =~ ${PATH_PATTERN} ]] || die "invalid path in ${key} '${path}': use letters, digits, _ . @ / + -"
   [[ "${path}" == /* ]] || path="${CONFIG_DIR}/${path}"
+  require_safe_path "${key}" "${path}"
   printf '%s' "${path}"
+}
+
+require_safe_path() {
+  local what="$1" path="$2"
+  [[ "${path}" =~ ${PATH_PATTERN} ]] || die "invalid path in ${what} '${path}': use letters, digits, _ . @ / + -"
 }
 
 validate_config() {
@@ -186,10 +191,13 @@ container_id() {
   printf '%s' "${id}"
 }
 
-container_is_running() {
+# Prints true or false, or nothing when the container cannot be found or
+# inspected, so callers can refuse what they cannot confirm.
+container_running_state() {
   local id
   id="$(container_id "$1")"
-  [[ -n "${id}" ]] && [[ "$(engine inspect --format '{{.State.Running}}' "${id}" 2>/dev/null)" == true ]]
+  [[ -n "${id}" ]] || return 0
+  engine inspect --format '{{.State.Running}}' "${id}" 2>/dev/null || true
 }
 
 exec_in() {
@@ -313,9 +321,12 @@ archive_metabase_h2() {
     return
   fi
   [[ -d "${h2_dir}" ]] || die "METABASE_H2_DIR ${h2_dir} is not a directory"
-  if container_is_running "${container}"; then
-    die "Metabase (${container}) is running, so its H2 database cannot be copied safely. Stop ${container} for this run, or remove METABASE_H2_DIR from the config to leave Metabase out."
-  fi
+  # Fails closed: only a container confirmed stopped allows the copy.
+  case "$(container_running_state "${container}")" in
+    false) ;;
+    true) die "Metabase (${container}) is running, so its H2 database cannot be copied safely. Stop ${container} for this run, or remove METABASE_H2_DIR from the config to leave Metabase out." ;;
+    *) die "cannot confirm that Metabase (${container}) is stopped: no such container. Check METABASE_CONTAINER, and stop Metabase with 'stop', not 'down'." ;;
+  esac
   log INFO "archive Metabase H2: start (${h2_dir}; ${container} is stopped)"
   tar -C "${h2_dir}" -czf "${archive}" .
   log INFO "archive Metabase H2: done, $(file_bytes "${archive}") bytes"
@@ -475,6 +486,7 @@ command_verify() {
 write_units() {
   local unit_dir="$1" user_mode="$2" script config_file="$3" mounts after=""
   script="$(readlink -f "$0")"
+  require_safe_path "the script location" "${script}"
   mounts="${CONFIG[BACKUP_DIR]}"
   [[ "${CONFIG[OMERO_DATA]}" != /* ]] || mounts+=" ${CONFIG[OMERO_DATA]}"
   # A system unit waits for the engine's daemon, so a catch-up run after boot
@@ -518,6 +530,7 @@ command_install() {
     "${systemctl[@]}" daemon-reload
     return
   fi
+  require_safe_path "the config location" "${config_file}"
   write_units "${unit_dir}" "${user_mode}" "${config_file}"
   "${systemctl[@]}" daemon-reload
   "${systemctl[@]}" enable --now "${UNIT_NAME}.timer"

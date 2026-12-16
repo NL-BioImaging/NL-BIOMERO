@@ -266,6 +266,25 @@ class RunTests(BackupScriptTestCase):
         self.assertIn("Metabase (metabase) is running", result.stderr)
         self.assertFalse((backup_set / "metabase-h2.tar.gz").exists())
 
+    def test_h2_is_refused_when_metabase_cannot_be_found(self):
+        self.write_config(METABASE_H2_DIR="metabase")
+        (self.state / "missing-metabase").touch()
+        result = self.backup("run")
+        backup_set = self.assert_failed_in(result, "archive Metabase H2")
+        self.assertIn("cannot confirm that Metabase (metabase) is stopped", result.stderr)
+        self.assertFalse((backup_set / "metabase-h2.tar.gz").exists())
+
+    def test_relative_paths_under_an_unsafe_config_directory_are_rejected(self):
+        unsafe = self.tmp / "my site"
+        unsafe.mkdir()
+        self.config = unsafe / "backup.conf"
+        self.config.write_text(f"BACKUP_DIR={self.backups}\nDATABASES=omero:database:omero:omero\n"
+                               "RECOVERY_FILES=.env\n")
+        result = self.backup("run")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("invalid path in RECOVERY_FILES", result.stderr)
+        self.assertEqual(self.sets(), [])
+
     def test_stopped_metabase_h2_is_archived(self):
         self.write_config(METABASE_H2_DIR="metabase", METABASE_CONTAINER="my-metabase")
         result = self.backup("run")
@@ -400,6 +419,25 @@ class VerifyTests(BackupScriptTestCase):
         newer.mkdir()
         self.assertIn("no COMPLETE marker", self.backup("verify").stderr)
         self.assertEqual(self.backup("verify", "--set", str(self.backup_set)).returncode, 0)
+
+    def rewrite_checksums(self) -> None:
+        names = [line.split()[1].lstrip("*") for line in (self.backup_set / "SHA256SUMS").read_text().splitlines()]
+        sums = subprocess.run(["sha256sum", *names], cwd=self.backup_set, capture_output=True, text=True, check=True)
+        (self.backup_set / "SHA256SUMS").write_text(sums.stdout)
+
+    def test_dump_that_pg_restore_cannot_list_fails(self):
+        (self.backup_set / "biomero.pg_dump").write_bytes(b"not a dump")
+        self.rewrite_checksums()
+        result = self.backup("verify")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL: biomero.pg_dump cannot be listed by pg_restore", result.stderr)
+
+    def test_unreadable_archive_fails(self):
+        (self.backup_set / "omero-files.tar.gz").write_bytes(b"not gzip")
+        self.rewrite_checksums()
+        result = self.backup("verify")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL: omero-files.tar.gz is not a readable archive", result.stderr)
 
     def test_no_set_fails(self):
         self.write_config(BACKUP_DIR=str(self.tmp / "empty"))
