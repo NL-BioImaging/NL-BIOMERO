@@ -323,6 +323,13 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
    Delete ``/root/restore`` when you no longer need it: it holds the
    stack's secrets.
 
+To bring an existing OMERO server's data into NL-BIOMERO, follow steps 4 to 9
+with its OMERO dump and ``/OMERO`` copy. Do not load its ``omero config get``
+output as it is: its ``omero.data.dir``, ``omero.db.*``,
+``omero.certificates.*`` and ``omero.glacier2.IceSSL.*`` values differ from
+the image's, and the server then fails to start. Copy only the settings you
+need into a mounted ``.omero`` file instead.
+
 .. _backup-omero-config:
 
 OMERO configuration at start-up
@@ -340,12 +347,13 @@ order; a later source wins:
 ``omero config load`` refuses a value that differs from one already set, so
 the snapshot can only be loaded into a fresh container, before the other
 sources: that is why step 8 uses the hook rather than loading it into the
-running server. A setting loaded from the snapshot lasts until the container
-is recreated. To keep it, put it in a mounted ``.omero`` file or a
+running server. For the same reason, while the snapshot stays at that path
+the hook loads it again at every restart, and the server fails to start with
+``Duplicate property`` once a ``.omero`` file or ``CONFIG_*`` variable sets a
+different value for one of its keys; delete it after the first start, as in
+step 9. A setting loaded from the snapshot lasts until the container is
+recreated. To keep it, put it in a mounted ``.omero`` file or a
 ``CONFIG_*`` variable.
-
-To bring an existing OMERO server's data into NL-BIOMERO, follow steps 4 to 9
-with its OMERO dump, ``/OMERO`` copy and ``omero config get`` output.
 
 PostgreSQL Version Upgrade
 --------------------------

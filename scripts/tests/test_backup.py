@@ -419,6 +419,10 @@ class ConfigTests(BackupScriptTestCase):
         self.write_config(DATABASES="omero:database:omero:omero;rm")
         self.assert_rejected("invalid database name 'omero;rm'")
 
+    def test_omero_server_outside_the_name_pattern_is_rejected(self):
+        self.write_config(OMERO_SERVER="omero;rm")
+        self.assert_rejected("invalid container 'omero;rm'")
+
     def test_malformed_database_entry_is_rejected(self):
         self.write_config(DATABASES="omero:database:omero")
         self.assert_rejected("is not label:container:user:dbname")
