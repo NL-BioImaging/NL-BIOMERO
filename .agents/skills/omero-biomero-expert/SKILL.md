@@ -243,6 +243,14 @@ means all artifacts are ready:
    published images (`docker-compose-from-dockerhub.yml`), once they are on
    Docker Hub; it is the route new users take and can drift from `docker-compose.yml`.
    Component fixes go back through steps 1-4.
+   A tester agent runs these checks on the shared local stack continuously,
+   after each merge or pin change, not only at release time, and again on the
+   release branch before ACC. When a change touches a UI, the tester also
+   clicks through it in a real browser, once as a regular group member and
+   once as an admin, following the user's path (open the screen, pick data,
+   submit, read the result), and keeps screenshots with the checklist row.
+   Scripted checks only reach what their author thought of; the browser shows
+   what a user actually receives.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
 8. Publishing the GitHub prerelease, such as `vX.Y.Z-beta.N`, needs its own

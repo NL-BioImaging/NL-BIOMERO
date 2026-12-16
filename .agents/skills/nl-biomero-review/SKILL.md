@@ -30,8 +30,14 @@ missing standard, note it in the findings and propose it as a guidance change
 
 Read `CONTRIBUTING.md`, the shared engineering rules and the component's
 `<repo>-dev` skill from the default branch, the documentation for the area the
-PR changes, then the diff and enough surrounding code to judge whether the
-change fits. Check, in this order:
+PR changes, the approved plan on the linked story (see
+[nl-biomero-preview](../nl-biomero-preview/SKILL.md)), then the diff and enough
+surrounding code to judge whether the change fits. The previewer already
+checked the plan's design choices (place, cross-repository impact, security
+design, reuse); do not redo them. Report code that deviates from the plan,
+and defects the code shows the plan missed; tell the dispatcher about the
+latter as a lesson for the preview guidance, not in the review. Check, in
+this order:
 
 1. **Correctness:** wrong behavior, data loss, broken contracts between
    components, missing error handling, security problems.
