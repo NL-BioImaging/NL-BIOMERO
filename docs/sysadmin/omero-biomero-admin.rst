@@ -514,6 +514,19 @@ are set; leaving both blank gives a full rebuild. A limited rebuild excludes
 older jobs from those views. It does not change the SACCT query window.
 See :doc:`metabase-admin` for dashboard access and deployment configuration.
 
+A rebuild (**Rebuild Analytics Views** in **Slurm Init**) drops these views and
+replays the recorded workflow events into them; the events themselves are kept.
+On a long history this takes a long time, and the script's result reports how
+long it took. While it runs:
+
+* the dashboards and run history show only part of the history, filling from
+  the oldest runs;
+* running workflows pause at their next status update and continue when the
+  views have caught up.
+
+Run a rebuild in a quiet window. If a rebuild was interrupted, run **Slurm
+Init** with **Rebuild Analytics Views** again to complete the views.
+
 Converters Settings
 ~~~~~~~~~~~~~~~~~~~
 
