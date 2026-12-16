@@ -26,6 +26,16 @@ metabase H2 files are commonly owned by uid/gid 2000
 
 Use `stat -c '%U:%G %a %n' <path>` and container `id` before changing ownership.
 
+## Deployment Topology
+
+- One BIOMERO tracking database belongs to one (BI)OMERO deployment. Separate
+  servers (for example acceptance and production) never share a tracking
+  database, so OMERO user and group IDs stored in it are unambiguous.
+- One `biomeroworker` per deployment is the supported setup. Extra workers for
+  scaling, if ever added, would sit inside that same deployment.
+- What biomero can do in each container (the partial biomero in `omeroweb`) is
+  in the preview skill's "Right place" check.
+
 ## Project-Local SSH
 
 Do not blindly mount host `~/.ssh` directly to the worker's final SSH directory. Host SSH permissions can be incompatible with the container user and can produce nested `.ssh/.ssh` state after restarts.
