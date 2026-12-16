@@ -33,7 +33,11 @@ Short, concrete, and posted as one comment on the story:
   hold until their dependencies are published.
 - **Tests:** what is tested at which layer, the flag states, admin and
   regular users, and the rows for the release test checklist.
-- **Docs:** which page gets which fact (admin, developer or user guide).
+- **Docs:** which repository's documentation and which page get each fact:
+  the NL-BIOMERO docs (admin, developer or user guide), a component's own docs
+  (for example biomero's Sphinx site, a README or an MkDocs site), or both,
+  with one home and a link from the other. As little duplication as possible,
+  as much linking as possible.
 - **Out of scope:** what is deliberately left out, with follow-up stories.
 
 ## Checks
@@ -86,11 +90,15 @@ Check the plan, in this order:
    Runtime versus Slurm Init settings, upgrade steps for administrators.
 6. **Tests and acceptance:** the plan's tests cover the behaviour at the
    lowest useful layer; real-stack behaviour gets release checklist rows.
-7. **FAIR baseline:** a new repository, package or release artefact meets
+7. **Documentation placement:** each fact the plan documents has exactly one
+   home, in the repository that owns the behaviour. The other docs link to it
+   rather than repeat it. Check the component's existing docs (Sphinx, MkDocs,
+   Markdown) before adding an NL-BIOMERO page, and the reverse.
+8. **FAIR baseline:** a new repository, package or release artefact meets
    the [FAIR research software baseline](../../../CONTRIBUTING.md#fair-research-software);
    provenance and metadata the story produces follow the existing FAIR
    features (RO-Crate, citation metadata).
-8. **Proportion:** the smallest change that solves the story; no new
+9. **Proportion:** the smallest change that solves the story; no new
    abstraction, dependency or configuration without a reason.
 
 ## Result
