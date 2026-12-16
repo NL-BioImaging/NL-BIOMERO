@@ -388,9 +388,9 @@ A results folder without this marker can be an attempt that stopped during the
 extraction: it holds the archive and part of its files. A retry reuses such a
 folder only when every file of the archive is extracted at full size;
 otherwise it downloads into a new folder and leaves this one as it is. Results
-folders from older versions have no marker either, and their files may be
-imported in place, so do not delete a folder only because the marker is
-missing.
+folders written by biomero-scripts before 2.9.0 have no marker either, and
+their files may be imported in place, so do not delete a folder only because
+the marker is missing.
 
 (result-archive-part)=
 #### `.<job>_out.zip.<random>.part`
