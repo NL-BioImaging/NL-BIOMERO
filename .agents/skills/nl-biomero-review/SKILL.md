@@ -102,6 +102,12 @@ this order:
    Internals on an admin or user page, or an explanation another page already
    gives, is a should-fix finding when the PR adds it, and an issue when it
    was already there.
+   Apply the boy scout rule to every page the PR touches. Shorter and
+   clearer beats complete: cut repetition and padding, and replace a long
+   explanation with a diagram or screenshot where it shows the same thing
+   faster. Detail that some readers need moves to the page of its audience
+   (often the developer guide) and is linked; it is not deleted. A page that
+   grows without getting clearer is a should-fix.
    For docs with measurements, tables or figures, check the rules in
    omero-biomero-expert `references/documentation.md` (Evidence and
    performance claims): n and dispersion stated, outcome on the Y axis,
