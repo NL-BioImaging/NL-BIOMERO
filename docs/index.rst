@@ -330,7 +330,7 @@ This documentation serves as your **main gateway** to the BIOMERO 2.0 ecosystem.
    </div>
 
 .. note::
-   Deployment, migration, and backup procedures shown in this documentation are examples for inspiration. They are not prescriptive recommendations and may not address all environments. Always adapt and validate them for your organization's security, compliance, and operational requirements.
+   Deployment and migration procedures shown in this documentation are examples for inspiration. They are not prescriptive recommendations and may not address all environments. Always adapt and validate them for your organization's security, compliance, and operational requirements.
 
 .. include:: _navigation.rst
 

@@ -30,11 +30,14 @@ the project's Docker Hub images. Not a site's production deployment.
 - `biomero-importer/`: git submodule (BIOMERO.importer).
 - `docs/`: Sphinx documentation. `plans/`: release plans and acceptance records.
 - `scripts/acceptance/`: reusable acceptance runners.
+- `scripts/backup.sh`: the supported backup (`docs/sysadmin/backup-restore.rst`).
 
 ## Build and check
 
 - Docs: `cd docs && sphinx-build -b html . _build_local` (current branch only).
 - Stack: `docker compose up -d --build`; see the runbook before rebuilding.
+- Backup script: `shellcheck scripts/backup.sh` and
+  `python -m unittest discover -s scripts/tests` (Linux; no stack needed).
 - CI: `.github/workflows/` builds the docs and the Docker images.
 
 ## Related repositories

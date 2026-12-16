@@ -1,5 +1,5 @@
 Metabase Administration
-======================
+=======================
 
 This guide covers the administrative setup and configuration of Metabase for NL-BIOMERO deployments. For technical development details, see :doc:`../developer/containers/metabase`.
 
@@ -178,18 +178,8 @@ Metabase stores all configuration in an H2 database file:
 * **File Format**: On disk appears as ``metabase.db.mv.db``
 * **Contains**: Dashboards, users, database connections, embedding keys
 
-**Backup Strategy**:
-
-.. code-block:: bash
-
-   # Stop Metabase container
-   docker-compose stop metabase
-   
-   # Backup database file
-   cp ./metabase/metabase.db.mv.db ./backups/metabase-$(date +%Y%m%d).db.mv.db
-   
-   # Restart container
-   docker-compose start metabase
+**Backup**: the H2 file can only be copied while Metabase is stopped. See
+:ref:`backup-metabase-h2` for how the backup script handles it.
 
 Upgrading Dashboards
 ~~~~~~~~~~~~~~~~~~~~
@@ -259,7 +249,7 @@ Network Access
 Data Protection
 ~~~~~~~~~~~~~~~
 
-* **Regular backups**: Automate Metabase database file backups
+* **Regular backups**: Include Metabase in the :doc:`backup <backup-restore>`
 * **Access logging**: Monitor dashboard access and admin activities
 * **Environment separation**: Use different credentials for dev/staging/production
 * **Database connection encryption**: Enable ``MB_ENCRYPTION_SECRET_KEY`` to encrypt stored database credentials with AES256 + SHA512 (see `Database Connection Encryption`_ for setup details)
