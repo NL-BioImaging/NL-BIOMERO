@@ -175,7 +175,11 @@ core (`biomero/slurm_client.py`): Google-style docstrings (summary line,
 `Args:` as `name (type): description`, `Returns:`, `Raises:`), type hints on
 every signature, f-strings (also in log messages; use other forms only where
 an f-string does not work) and double quotes. New components start in this
-style; reviewers comment on deviations.
+style; reviewers comment on deviations. Where this section says nothing, follow the
+[Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
+with a line length of 127 characters, as the lint step uses. A long string,
+such as an f-string, log message or URL, may run past that limit rather than
+be split mid-sentence.
 
 ### Compatibility, data and configuration
 

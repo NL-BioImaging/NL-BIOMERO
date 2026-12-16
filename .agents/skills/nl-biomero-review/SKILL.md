@@ -66,6 +66,10 @@ change fits. Check, in this order:
    example it should match (for example a docs card without the icons the
    other cards use). Where recent additions already differ, the established
    style wins; fix them in the PR when small.
+   Lint findings (flake8 in CI or run locally) on lines the PR adds or
+   changes are nits. On other lines of a function the PR touches, mention
+   them once as a boy scout nit. Findings elsewhere in the file are not part
+   of the review.
 5. **Tests:** regression tests at the lowest useful layer; every changed
    behavior and flag state (enabled, false, missing, empty) covered.
    Assertions check the exact outcome (for example the log level), not one of
