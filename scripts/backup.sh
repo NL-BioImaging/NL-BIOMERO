@@ -16,7 +16,7 @@
 set -Eeuo pipefail
 
 readonly CONFIG_KEYS=(CONTAINER_ENGINE COMPOSE_DIR BACKUP_DIR DATABASES OMERO_DATA OMERO_EXCLUDES
-  METABASE_H2_DIR METABASE_CONTAINER RECOVERY_FILES MAX_AGE_HOURS ON_CALENDAR)
+  METABASE_H2_DIR METABASE_CONTAINER OMERO_SERVER RECOVERY_FILES MAX_AGE_HOURS ON_CALENDAR)
 readonly DEFAULT_CONTAINER_ENGINE=docker
 readonly DEFAULT_OMERO_EXCLUDES="BioFormatsCache FullText"
 readonly DEFAULT_METABASE_CONTAINER=metabase
@@ -37,6 +37,11 @@ readonly SYSTEM_UNIT_DIR=/etc/systemd/system
 readonly OMERO_ARCHIVE=omero-files.tar.gz
 readonly METABASE_ARCHIVE=metabase-h2.tar.gz
 readonly RECOVERY_ARCHIVE=recovery-material.tar.gz
+# OMERO's own configuration (passwords included) travels only inside the
+# recovery archive, under this name; the omero CLI path is the one of the
+# openmicroscopy/omero-server image.
+readonly OMERO_CONFIG_MEMBER=omero.config
+readonly OMERO_CLI=/opt/omero/server/venv3/bin/omero
 readonly MANIFEST=manifest.txt
 readonly CHECKSUMS=SHA256SUMS
 readonly COMPLETE_MARKER=COMPLETE
@@ -114,7 +119,7 @@ apply_defaults() {
   : "${CONFIG[MAX_AGE_HOURS]:=${DEFAULT_MAX_AGE_HOURS}}"
   : "${CONFIG[ON_CALENDAR]:=${DEFAULT_ON_CALENDAR}}"
   local key
-  for key in COMPOSE_DIR BACKUP_DIR DATABASES OMERO_DATA METABASE_H2_DIR RECOVERY_FILES; do
+  for key in COMPOSE_DIR BACKUP_DIR DATABASES OMERO_DATA METABASE_H2_DIR OMERO_SERVER RECOVERY_FILES; do
     : "${CONFIG[${key}]:=}"
   done
 }
@@ -167,6 +172,7 @@ validate_config() {
     CONFIG[METABASE_H2_DIR]="$(resolve_path METABASE_H2_DIR "${CONFIG[METABASE_H2_DIR]}")"
   fi
   require_name "container" "${CONFIG[METABASE_CONTAINER]}"
+  [[ -z "${CONFIG[OMERO_SERVER]}" ]] || require_name "container" "${CONFIG[OMERO_SERVER]}"
   for item in ${CONFIG[RECOVERY_FILES]}; do resolved+=("$(resolve_path RECOVERY_FILES "${item}")"); done
   CONFIG[RECOVERY_FILES]="${resolved[*]}"
   [[ "${CONFIG[MAX_AGE_HOURS]}" =~ ^[1-9][0-9]*$ ]] || die "MAX_AGE_HOURS must be a positive whole number"
@@ -223,6 +229,8 @@ record_component() {
 # step, so verify and later tools never take it for a usable set.
 mark_failed_on_exit() {
   local status=$?
+  # The configuration snapshot holds passwords; it never stays outside the archive.
+  [[ -z "${SET_DIR}" ]] || rm -f "${SET_DIR}/${OMERO_CONFIG_MEMBER}"
   if [[ -n "${SET_DIR}" && ! -e "${SET_DIR}/${COMPLETE_MARKER}" ]]; then
     printf 'step: %s\nexit_status: %s\n' "${CURRENT_STEP}" "${status}" >"${SET_DIR}/${FAILED_MARKER}"
     log ERROR "backup failed in step '${CURRENT_STEP}'; incomplete set kept for inspection: ${SET_DIR}"
@@ -333,12 +341,33 @@ archive_metabase_h2() {
   record_component "${METABASE_ARCHIVE} included (${container} stopped)"
 }
 
+# Writes `omero config get --show-password` of OMERO_SERVER into the set
+# directory (0600 under umask 077) for the recovery archive. The values are
+# never logged; only the number of properties is.
+capture_omero_config() {
+  CURRENT_STEP="capture OMERO configuration"
+  local snapshot="${SET_DIR}/${OMERO_CONFIG_MEMBER}" count
+  log INFO "capture OMERO configuration: start (${CONFIG[OMERO_SERVER]})"
+  exec_in "${CONFIG[OMERO_SERVER]}" "${OMERO_CLI}" config get --show-password </dev/null >"${snapshot}" ||
+    die "omero config get failed in ${CONFIG[OMERO_SERVER]}"
+  [[ -s "${snapshot}" ]] || die "omero config get in ${CONFIG[OMERO_SERVER]} returned no properties"
+  count="$(wc -l <"${snapshot}")"
+  log INFO "capture OMERO configuration: done, ${count} properties"
+  record_component "${OMERO_CONFIG_MEMBER} included in ${RECOVERY_ARCHIVE} (from ${CONFIG[OMERO_SERVER]}, ${count} properties)"
+}
+
 archive_recovery_material() {
   CURRENT_STEP="archive recovery material"
   local archive="${SET_DIR}/${RECOVERY_ARCHIVE}" members=() item count
   if [[ -z "${CONFIG[RECOVERY_FILES]}" ]]; then
     log WARN "RECOVERY_FILES not set: no .env, SSH or BIOMERO config in this set"
-    record_component "${RECOVERY_ARCHIVE} skipped (RECOVERY_FILES not set)"
+  fi
+  if [[ -z "${CONFIG[OMERO_SERVER]}" ]]; then
+    log WARN "OMERO_SERVER not set: OMERO's own configuration is not in this set"
+    record_component "${OMERO_CONFIG_MEMBER} skipped (OMERO_SERVER not set)"
+  fi
+  if [[ -z "${CONFIG[RECOVERY_FILES]}${CONFIG[OMERO_SERVER]}" ]]; then
+    record_component "${RECOVERY_ARCHIVE} skipped (RECOVERY_FILES and OMERO_SERVER not set)"
     return
   fi
   # The allowlist states what a restore needs, so a missing entry fails the run.
@@ -346,12 +375,18 @@ archive_recovery_material() {
     [[ -e "${item}" ]] || die "RECOVERY_FILES entry ${item} does not exist"
     members+=(-C / "${item#/}")
   done
-  log INFO "archive recovery material: start (${CONFIG[RECOVERY_FILES]})"
+  if [[ -n "${CONFIG[OMERO_SERVER]}" ]]; then
+    capture_omero_config
+    CURRENT_STEP="archive recovery material"
+    members+=(-C "${SET_DIR}" "${OMERO_CONFIG_MEMBER}")
+  fi
+  log INFO "archive recovery material: start (${CONFIG[RECOVERY_FILES]:-no files} ${CONFIG[OMERO_SERVER]:+and OMERO configuration})"
   tar -czf "${archive}" "${members[@]}"
+  rm -f "${SET_DIR}/${OMERO_CONFIG_MEMBER}"
   chmod 600 "${archive}"
   count="$(tar -tzf "${archive}" | wc -l)"
   log INFO "archive recovery material: done, ${count} entries, $(file_bytes "${archive}") bytes"
-  record_component "${RECOVERY_ARCHIVE} included (${CONFIG[RECOVERY_FILES]})"
+  record_component "${RECOVERY_ARCHIVE} included (${CONFIG[RECOVERY_FILES]:-no files}${CONFIG[OMERO_SERVER]:+ and ${OMERO_CONFIG_MEMBER}})"
 }
 
 # Component versions come from the *_VERSION lines of allowlisted .env files;
@@ -429,13 +464,13 @@ expected_files() {
   for entry in ${CONFIG[DATABASES]}; do printf '%s.pg_dump\n' "${entry%%:*}"; done
   [[ -z "${CONFIG[OMERO_DATA]}" ]] || printf '%s\n' "${OMERO_ARCHIVE}"
   [[ -z "${CONFIG[METABASE_H2_DIR]}" ]] || printf '%s\n' "${METABASE_ARCHIVE}"
-  [[ -z "${CONFIG[RECOVERY_FILES]}" ]] || printf '%s\n' "${RECOVERY_ARCHIVE}"
+  [[ -z "${CONFIG[RECOVERY_FILES]}${CONFIG[OMERO_SERVER]}" ]] || printf '%s\n' "${RECOVERY_ARCHIVE}"
   printf '%s\n' "${MANIFEST}"
 }
 
 # Read-only: lists the dumps and archives without restoring or extracting.
 command_verify() {
-  local set_dir="$1" failures=0 name entry label container age_hours max_age_hours="${CONFIG[MAX_AGE_HOURS]}"
+  local set_dir="$1" failures=0 name entry label container listing age_hours max_age_hours="${CONFIG[MAX_AGE_HOURS]}"
   [[ -n "${set_dir}" ]] || set_dir="$(newest_set)"
   [[ -n "${set_dir}" && -d "${set_dir}" ]] || die "FAIL: no backup set in ${CONFIG[BACKUP_DIR]}"
   log INFO "verify: start (${set_dir})"
@@ -470,6 +505,17 @@ command_verify() {
       failures=$((failures + 1))
     fi
   done
+  if [[ -n "${CONFIG[OMERO_SERVER]}" && -f "${set_dir}/${RECOVERY_ARCHIVE}" ]]; then
+    # The listing is read whole first: grep -q on a pipe can stop tar early,
+    # which pipefail would report as a failure.
+    listing="$(tar -tzf "${set_dir}/${RECOVERY_ARCHIVE}" 2>/dev/null)" || listing=""
+    if grep -qx "${OMERO_CONFIG_MEMBER}" <<<"${listing}"; then
+      log INFO "PASS: ${OMERO_CONFIG_MEMBER} in ${RECOVERY_ARCHIVE}"
+    else
+      log ERROR "FAIL: ${OMERO_CONFIG_MEMBER} missing from ${RECOVERY_ARCHIVE}"
+      failures=$((failures + 1))
+    fi
+  fi
   age_hours=$((($(date +%s) - $(stat -c %Y "${set_dir}/${COMPLETE_MARKER}")) / 3600))
   if ((age_hours <= max_age_hours)); then
     log INFO "PASS: set is ${age_hours}h old (limit ${max_age_hours}h)"

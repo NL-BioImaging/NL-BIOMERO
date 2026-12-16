@@ -24,7 +24,7 @@ RUN_TIMEOUT_SECONDS = 60
 
 FAKE_ENGINE = r"""#!/usr/bin/env bash
 # Fake docker/podman. State files in $FAKE_STATE: running-<id>, missing-<service>,
-# fail-dump-<db>, empty-dump-<db>, bad-dump-<db>.
+# fail-dump-<db>, empty-dump-<db>, bad-dump-<db>, fail-omero-config, empty-omero-config.
 echo "$*" >>"$FAKE_STATE/engine-calls"
 case "$1" in
   compose)
@@ -49,6 +49,10 @@ case "$1" in
       [[ -e "$FAKE_STATE/empty-dump-$db" ]] && exit 0
       [[ -e "$FAKE_STATE/bad-dump-$db" ]] && { echo "not a dump"; exit 0; }
       printf 'PGDMP fake custom-format dump of %s\n' "$db"
+    elif [[ "$tool" == /opt/omero/server/venv3/bin/omero && "$*" == "config get --show-password" ]]; then
+      [[ -e "$FAKE_STATE/fail-omero-config" ]] && { echo "omero: cannot read config" >&2; exit 1; }
+      [[ -e "$FAKE_STATE/empty-omero-config" ]] && exit 0
+      printf 'omero.db.pass=db-s3cret\nomero.mail.password=mail-s3cret\nomero.web.public.enabled=true\n'
     elif [[ "$tool" == pg_restore ]]; then
       [[ "$(head -c 5)" == PGDMP ]] || { echo "pg_restore: input file does not appear to be a valid archive" >&2; exit 1; }
     else
@@ -128,6 +132,7 @@ class BackupScriptTestCase(unittest.TestCase):
             "BACKUP_DIR": str(self.backups),
             "DATABASES": "omero:database:omero:omero biomero:database-biomero:biomero:biomero",
             "OMERO_DATA": "nl-biomero_omero",
+            "OMERO_SERVER": "omeroserver",
             "RECOVERY_FILES": ".env web/slurm-config.ini",
         }
         values.update(overrides)
@@ -221,11 +226,71 @@ class RunTests(BackupScriptTestCase):
         self.assertNotIn("s3cret", manifest)
         self.assertNotIn("PASSWORD", manifest)
 
-    def test_recovery_material_holds_exactly_the_allowlist(self):
+    def test_recovery_material_holds_exactly_the_allowlist_and_omero_config(self):
         self.assertEqual(self.backup("run").returncode, 0)
         members = self.tar_members(self.only_set() / "recovery-material.tar.gz")
         relative_site = str(self.site).lstrip("/")
-        self.assertEqual(sorted(members), sorted([f"{relative_site}/.env", f"{relative_site}/web/slurm-config.ini"]))
+        self.assertEqual(sorted(members), sorted([f"{relative_site}/.env", f"{relative_site}/web/slurm-config.ini",
+                                                  "omero.config"]))
+
+    def test_omero_config_is_captured_into_the_recovery_archive_only(self):
+        result = self.backup("run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        backup_set = self.only_set()
+        self.assertIn("exec -i id-omeroserver /opt/omero/server/venv3/bin/omero config get --show-password",
+                      (self.state / "engine-calls").read_text())
+        self.assertIn("omero.config", self.tar_members(backup_set / "recovery-material.tar.gz"))
+        extracted = subprocess.run(["tar", "-xzOf", str(backup_set / "recovery-material.tar.gz"), "omero.config"],
+                                   capture_output=True, text=True, check=True).stdout
+        self.assertIn("omero.db.pass=db-s3cret", extracted)
+        self.assertFalse((backup_set / "omero.config").exists())
+        manifest = (backup_set / "manifest.txt").read_text()
+        self.assertIn("component: omero.config included in recovery-material.tar.gz (from omeroserver, 3 properties)",
+                      manifest)
+        for secret in ("db-s3cret", "mail-s3cret"):
+            self.assertNotIn(secret, manifest)
+            self.assertNotIn(secret, result.stderr)
+            self.assertNotIn(secret, result.stdout)
+
+    def test_omero_config_alone_still_writes_the_recovery_archive(self):
+        self.write_config(RECOVERY_FILES=None)
+        result = self.backup("run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        backup_set = self.only_set()
+        self.assertEqual(self.tar_members(backup_set / "recovery-material.tar.gz"), ["omero.config"])
+        self.assertEqual(stat.S_IMODE((backup_set / "recovery-material.tar.gz").stat().st_mode), 0o600)
+        self.assertEqual(self.backup("verify").returncode, 0)
+
+    def test_without_omero_server_the_config_is_skipped(self):
+        self.write_config(OMERO_SERVER=None)
+        result = self.backup("run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("config get", (self.state / "engine-calls").read_text())
+        self.assertIn("OMERO_SERVER not set", result.stderr)
+        backup_set = self.only_set()
+        self.assertNotIn("omero.config", self.tar_members(backup_set / "recovery-material.tar.gz"))
+        self.assertIn("component: omero.config skipped (OMERO_SERVER not set)",
+                      (backup_set / "manifest.txt").read_text())
+
+    def test_failing_omero_config_fails_the_run_and_leaves_no_snapshot(self):
+        (self.state / "fail-omero-config").touch()
+        result = self.backup("run")
+        backup_set = self.assert_failed_in(result, "capture OMERO configuration")
+        self.assertIn("omero config get failed in omeroserver", result.stderr)
+        self.assertFalse((backup_set / "omero.config").exists())
+
+    def test_empty_omero_config_fails_the_run(self):
+        (self.state / "empty-omero-config").touch()
+        result = self.backup("run")
+        backup_set = self.assert_failed_in(result, "capture OMERO configuration")
+        self.assertIn("returned no properties", result.stderr)
+        self.assertFalse((backup_set / "omero.config").exists())
+
+    def test_missing_omero_server_container_fails(self):
+        (self.state / "missing-omeroserver").touch()
+        result = self.backup("run")
+        self.assert_failed_in(result, "capture OMERO configuration")
+        self.assertIn("no container for omeroserver", result.stderr)
 
     def test_missing_allowlist_entry_fails_the_run(self):
         self.write_config(RECOVERY_FILES=".env web/missing.json")
@@ -422,6 +487,7 @@ class VerifyTests(BackupScriptTestCase):
 
     def rewrite_checksums(self) -> None:
         names = [line.split()[1].lstrip("*") for line in (self.backup_set / "SHA256SUMS").read_text().splitlines()]
+        names = [name for name in names if (self.backup_set / name).exists()]
         sums = subprocess.run(["sha256sum", *names], cwd=self.backup_set, capture_output=True, text=True, check=True)
         (self.backup_set / "SHA256SUMS").write_text(sums.stdout)
 
@@ -431,6 +497,22 @@ class VerifyTests(BackupScriptTestCase):
         result = self.backup("verify")
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL: biomero.pg_dump cannot be listed by pg_restore", result.stderr)
+
+    def test_recovery_archive_without_omero_config_fails(self):
+        archive = self.backup_set / "recovery-material.tar.gz"
+        subprocess.run(["tar", "-czf", str(archive), "-C", str(self.site), ".env"], check=True)
+        self.rewrite_checksums()
+        result = self.backup("verify")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL: omero.config missing from recovery-material.tar.gz", result.stderr)
+
+    def test_set_without_recovery_archive_fails_when_only_omero_server_is_set(self):
+        self.write_config(RECOVERY_FILES=None)
+        (self.backup_set / "recovery-material.tar.gz").unlink()
+        self.rewrite_checksums()
+        result = self.backup("verify")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("recovery-material.tar.gz missing from the set", result.stderr)
 
     def test_unreadable_archive_fails(self):
         (self.backup_set / "omero-files.tar.gz").write_bytes(b"not gzip")

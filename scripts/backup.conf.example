@@ -29,6 +29,12 @@ OMERO_EXCLUDES=BioFormatsCache FullText
 METABASE_H2_DIR=
 METABASE_CONTAINER=metabase
 
+# The OMERO server container (a Compose service with COMPOSE_DIR). Its
+# "omero config get --show-password" goes into recovery-material.tar.gz as
+# omero.config, so settings made with "omero config set" survive a restore.
+# Leave empty to skip.
+OMERO_SERVER=omeroserver
+
 # Files and directories needed to rebuild the stack. Add the SSH directory
 # named by SSH_HOST_PATH in .env as an absolute path, for example
 # /home/<user>/.ssh.
