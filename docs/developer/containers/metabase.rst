@@ -33,10 +33,9 @@ Access
 Dashboards in use
 ~~~~~~~~~~~~~~~~~
 
-* ``#2`` BIOMERO analytics
-* ``#6`` BIOMERO.importer (formerly OMERO Automated Data Importer)
-
-Both are published and embedded in OMERO.web (via OMERO.biomero) using iFrames.
+The supplied dashboards and their IDs are listed in
+:ref:`metabase-standard-dashboards`. Both are published and embedded in
+OMERO.web (via OMERO.biomero) using iFrames.
 
 Embedding in OMERO.web
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -70,67 +69,14 @@ Browse attached databases
 
 * In Metabase, you can browse the connected databases (OMERO and BIOMERO Postgres) directly from the UI. This is visible to anyone with access to your Metabase instance.
 
-Managing database connections
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _metabase-edit-dashboards:
 
-* Go to ``Settings > Admin settings > Databases`` to:
-  
-  - Add/remove databases
-  - Change host/port/username/authentication
-  - Sync new schemas and re-scan field values
-* Dashboards run real-time queries against these connections.
+Editing dashboards step by step
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-
-User account and password
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-* Change password via ``Settings > Account settings > Password``.
-* You can also review your login history there for security audits.
-* Resetting (admin) password, see https://www.metabase.com/docs/latest/people-and-groups/managing#resetting-the-admin-password
-
-
-Versioning and migration
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-* Metabase stores dashboards, questions, settings, and connections in its application database file.
-* In this deployment, the file path is configured via ``MB_DB_FILE`` (e.g., ``/metabase-data/metabase.db``). On disk (H2), this may appear as ``metabase.db.mv.db`` in the mounted volume.
-* This file contains sensitive data (secrets, DB URLs, embedding keys, admin users). Options to propagate changes:
-  
-  - Manually replicate dashboard changes across environments
-  - Distribute the Metabase DB file and then update secrets per environment (DB URLs, embedding keys, admin password)
-* Consider committing the DB file to source control only if acceptable for your security model.
-
-Upgrading Metabase Dashboards
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Upgrading metabase dashboards is not straightforward sadly (at least not in the free version). You have 2 ways to go about this: 
-
-1. **Replace database with updated dashboards** - Take a new metabase database (``metabase.db.mv.db``) with updated dashboards and manually update all the admin values to match your environment again
-2. **Keep existing database** - Keep your metabase database (``metabase.db.mv.db``) and manually apply all the dashboard updates
-
-Upgrade Scenario 1: Replace Database
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-**Step 1: Replace the database file**
-
-- Copy a ``metabase.db.mv.db`` (e.g. from our latest GitHub release) to your mount location of your metabase container
-- Restart the container
-
-**Step 2: Reconfigure environment settings**
-
-Now you need to reconfigure all security settings for your environment. This is essentially the same process as the initial setup described in the :doc:`../../sysadmin/metabase-admin` guide, with the difference that you'll be using default credentials to log in:
-
-- Go to your metabase URL in a browser (e.g. localhost:3000 or whatever you mapped it to with your reverse proxy)
-- Log in with the default login credentials (e.g. see the .env in our latest GitHub release), not with your changed credentials
-- Follow the security setup steps from :doc:`../../sysadmin/metabase-admin` to update database connections, regenerate the embedding key, and update URL redirects
-- Change your admin password: Settings > Account settings > Password
-
-**Step 3: Restart OMERO.web**
-
-Restart OMERO.web to take the new METABASE_SECRET_KEY into account.
-
-Upgrade Scenario 2: Keep Existing Database
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Database connections, accounts, backups and dashboard upgrades are
+administrator tasks, described in :doc:`../../sysadmin/metabase-admin`. To change
+the supplied dashboards in place:
 
 - Go to your metabase URL in a browser (e.g. localhost:3000 or whatever you mapped it to with your reverse proxy)
 - Log in with your specific credentials
@@ -155,28 +101,6 @@ Upgrade Scenario 2: Keep Existing Database
   - When you're happy, click "Save" and "Replace original question" to immediately have it changed on your dashboard. Or "Save as new question" if so inclined. To add new questions to your dashboard, go to "Edit dashboard" again.
 
 The changes should take effect in Metabase and OMERO.web without any delays or restarts.
-
-
-Troubleshooting
----------------
-
-Common Issues and Solutions
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**"Message seems corrupt or manipulated" error in OMERO.web iFrame**
-
-If you see the metabase iframe saying "Message seems corrupt or manipulated" in the OMERO.web plugin, it means that the embedding key for Metabase is not correct. 
-
-**Solution:**
-Change the ``METABASE_SECRET_KEY`` environment variable for OMERO.web to match the embedding key in Metabase:
-
-1. Go to Metabase: Settings > Admin settings > Embedding
-2. Click "Manage" on the Static embedding card 
-3. Copy the current embedding key
-4. Update your ``.env`` file: ``METABASE_SECRET_KEY=<the_copied_key>``
-5. Restart OMERO.web to pick up the new key
-
-Alternatively, you can regenerate a new embedding key in Metabase (step 2 above: "Regenerate key") and then update your environment variable accordingly.
 
 
 Related Documentation

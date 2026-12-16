@@ -160,56 +160,14 @@ Custom Processor Implementation
 Detached Workflow Execution
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A workflow run outlives the OMERO session that asks for it: data transfer,
-conversion, Slurm execution and result import together take longer than a
-browser tab, or an OMERO session timeout, can be relied on to last.
-
-With ``BIOMERO_DETACHED_WORKFLOWS`` enabled, ``SLURM_Run_Workflow.py`` and
-``SLURM_Run_Workflow_Batched.py`` no longer run the pipeline themselves. They
-validate the request, start the workflow in the tracker, record everything the
-run needs in a *launcher task* and return, so the user can close the tab. A
-``WorkflowSupervisor`` thread in this processor then finds those queued runs
-and executes each one in a worker thread, calling the same
-``execute_workflow_pipeline()`` the script would have called inline.
-
-Each worker connects as the processor's own OMERO user and sudoes into the
-requesting user's account and group, so results are created and owned exactly
-as an inline run creates them.
-
-An interrupted run (worker crash, container restart) is picked up again once
-its supervisor's claim has run out (at once after a clean shutdown, when
-IceGrid stops the Processor and so runs ``ProcessorI.cleanup``; after a
-container stop or a kill, the lease, at most about five minutes): the
-pipeline skips a transfer or conversion that already completed and resumes
-monitoring a Slurm job it already submitted, rather than submitting it twice.
-A job that failed or was cancelled is submitted anew, and a run that cannot
-read its task history fails instead of starting over.
-
-**Settings**:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Variable
-     - Default
-     - Meaning
-   * - ``BIOMERO_DETACHED_WORKFLOWS``
-     - ``false`` (``true`` in this stack's compose file)
-     - Queue workflow runs for the supervisor instead of running them inline.
-   * - ``BIOMERO_MAX_ACTIVE_WORKFLOWS``
-     - ``4``
-     - How many workflows to drive at once. Batched parents do not count
-       towards this, since they only wait for their children.
-   * - ``BIOMERO_SUPERVISOR_POLL_SECONDS``
-     - ``10``
-     - How often to look for newly queued workflows.
-   * - ``BIOMERO_SUPERVISOR_STARTUP_GRACE_SECONDS``
-     - ``60``
-     - How long to wait after processor startup before recovering queued or
-       interrupted workflows.
+With ``BIOMERO_DETACHED_WORKFLOWS`` enabled, the workflow scripts record a
+*launcher task* and return; a ``WorkflowSupervisor`` thread in this processor
+then runs each queued workflow in a worker thread, through the same
+``execute_workflow_pipeline()`` that inline runs use. The settings and their
+defaults are in :doc:`../../sysadmin/detached-workflows`.
 
 .. note::
-   Set these variables in this stack's ``.env`` file; Compose forwards them to
+   Set the detached-mode variables in this stack's ``.env`` file; Compose forwards them to
    the worker container. The enable switch is also forwarded to ``omeroweb``
    so OMERO.biomero can display the correct session guidance. All four names
    are centralized in ``biomero.constants.slurm_env``. The enable switch is
@@ -264,22 +222,10 @@ This file contains:
 * CellProfiler measurements
 * Custom analysis workflows
 
-**Configuration Override**:
-
-The web interface can mount a different configuration that overrides this base file:
-
-.. code-block:: yaml
-
-    # In docker-compose
-    volumes:
-      - "./slurm-config-override.ini:/etc/slurm-config.ini:ro"
-
-.. note::
-   **Configuration Hierarchy**:
-   
-   1. **Base file** (in container): Default workflows and settings
-   2. **Override file** (mounted): Admin customizations via web interface
-   3. **Limitation**: Override can modify/add but cannot delete base configurations
+In NL-BIOMERO the worker reads the same ``slurm-config.ini`` that the
+OMERO.biomero admin form writes; see
+:ref:`analyzer-configuration-management` for how the shared file and the
+legacy layered configuration behave.
 
 Analytics Configuration
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -551,7 +497,6 @@ Related Documentation
 
 * :doc:`omeroserver` - Server container and script installation
 * :doc:`../architecture` - Overall system architecture  
-* :doc:`releases` - Container release process
 * :doc:`analyzer-importer-integration` - Analyzer + Importer integration (technical)
 * `BIOMERO.analyzer + Importer Admin Guide <../../sysadmin/analyzer-importer-admin.html>`_ - Deployment guide
 * `BIOMERO Documentation <https://github.com/NL-BioImaging/biomero>`_

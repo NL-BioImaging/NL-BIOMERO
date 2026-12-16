@@ -8,11 +8,6 @@ Use **Import → Admin** to manage browser uploads and group folders, and
 follows the plugin's settings sections and explains what to change, when it
 takes effect, and which deployment features it requires.
 
-.. note::
-   For technical details about the Metabase integration and container configuration, 
-   see :doc:`../developer/containers/metabase`. For Metabase administrative setup
-   and security configuration, see :doc:`metabase-admin`.
-
 Accessing Admin Interfaces
 ---------------------------
 
@@ -25,6 +20,8 @@ Importer Admin Configuration
 ----------------------------
 
 The Importer Admin tab manages settings for BIOMERO.importer (formerly ADI).
+
+.. _importer-general-settings:
 
 General Settings
 ~~~~~~~~~~~~~~~~
@@ -135,6 +132,8 @@ changes that need initialization from those used directly by new runs:
 Deployment feature flags are configured outside this form and may require
 recreating the affected services. They are distinct from both indicators.
 
+.. _analyzer-configuration-management:
+
 Configuration Management
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -188,6 +187,8 @@ Run **Slurm Init** after changing the cluster connection.
 
 .. note::
    The alias must match an entry in your SSH config. For SSH setup and configuration details, see :doc:`slurm-integration`.
+
+.. _ssh-recovery-window:
 
 SSH recovery window
 ^^^^^^^^^^^^^^^^^^^
@@ -383,26 +384,9 @@ This section appears when ``BIOMERO_SHALLOW_ZARR`` is enabled in the deployment;
 it also requires the Analyzer–Importer integration. The demo enables shallow
 storage. Other deployments opt in explicitly. The **Remote shallowing** switch
 chooses where processing happens; turning it off selects local importer
-processing rather than disabling shallow storage.
-
-Result handling follows this order:
-
-.. list-table:: Result storage decision
-   :header-rows: 1
-   :widths: 42 58
-
-   * - Condition
-     - Behaviour
-   * - Shallow storage disabled
-     - Keep full results; metadata and workflow settings cannot trigger pruning.
-   * - Usable, run-bound RO-Crate label output declaration
-     - Reuse the known input automatically, without original-pixel comparison
-       or another administrator approval.
-   * - No usable declaration; workflow shortcut enabled
-     - Reuse the known input according to the saved workflow policy.
-   * - Neither declaration nor shortcut
-     - Compare compatible stored pyramid pixels; retain the full result when
-       no supported match can be established.
+processing rather than disabling shallow storage. The order in which BIOMERO
+decides whether a result is shallowed is in the developer guide:
+:ref:`shallow-output-handling`.
 
 The **Skip original-pixel comparison** switch is on each workflow card under
 **Shallow result storage**. Shallow storage saves space, but comparing returned
@@ -423,10 +407,6 @@ OMERO.biomero uses this saved preference as the default for a normal workflow
 script input when launching a new run. An explicitly supplied input takes
 precedence, including false. Running the OMERO script directly uses its own
 default of false; scripts do not read the web interface's ``[UI]`` settings.
-
-This path supports results containing an enclosing image and its produced label
-datasets. A bare labels-only output is not automatically materialized into a
-full result. See :ref:`shallow-output-details` for comparison semantics.
 
 .. list-table:: Shallow result processing controls
    :header-rows: 1
@@ -658,13 +638,11 @@ tooltip names the Zarr and OME-Zarr versions. Plate workflows keep their plate
 icon, with the same version color and tooltip. These indicators follow current
 edits; **Save Settings** applies them to new runs.
 
-Existing stores keep their original format. The web app passes the selected
-version to the workflow script. Compatible stores are reused; a mismatch uses
-the normal OMERO export in the requested format and retains full results for
-that run. It neither replaces the canonical nor registers a second one.
-Matching shallow inputs reconstruct their managed labels; mismatched inputs
-export the selected OMERO pixels without reconstructing inherited label layers.
-This setting does not change importer preprocessing output formats.
+Choosing a version does not convert existing stores. When an input is stored
+in the other version, that run exports it from OMERO in the selected version
+and keeps its result full. See :doc:`../developer/zarr-workflow-development`
+for how input formats are matched. This setting does not change importer
+preprocessing output formats.
 
 Plate and Image Input
 ^^^^^^^^^^^^^^^^^^^^^
@@ -689,8 +667,6 @@ manually. BIAFLOWS descriptors do not declare these file-type requirements.
 Bilayers does not yet declare Zarr v2/v3 capabilities. The version is therefore
 an explicit administrator choice: general Zarr support never automatically
 selects v3. Rereading a descriptor preserves a valid manual version choice.
-Version capability interpretation can use this same descriptor path once the
-Bilayers contract defines it.
 
 **Save Settings** persists JSON workflow-name lists in the existing INI ``[UI]``
 section: ``plate_workflows``, ``dual_mode_workflows``, ``zarr_workflows`` and
@@ -748,8 +724,8 @@ the mounted storage, service permissions and the picker's dot-name filter.
 
 For SLURM connection, SSH, and deployment issues, see :doc:`slurm-integration`.
 
-For Metabase-specific troubleshooting (e.g., "Message seems corrupt" errors), 
-see :doc:`../developer/containers/metabase`.
+For Metabase-specific troubleshooting (e.g., "Message seems corrupt" errors),
+see :doc:`metabase-admin`.
 
 Related Documentation
 ---------------------
@@ -759,7 +735,7 @@ Related Documentation
 * :doc:`remote-shallower` - Shallow storage deployment, helper setup and performance
 * :doc:`resumable-uploader` - Browser upload storage, formats and reverse-proxy setup
 * `BIOMERO configuration reference <https://nl-bioimaging.github.io/biomero/slurm-configuration.html>`_ - INI keys, environment overrides and submission precedence
-* :doc:`../developer/containers/metabase` - Metabase container configuration and troubleshooting
+* :doc:`metabase-admin` - Metabase dashboards, embedding and troubleshooting
 * :doc:`../developer/containers/omeroweb` - OMERO.web container setup
 * :doc:`deployment` - Initial deployment configuration
 * :doc:`docker-compose-scenarios` - Container orchestration examples

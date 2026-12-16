@@ -92,9 +92,6 @@ Supporting Libraries
 Custom Interface Modifications
 ------------------------------
 
-.. warning::
-   These direct OMERO.web modifications may be replaced by plugin-based approaches in future versions.
-
 Current modifications include:
 
 **Pretty Login Page**
@@ -117,6 +114,53 @@ Current modifications include:
     - *Legacy features:*
       - Metabase dashboard embedding
       - Custom navigation elements
+
+.. _uploader-data-flow:
+
+Resumable Uploader Data Flow
+----------------------------
+
+.. tip::
+   🎥 **Visual explanation · 1:24:** :ref:`See how uploads enter the same
+   asynchronous in-place import route <video-in-place-importing>`.
+
+The life cycle of a browser upload (see :doc:`../../sysadmin/resumable-uploader`
+for its configuration) and its automatic import follows these steps:
+
+1. **Initialize Uppy Client**
+   - The user opens the "Upload images" tab in the OMERO.biomero plugin webclient.
+   - The React frontend initializes the `Uppy` uploader with the `Tus` plugin, pointing to the `/omero_biomero/upload/` endpoint.
+   - The chunk size is passed to the client (converted from `UPLOADER.chunk_size` setting).
+
+2. **Upload Handshake (POST)**
+   - The client initiates an upload by sending a `POST` request to `/omero_biomero/upload/` with `Upload-Length` and base64-encoded `Upload-Metadata` (such as filename, active group, and username).
+   - `TusUploadView` verifies the user's OMERO session.
+   - It generates a unique `resource_id` (UUID), initializes a temporary chunk file, and saves the metadata to `<resource_id>.meta`.
+   - Returns a `201 Created` status with the upload resource `Location` header pointing to `/omero_biomero/upload/<resource_id>`.
+
+3. **Streaming Chunks (PATCH)**
+   - The client streams file chunks sequentially using `PATCH` requests to `/omero_biomero/upload/<resource_id>` with the current `Upload-Offset`.
+   - The server validates the offset, streams the bytes in 1MB buffer steps directly to the chunk file, and updates the metadata offset on disk.
+
+4. **File Assembly & Relocation**
+   - Once `new_offset` equals the total file length, the server triggers finalization.
+   - The server resolves the destination directory based on the user group mapping setting.
+   - The completed file is moved from the chunk directory to the target path. In case of duplicate filenames, a numeric suffix (e.g. `_1`) is appended.
+   - Temporary chunks and metadata files are deleted.
+
+5. **Import Queue Trigger (POST)**
+   - Upon successful completion, Uppy fires the `upload-success` event.
+   - The frontend receives the finalized filename (exposed via the `Upload-Filename` header) and calls `POST /omero_biomero/importer/import_uploaded_file/`.
+   - The request contains the `filename`, target `datasetId`, `datasetType` (Dataset or Project), and target `group`/`groupId`.
+
+6. **Order Creation**
+   - The backend checks user write access to the target dataset/project.
+   - It searches candidate paths for the uploaded file.
+   - Once validated, the backend queues a new order in the ingestion database (``imports`` table) via the ``log_ingestion_step`` utility with stage ``STAGE_NEW_ORDER`` ("Import Pending").
+
+7. **Background Import Processing**
+   - The ``biomero-importer`` daemon continuously polls the database for new orders in the ``STAGE_NEW_ORDER`` stage.
+   - The worker validates the files, executes any associated preprocessing OCI containers (e.g., converting Incucyte datasets using Podman), and performs the final OMERO import to link the files in-place.
 
 Dockerfile Key Sections
 ------------------------
@@ -184,77 +228,11 @@ Making Changes
    - Use environment variables for dynamic settings
    - Test startup script changes in development containers
 
-Customizing Login Page with Volume Mounts
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Customizing the Login Page
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can customize the OMERO.web login page without rebuilding the container by mounting custom files over the default ones. This is particularly useful for branding and institutional customization.
-
-**Example: Custom Institution Banner**
-
-Mount your own banner image (here ``your-banner.png``, which you supply) to replace the default NL-BioImaging banner:
-
-.. code-block:: yaml
-
-   services:
-     omeroweb:
-       volumes:
-         - "../web/your-banner.png:/opt/omero/web/venv3/lib/python3.12/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/nl-bioimaging-banner.png:ro"
-
-**Example: Custom Footer Images**
-
-To customize the footer section with your own organization logos and links, mount custom image files:
-
-.. code-block:: yaml
-
-   services:
-     omeroweb:
-       volumes:
-         # Custom footer logos
-         - "../web/local_omeroweb_edits/pretty_login/login_page_images/your-org-logo.png:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/Cellular Imaging.png:ro"
-         - "../web/local_omeroweb_edits/pretty_login/login_page_images/your-sponsor-logo.png:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/DBI.png:ro"
-
-**Example: Complete Login Page Template**
-
-For more extensive customization, you can mount a completely custom login.html template. The changes are minimal and focus mainly on the footer section:
-
-**Key Changes in login.html:**
-
-**Custom Footer Section** - Replace the default footer with your organization's links:
-
-.. code-block:: html
-
-   <div class="footer-content">
-       <a href="https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO" class="footer-section custom-banner" target="_blank" rel="noopener noreferrer">
-           <img src="{% static 'webclient/image/login_page_images/Cellular Imaging.png' %}" alt="Cellular Imaging Icon" class="section-icon">
-           <p class="section-text">Cellular Imaging, Amsterdam UMC <br> Developing data management and analysis <br> for your research</p>
-       </a>
-       <a href="https://www.dbi-infra.eu/" class="footer-section uploader-section" target="_blank" rel="noopener noreferrer">
-           <img src="{% static 'webclient/image/login_page_images/DBI.png' %}" alt="DBI Icon" class="section-icon" style="height: 60px; width: auto;">
-           <p class="section-text">Server kindly supported <br> by Danish BioImaging Infrastructure!</p>
-       </a>
-   </div>
-
-
-
-**Docker Compose Mount:**
-
-.. code-block:: yaml
-
-   services:
-     omeroweb:
-       volumes:
-         # Custom login page template (minimal changes shown above)
-         - "../web/local_omeroweb_edits/pretty_login/login.html:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/templates/webclient/login.html:ro"
-         # Supporting images
-         - "../web/local_omeroweb_edits/pretty_login/login_page_images/:/opt/omero/web/venv3/lib/python3.9/site-packages/omeroweb/webclient/static/webclient/image/login_page_images/:ro"
-
-**Important Notes:**
-
-- All mounted files should be read-only (``:ro``) to prevent accidental modification
-- The custom login.html should maintain the same Django template structure
-- Footer links in the template can be updated to point to your organization's resources
-- Image paths in the login.html must match the mounted file locations
-- Changes take effect immediately without container rebuild
+Replacing the login banner or template with volume mounts, without rebuilding
+the image, is described in :doc:`../../sysadmin/ui-customization`.
 
 Testing
 ~~~~~~~

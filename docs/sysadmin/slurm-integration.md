@@ -393,75 +393,23 @@ docker exec biomeroworker cat /opt/omero/server/slurm-config.ini
 
 ## Advanced: BIOMERO Environment Variable Overrides
 
-BIOMERO reads its runtime behaviour from the authoritative `slurm-config.ini`, but many settings can also be
-overridden per-deployment via environment variables set on the `biomeroworker` service in
-`docker-compose.yml`. This is useful for cluster-specific tuning without touching the shared
-config file.
+BIOMERO reads its runtime behaviour from the authoritative `slurm-config.ini`,
+but many settings can also be overridden per deployment with environment
+variables on the `biomeroworker` service. An override takes precedence over the
+saved INI value, and OMERO.biomero cannot see which overrides are active on a
+worker, so a value changed in the admin form then has no effect. Keep
+administrator-managed settings in the shared INI (see
+{ref}`analyzer-configuration-management`) and use an override only for a value
+that must be fixed for a deployment.
 
-Environment-managed values take precedence over the file. Because container
-environments are process-local, OMERO.biomero documents the supported variable
-names but cannot determine which overrides are active on a worker.
+With **Pull Images via sbatch**, Slurm Init submits one bounded job array for
+missing or invalid workflow and converter images. Per-image logs are written as
+`pull-image-<array>_<task>.log`; **Slurm Check Setup** reports each image as
+`READY`, `RUNNING` or `FAILED`. Re-running Slurm Init skips valid images and
+submits only missing or failed ones.
 
-BIOMERO library defaults remain backward compatible. The NL-BIOMERO local-demo
-template deliberately enables scheduler-native image initialization so container
-builds do not consume the Slurm controller/login node. Its resource values must
-fit both linked local Compose clusters; real HPC deployments belong in their
-site-specific repositories and should override these values there.
-
-```yaml
-# In docker-compose.yml — biomeroworker environment block
-environment:
-  # --- Job history window ---
-  # How far back sacct queries go (rolling days, overrides absolute date)
-  BIOMERO_SACCT_START_DAYS_AGO: 2
-
-  # --- Env-file submission ---
-  # Write workflow env vars to a per-job file instead of passing via SSH session.
-  # Use when your cluster's sbatch does not reliably inherit SSH environment variables.
-  BIOMERO_ENV_FILE_SUBMISSION: "false"
-
-  # --- GPU support ---
-  # Enable dynamic GPU flag handling in generated scripts and submissions.
-  BIOMERO_INJECT_GPU_FLAG: "false"
-  # Shared fallback partition for GPU workflows (only used when inject_gpu_flag is true)
-  BIOMERO_GPU_PARTITION: gpu
-  # Shared fallback GRES for GPU workflows
-  BIOMERO_GPU_GRES: "gpu:1"
-  # Whether to emit the shared GPU fallback as --gres or --gpus
-  BIOMERO_GPU_RESOURCE_FLAG: gres
-
-  # --- Image pull / build via sbatch ---
-  # Submit workflows and converters as one bounded job array. Generic sbatch_*
-  # settings (including sbatch_time) apply unless a dedicated value overrides them.
-  BIOMERO_IMAGE_PULL_VIA_SBATCH: "true"
-  # Portable values for the local CPU and GPU Compose demos.
-  BIOMERO_PULL_CPUS: "1"
-  BIOMERO_PULL_MEM: "2G"
-  BIOMERO_PULL_CONCURRENCY: "2"
-  # Do not set BIOMERO_PULL_TIME or BIOMERO_PULL_PARTITION here: the local
-  # demos use unlimited time and have different default partition names.
-
-  # --- Apptainer tmp / cache dirs ---
-  # Fallback locations when compute-node-local SLURM_TMPDIR is unavailable.
-  BIOMERO_APPTAINER_TMPDIR: "/data/my-scratch/.apptainer-tmp"
-  BIOMERO_APPTAINER_CACHEDIR: "/data/my-scratch/.apptainer-cache"
-
-  # --- Zip command ---
-  # Override the zip tool used on the cluster. Default: auto-detects 7z or 7za.
-  BIOMERO_SLURM_ZIP_CMD: "7za"
-```
-
-Each array task auto-detects `apptainer` or `singularity`. The selected runtime
-resolves the registry manifest through its native build path, builds in
-compute-node-local `$SLURM_TMPDIR` when available, validates the SIF, and
-publishes it atomically. No separate registry inspection tool is required.
-The concurrency suffix (for example `%4`) bounds simultaneous extraction and
-SquashFS work. Per-image logs are written as `pull-image-<array>_<task>.log`, and
-structured status distinguishes `READY`, `RUNNING`, and `FAILED`. Re-running the
-initializer skips valid versioned SIFs and submits only missing or failed images.
-
-For the full reference — including `slurm-config.ini` keys, types, defaults, and precedence
-rules — see the
+For the variable names, `slurm-config.ini` keys, types, defaults and precedence
+rules, see the
 [BIOMERO configuration reference](https://nl-bioimaging.github.io/biomero/configuration-reference.html).
 
 ## Further Reading
