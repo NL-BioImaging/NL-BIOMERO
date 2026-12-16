@@ -385,31 +385,25 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="backup-restore.html">Backup and Restore</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#nl-biomero-backup-restore-scripts">NL-BIOMERO Backup &amp; Restore Scripts</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#quick-start">Quick Start</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#master-backup-recommended">Master Backup (Recommended)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#common-options">Common Options</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-backup-workflow">Typical Backup Workflow</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-restore-workflow">Typical Restore Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#what-is-backed-up">What is backed up</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#consistency">Consistency</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#individual-script-usage">Individual Script Usage</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#database-backup">Database Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#server-backup">Server Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#metabase-backup">Metabase Backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#setup">Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#windows-hosts">Windows hosts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#metabase-on-h2">Metabase on H2</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#restore-scripts">Restore Scripts</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-hierarchy">OMERO Configuration Hierarchy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-omero-from-host-folder">Example: Backup OMERO from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-metabase-from-host-folder">Example: Backup Metabase from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#requirements">Requirements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#troubleshooting">Troubleshooting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#help">Help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#the-backup-set">The backup set</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#checking-a-backup">Checking a backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#restoring">Restoring</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-at-start-up">OMERO configuration at start-up</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#deployment-with-ansible">Deployment with Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#older-backup-scripts-deprecated">Older backup scripts (deprecated)</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -564,7 +558,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#key-customizations">Key Customizations</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#script-installation">Script Installation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#automated-configuration-restoration">Automated Configuration Restoration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#configuration">Configuration</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#dockerfile-key-changes">Dockerfile Key Changes</a></li>
@@ -886,17 +880,8 @@ the embedded views.</p>
 <li><p><strong>File Format</strong>: On disk appears as <code class="docutils literal notranslate"><span class="pre">metabase.db.mv.db</span></code></p></li>
 <li><p><strong>Contains</strong>: Dashboards, users, database connections, embedding keys</p></li>
 </ul>
-<p><strong>Backup Strategy</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Stop Metabase container</span>
-docker-compose<span class="w"> </span>stop<span class="w"> </span>metabase
-
-<span class="c1"># Backup database file</span>
-cp<span class="w"> </span>./metabase/metabase.db.mv.db<span class="w"> </span>./backups/metabase-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.db.mv.db
-
-<span class="c1"># Restart container</span>
-docker-compose<span class="w"> </span>start<span class="w"> </span>metabase
-</pre></div>
-</div>
+<p><strong>Backup</strong>: the H2 file can only be copied while Metabase is stopped. See
+<a class="reference internal" href="backup-restore.html#backup-metabase-h2"><span class="std std-ref">Metabase on H2</span></a> for how the backup script handles it.</p>
 </section>
 <section id="upgrading-dashboards">
 <h3>Upgrading Dashboards<a class="headerlink" href="#upgrading-dashboards" title="Permalink to this heading"></a></h3>
@@ -962,7 +947,7 @@ notes, following <a class="reference internal" href="../developer/containers/met
 <section id="data-protection">
 <h3>Data Protection<a class="headerlink" href="#data-protection" title="Permalink to this heading"></a></h3>
 <ul class="simple">
-<li><p><strong>Regular backups</strong>: Automate Metabase database file backups</p></li>
+<li><p><strong>Regular backups</strong>: Include Metabase in the <a class="reference internal" href="backup-restore.html"><span class="doc">backup</span></a></p></li>
 <li><p><strong>Access logging</strong>: Monitor dashboard access and admin activities</p></li>
 <li><p><strong>Environment separation</strong>: Use different credentials for dev/staging/production</p></li>
 <li><p><strong>Database connection encryption</strong>: Enable <code class="docutils literal notranslate"><span class="pre">MB_ENCRYPTION_SECRET_KEY</span></code> to encrypt stored database credentials with AES256 + SHA512 (see <a class="reference internal" href="#database-connection-encryption">Database Connection Encryption</a> for setup details)</p></li>

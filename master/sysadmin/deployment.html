@@ -385,31 +385,25 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="backup-restore.html">Backup and Restore</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#nl-biomero-backup-restore-scripts">NL-BIOMERO Backup &amp; Restore Scripts</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#quick-start">Quick Start</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#master-backup-recommended">Master Backup (Recommended)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#common-options">Common Options</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-backup-workflow">Typical Backup Workflow</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-restore-workflow">Typical Restore Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#what-is-backed-up">What is backed up</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#consistency">Consistency</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#individual-script-usage">Individual Script Usage</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#database-backup">Database Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#server-backup">Server Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#metabase-backup">Metabase Backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#setup">Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#windows-hosts">Windows hosts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#metabase-on-h2">Metabase on H2</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#restore-scripts">Restore Scripts</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-hierarchy">OMERO Configuration Hierarchy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-omero-from-host-folder">Example: Backup OMERO from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-metabase-from-host-folder">Example: Backup Metabase from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#requirements">Requirements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#troubleshooting">Troubleshooting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#help">Help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#the-backup-set">The backup set</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#checking-a-backup">Checking a backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#restoring">Restoring</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-at-start-up">OMERO configuration at start-up</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#deployment-with-ansible">Deployment with Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#older-backup-scripts-deprecated">Older backup scripts (deprecated)</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -564,7 +558,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#key-customizations">Key Customizations</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#script-installation">Script Installation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#automated-configuration-restoration">Automated Configuration Restoration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#configuration">Configuration</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#dockerfile-key-changes">Dockerfile Key Changes</a></li>
@@ -756,26 +750,16 @@ Containers are available prebuilt and deployment is possible on Linux, Windows (
 <section id="scenario-2-fresh-deployment-with-existing-data">
 <h3>Scenario 2: Fresh Deployment with Existing Data<a class="headerlink" href="#scenario-2-fresh-deployment-with-existing-data" title="Permalink to this heading"></a></h3>
 <ul class="simple">
-<li><p>Use this if restoring an existing OMERO backup.</p></li>
-<li><p>Requires OMERO backup (just follow the standard <a href="https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html#backing-up-omero" target="_blank" rel="noopener noreferrer">OMERO.server backup and restore</a>):</p>
-<ul>
-<li><p>PostgreSQL dump (<code class="docutils literal notranslate"><span class="pre">pg_dump</span> <span class="pre">...</span></code>)</p></li>
-<li><p>Config dump (<code class="docutils literal notranslate"><span class="pre">omero</span> <span class="pre">config</span> <span class="pre">get</span></code>), store in <code class="docutils literal notranslate"><span class="pre">/OMERO/backup</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">/OMERO</span></code> data backup</p></li>
-</ul>
-</li>
-<li><p>Restore using scripts in <code class="docutils literal notranslate"><span class="pre">backup_and_restore/</span></code>:</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">restore/restore_db.sh</span></code>/<code class="docutils literal notranslate"><span class="pre">.ps1</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">restore/restore_server.sh</span></code>/<code class="docutils literal notranslate"><span class="pre">.ps1</span></code></p></li>
-<li><p>The config dump is picked up by <code class="docutils literal notranslate"><span class="pre">00-restore-config.sh</span></code> on server startup</p></li>
-</ul>
-</li>
-<li><p>Supports upgrade to newer PostgreSQL too (e.g. dump from 11, restore into 16)</p></li>
+<li><p>Use this to bring an existing OMERO server’s data into NL-BIOMERO.</p></li>
+<li><p>Requires a PostgreSQL custom-format dump (<code class="docutils literal notranslate"><span class="pre">pg_dump</span> <span class="pre">-Fc</span></code>) of the OMERO database
+and a copy of the <code class="docutils literal notranslate"><span class="pre">/OMERO</span></code> repository, as in the standard
+<a href="https://omero.readthedocs.io/en/stable/sysadmins/server-backup-and-restore.html#backing-up-omero" target="_blank" rel="noopener noreferrer">OMERO.server backup</a>.</p></li>
+<li><p>Load them onto fresh volumes with the restore steps in <a class="reference internal" href="backup-restore.html"><span class="doc">Backup and Restore</span></a>;
+a dump from an older PostgreSQL version restores into the newer one.</p></li>
+<li><p>Backups made with the deprecated <code class="docutils literal notranslate"><span class="pre">backup_and_restore/</span></code> scripts restore with
+their own restore scripts (see <code class="docutils literal notranslate"><span class="pre">backup_and_restore/README.md</span></code>).</p></li>
 <li><p>OMERO.server version must match w/ container, <a href="https://omero.readthedocs.io/en/stable/sysadmins/index.html#upgrading" target="_blank" rel="noopener noreferrer">upgrade</a> locally first if it doesn’t.</p></li>
 </ul>
-<p>→ See <code class="docutils literal notranslate"><span class="pre">backup_and_restore/README.md</span></code> for exact steps of such restore scripts.
-It also describes the opposite (backing up containers).</p>
 </section>
 <hr class="docutils" />
 <section id="scenario-3-hybrid-deployment-with-existing-omero-server">
@@ -858,7 +842,6 @@ workflows, or modify the <code class="docutils literal notranslate"><span class=
 <li><p>Avoiding containers? → Proceed with caution (Scenario 4).</p></li>
 </ul>
 <p>Containers reduce complexity — you’re not stuck managing dependencies or OS quirks.</p>
-<hr class="docutils" />
 </section>
 </section>
 </section>

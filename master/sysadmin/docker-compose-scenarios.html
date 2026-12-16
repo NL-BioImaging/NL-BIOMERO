@@ -385,31 +385,25 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="backup-restore.html">Backup and Restore</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#nl-biomero-backup-restore-scripts">NL-BIOMERO Backup &amp; Restore Scripts</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#key-features">Key Features</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#quick-start">Quick Start</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#master-backup-recommended">Master Backup (Recommended)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#common-options">Common Options</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-backup-workflow">Typical Backup Workflow</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#typical-restore-workflow">Typical Restore Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#what-is-backed-up">What is backed up</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#consistency">Consistency</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#individual-script-usage">Individual Script Usage</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#database-backup">Database Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#server-backup">Server Backup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="backup-restore.html#metabase-backup">Metabase Backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#setup">Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#windows-hosts">Windows hosts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#configuration">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#metabase-on-h2">Metabase on H2</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#restore-scripts">Restore Scripts</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-hierarchy">OMERO Configuration Hierarchy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-omero-from-host-folder">Example: Backup OMERO from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#example-backup-metabase-from-host-folder">Example: Backup Metabase from Host Folder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#requirements">Requirements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#troubleshooting">Troubleshooting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#help">Help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#the-backup-set">The backup set</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#checking-a-backup">Checking a backup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#restoring">Restoring</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backup-restore.html#omero-configuration-at-start-up">OMERO configuration at start-up</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="backup-restore.html#postgresql-version-upgrade">PostgreSQL Version Upgrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#deployment-with-ansible">Deployment with Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backup-restore.html#older-backup-scripts-deprecated">Older backup scripts (deprecated)</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="metadata-refresh.html">Workflow Metadata Refresh</a><ul>
@@ -564,7 +558,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#key-customizations">Key Customizations</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#script-installation">Script Installation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#automated-configuration-restoration">Automated Configuration Restoration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../developer/containers/omeroserver.html#configuration">Configuration</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../developer/containers/omeroserver.html#dockerfile-key-changes">Dockerfile Key Changes</a></li>
@@ -818,23 +812,12 @@ docker-compose<span class="w"> </span>--env-file<span class="w"> </span>.env<spa
 <section id="scenario-2-1-restore-from-omero-backup">
 <h4>Scenario 2.1: Restore from OMERO Backup<a class="headerlink" href="#scenario-2-1-restore-from-omero-backup" title="Permalink to this heading"></a></h4>
 <p><strong>Purpose</strong>: Deploy with existing OMERO/BIOMERO data</p>
-<p><strong>Docker Compose File</strong>: <code class="docutils literal notranslate"><span class="pre">docker-compose-with-restored-data.yml</span></code></p>
-<p><strong>Key Features</strong>:</p>
-<ul class="simple">
-<li><p>Configured to use external volumes for restored data</p></li>
-<li><p>Compatible with backup/restore scripts</p></li>
-<li><p>Maintains data integrity from previous installations</p></li>
-</ul>
-<p><strong>Usage</strong>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Restore data using backup_and_restore scripts</span>
-./backup_and_restore/restore/restore_db.sh
-./backup_and_restore/restore/restore_server.sh
-./backup_and_restore/restore/restore_metabase.sh
-
-<span class="c1"># 2. Deploy with restored data volumes</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose-with-restored-data.yml<span class="w"> </span>up<span class="w"> </span>-d
-</pre></div>
-</div>
+<p><strong>Docker Compose File</strong>: <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code></p>
+<p>Restore the databases and the OMERO repository onto fresh volumes with the
+steps in <a class="reference internal" href="backup-restore.html"><span class="doc">Backup and Restore</span></a>, then start the stack as usual.
+Sets written by the deprecated <code class="docutils literal notranslate"><span class="pre">backup_and_restore/</span></code> scripts restore with
+their own restore scripts and <code class="docutils literal notranslate"><span class="pre">docker-compose-with-restored-data.yml</span></code>, which
+are kept for existing deployments.</p>
 </section>
 </section>
 <hr class="docutils" />
