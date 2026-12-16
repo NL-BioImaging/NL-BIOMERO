@@ -65,7 +65,7 @@ These paths are configured via backend environment variables:
 - ``UPLOADER_DESTINATION_DIR``: Path for assembled files (Default: ``/data/tus_destination``).
 
 .. note::
-   If **Upload to group folder** is enabled, the final destination is the group's mapped folder instead: ``<group_folder_path>/uploads/<username>/``. There is no fallback to ``UPLOADER_DESTINATION_DIR``: a group without a mapping cannot upload until one is added (see :ref:`group-folder-mappings`).
+   If **Upload to group folder** is enabled, the final destination is the group's mapped folder instead: ``<group_folder_path>/uploads/<username>/`` (see :ref:`importer-general-settings` for groups without a mapping).
 
 Infrastructure & Permission Requirements
 ----------------------------------------
