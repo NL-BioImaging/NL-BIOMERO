@@ -80,3 +80,9 @@ Release work follows the release section of
 tracks every merge since the last release, by anyone, and keeps the release
 test checklist on the release PR current.
 
+For every PR, before presenting it to the maintainer and at the latest when
+it merges, the orchestrator decides which parts need an integration or browser
+test on the local stack, for example a new status the dashboard should show.
+It adds those rows to the release test checklist itself. The previewer's test
+plan and the reviewer may propose rows; the decision is the orchestrator's.
+
