@@ -108,8 +108,14 @@ class FakeSlurmClientClass:
         """Return the configured files."""
         return self.config_paths
 
-    def from_config(self) -> Mock:
-        """Return a new client that works as a context manager."""
+    def from_config(self, config_only: bool = False) -> Mock:
+        """Return a new client that works as a context manager.
+
+        Args:
+            config_only (bool): Must be True: a full client would contact
+                the cluster on creation.
+        """
+        assert config_only, "the monitor must not validate on creation"
         client = Mock()
         client.__enter__ = Mock(return_value=client)
         client.__exit__ = Mock(return_value=False)
@@ -118,8 +124,6 @@ class FakeSlurmClientClass:
                 self.refresh_error)
         self.clients.append(client)
         return client
-
-    refresh_cluster_status_if_due = True
 
 
 @pytest.fixture
@@ -220,10 +224,13 @@ def test_turning_checks_off_closes_the_client(
     assert monitor.slurm_client is None
 
 
-def test_a_failed_round_is_logged_retried_later_with_a_new_client(
+def test_a_failed_round_is_logged_and_retried_with_the_same_client(
         slurm_client_class: FakeSlurmClientClass,
         caplog: pytest.LogCaptureFixture) -> None:
     """A failure never ends the thread; rounds back off, then recover.
+
+    Rebuilding the client would repeat its GitHub lookups for nothing: the
+    SSH connection reopens on its own and core rolls its session back.
 
     Args:
         slurm_client_class (FakeSlurmClientClass): The fake client class.
@@ -238,13 +245,13 @@ def test_a_failed_round_is_logged_retried_later_with_a_new_client(
         monitor.check_once()
         monitor.check_once()
         assert monitor.next_wait_seconds() > wake_seconds
-        slurm_client_class.refresh_error = None
+        slurm_client_class.clients[0].refresh_cluster_status_if_due \
+            .side_effect = None
         monitor.check_once()
 
-    first, second, third = slurm_client_class.clients
-    first.__exit__.assert_called_once()
-    second.__exit__.assert_called_once()
-    third.refresh_cluster_status_if_due.assert_called_once()
+    client, = slurm_client_class.clients
+    client.__exit__.assert_not_called()
+    assert client.refresh_cluster_status_if_due.call_count == 3
     assert monitor.next_wait_seconds() == wake_seconds
     warnings = [record for record in caplog.records
                 if record.levelno == logging.WARNING]
@@ -252,6 +259,26 @@ def test_a_failed_round_is_logged_retried_later_with_a_new_client(
     assert warnings[0].exc_info and not warnings[1].exc_info
     assert caplog.records[-1].getMessage() == (
         "Cluster status checks work again after 2 failed rounds")
+
+
+def test_a_client_that_cannot_be_created_is_tried_again(
+        slurm_client_class: FakeSlurmClientClass) -> None:
+    """A failed creation (for example GitHub unreachable) is retried.
+
+    Args:
+        slurm_client_class (FakeSlurmClientClass): The fake client class.
+    """
+    monitor = new_monitor()
+    create = slurm_client_class.from_config
+    slurm_client_class.from_config = Mock(side_effect=OSError("offline"))
+    monitor.check_once()
+    slurm_client_class.from_config = create
+
+    monitor.check_once()
+
+    assert monitor.failed_rounds == 0
+    slurm_client_class.clients[0].refresh_cluster_status_if_due \
+        .assert_called_once()
 
 
 def test_backoff_is_capped(slurm_client_class: FakeSlurmClientClass) -> None:
@@ -290,24 +317,6 @@ def test_stopping_ends_the_thread_and_closes_the_client(
 
     assert not monitor.is_alive()
     slurm_client_class.clients[0].__exit__.assert_called_once()
-
-
-def test_an_older_biomero_starts_no_monitor(
-        caplog: pytest.LogCaptureFixture) -> None:
-    """A pinned biomero without stored cluster status leaves it out.
-
-    Args:
-        caplog (pytest.LogCaptureFixture): Captures the log records.
-    """
-    old_client_class = SimpleNamespace()
-    with patch.dict(sys.modules, {
-            "biomero.slurm_client": SimpleNamespace(
-                SlurmClient=old_client_class)}), \
-            caplog.at_level(logging.INFO, logger="biomero.cluster_status"):
-        monitor = processor_namespace()["start_cluster_status_monitor"]()
-
-    assert monitor is None
-    assert "cannot store a cluster status" in caplog.records[0].getMessage()
 
 
 @pytest.mark.parametrize("detached", [True, False])

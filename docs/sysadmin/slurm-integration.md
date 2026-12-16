@@ -268,8 +268,8 @@ OMERO.web has no SSH access to the cluster, so `biomeroworker` checks it on a
 timer and stores the result in the tracking database: whether the cluster
 answers, the installed workflow versions, and per CPU and GPU partition the
 idle nodes and CPUs, the jobs waiting, and the free GPUs per gres type. The
-status indicator and the Run form read that record; opening the page or
-switching tabs no longer waits for the cluster. The refresh button asks the
+status indicator and the Run form read that record, so opening the page or
+switching tabs does not wait for the cluster. The refresh button asks the
 worker for a new check, which shows within a few seconds.
 
 Enable it in the `[SLURM]` section of `web/slurm-config.ini` (the demo does):
@@ -281,9 +281,11 @@ Enable it in the `[SLURM]` section of `web/slurm-config.ini` (the demo does):
 
 Consequences:
 
-- Each check runs one `sinfo` and one `squeue` call over the worker's SSH
-  connection (1,440 a day at 60 s), counting on the cluster so the output stays
-  a few lines. The commands are fixed; no user input reaches them.
+- Each check runs a few short read-only commands over the worker's SSH
+  connection (1,440 checks a day at 60 s): an `echo`, a listing of the
+  installed workflow versions, and one call with `sinfo` and `squeue`. Jobs
+  are counted on the cluster; the GPU listing has one line per GPU node. The
+  commands are fixed; no user input reaches them.
 - The CPU partition is `slurm_default_partition` (or the cluster default), the
   GPU partition `gpu_partition`. GPUs are counted per gres type on the GPU
   nodes; the types that `gpu_gres`, `gpu_gpus` or workflow job parameters
@@ -293,11 +295,12 @@ Consequences:
   The tags are a hint, not a promise: QoS limits and fair share also keep jobs
   waiting while nodes are idle.
 - With the checks off, or when the stored status is older than three
-  intervals (for example while `biomeroworker` is down), OMERO.biomero falls
-  back to its previous check (loading the parameters of `SLURM_Run_Workflow`)
-  and shows no queue tags.
-- A cluster that does not answer is stored as offline within one interval;
-  the worker log (`biomero.cluster_status`) says why.
+  intervals (for example while `biomeroworker` is down), OMERO.biomero checks
+  the cluster itself by loading the parameters of `SLURM_Run_Workflow`, which
+  takes longer, and shows no queue tags.
+- A cluster that does not answer is stored as offline within one interval.
+  The worker log shows the change at WARNING (`biomero.slurm_client`) and the
+  SSH error at DEBUG.
 
 The settings and the stored tables are described in the BIOMERO
 [configuration guide](https://nl-bioimaging.github.io/biomero/slurm-configuration.html).
