@@ -48,6 +48,7 @@ apply to all models there).
 | `.biomero-shallow.json` | No | [entry](#biomero-shallow-json) |
 | `.biomero-shallower/<task-id>/` (HPC) | Not before the task is reconciled | [entry](#biomero-shallower-dir) |
 | `biomero` key in `.zattrs` / `zarr.json` | No | [entry](#biomero-pointer) |
+| `.<job>_out.zip.<random>.part` | Yes, when no import is running | [entry](#result-archive-part) |
 | `<name>.canonical.json` (canonical sidecar) | Cache; for a Plate it is the only detailed inventory | [entry](#canonical-sidecar) |
 | `.<name>.ome.zarr.biomero-lock` (legacy: `<name>.ome.zarr.lock`) | Yes, when nothing is creating the store | [entry](#ome-zarr-lock) |
 | `.<store>.biomero-lock` | Yes, when no process is running | [entry](#biomero-lock) |
@@ -382,6 +383,26 @@ These files sit in the results folder `<group base>/.analyzed/<workflow-id>/<tim
   rerun skip the download.
 - **Delete:** yes. A rerun then falls back to checking the retained archive,
   or downloads the results again.
+
+A results folder without this marker can be an attempt that stopped during the
+extraction: it holds the archive and part of its files. A retry reuses such a
+folder only when every file of the archive is extracted at full size;
+otherwise it downloads into a new folder and leaves this one as it is. Results
+folders from older versions have no marker either, and their files may be
+imported in place, so do not delete a folder only because the marker is
+missing.
+
+(result-archive-part)=
+#### `.<job>_out.zip.<random>.part`
+
+- **What:** the results archive `<job>_out.zip` while it downloads from HPC
+  into the results folder. It is renamed to `<job>_out.zip` when the download
+  is complete and the archive on HPC has not changed, and removed when the
+  download fails. Only a worker that stops during the download leaves it
+  behind; the folder then holds nothing else, and no import has used it.
+- **Written by:** BIOMERO core (the download), called by biomero-scripts.
+- **Delete:** yes, when no import is running, together with the results folder
+  if it holds nothing else. A retry downloads into a new folder.
 
 (biomero-result-import-json)=
 #### `.biomero-result-import.json`
