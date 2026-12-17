@@ -111,8 +111,9 @@ instead of its contents.
   accepted with a warning. Empty or unset keeps links confined to the allowed
   folders.
 - Uploads are never written through these links. If a group folder, or its
-  ``uploads`` folder, is a link to storage outside the import mount, uploads go
-  to the default upload folder instead and can be imported from there.
+  ``uploads`` folder, is a link to storage outside the import mount, uploads
+  for that group are refused with a message while group-folder uploads are on.
+  Use a real folder inside the import mount for uploads.
 
 .. warning::
    Everything under a listed folder is importable by anyone who can create
