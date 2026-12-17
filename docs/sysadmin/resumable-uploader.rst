@@ -83,7 +83,7 @@ These paths are configured via backend environment variables:
    ``biomero-importer``; the compose files in this repository pass it to both.
    Uploads that land in a folder the importer does not allow are refused.
    See the `importer administration guide
-   <https://github.com/NL-BioImaging/BIOMERO.importer/blob/v1.5.1-beta.1/docs/administration.md>`_
+   <https://github.com/NL-BioImaging/BIOMERO.importer/blob/v1.5.1/docs/administration.md>`_
    for ``allowed_import_roots``.
 
 Uploaded file names are reduced to the bare file name (no folders), and the
