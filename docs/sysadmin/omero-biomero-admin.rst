@@ -278,6 +278,14 @@ Both switches change generated scripts and require **Slurm Init** after saving:
   It does not make a GPU-only workflow capable of CPU execution or allocate
   GPUs by itself; resource requests come from the settings below.
 
+  .. _gpu-per-run-choice:
+
+  With it on, the workflow's **GPU Workflow** toggle sets the starting
+  **Compute resource** (CPU or GPU) on the run form of a workflow that offers
+  both, and users can switch per run. Without it, the run form keeps the
+  workflow's own default, shows a note that the administrator decides whether
+  runs get a GPU, and the choice does not change the Slurm resources.
+
 Partition and GPU Fallback
 """"""""""""""""""""""""""""""""
 
@@ -306,16 +314,6 @@ SBATCH settings take precedence over matching defaults; check the effective
 parameters shown on its card. A partition alone may not request a GPU.
 Explicit GPU requests in Additional Slurm Parameters still apply independently
 of the toggle.
-
-.. _gpu-per-run-choice:
-
-For per-run CPU/GPU switching, the generated script must also use **Inject GPU
-Flag**. The **GPU Workflow** toggle then sets the starting choice on the run
-form of a workflow that offers both (a Boolean ``use_gpu`` input), shown as
-**Compute resource**, and users can switch between CPU and GPU for each run.
-Without **Inject GPU Flag**, the form keeps the workflow descriptor's default
-and the administrator's settings decide whether a run gets a GPU; the choice
-only tells the workflow whether to use one.
 
 .. _image-pull-settings:
 
@@ -552,8 +550,7 @@ Adding New Workflows
    - **Slurm Job Script**: Job script path (usually auto-generated)
    - **Additional Slurm Parameters**: Custom SBATCH options for this workflow
    - **GPU Workflow**: Enables the shared GPU defaults for this workflow and
-     sets the starting CPU/GPU choice on its run form. With **Inject GPU Flag**
-     on, users can switch per run (see
+     sets the starting CPU/GPU choice on its run form (see
      :ref:`per-run CPU/GPU switching <gpu-per-run-choice>`). Check the effective
      resource requests and any per-workflow overrides.
    - **Plate Workflow (Zarr Only)**: Accept an entire plate as one OME-Zarr
