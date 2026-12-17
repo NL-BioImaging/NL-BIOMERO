@@ -113,9 +113,10 @@ instead of its contents.
   ignored with a warning in the logs. A folder inside the import mount is
   accepted with a warning. Empty or unset keeps links confined to the allowed
   folders.
-- Uploads are never written through these links. If a group folder, or its
-  ``uploads`` folder, is a link to storage outside the import mount, uploads go
-  to the default upload folder instead and can be imported from there.
+- Uploads are never written through these links. If a group's upload folder is
+  a link to storage outside the import and upload folders, uploads go to the
+  user's default upload folder instead, with a warning in the logs, and can be
+  imported from there.
 
 .. warning::
    Everything under a listed folder is importable by anyone who can create
