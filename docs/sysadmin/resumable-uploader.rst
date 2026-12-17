@@ -64,12 +64,12 @@ Storage Configuration
 The uploader uses a two-stage storage process:
 
 1. **Temporary Storage (Chunks)**: Chunks are stored in a temporary directory while the upload is in progress (Default: ``/tmp/omero_biomero_tus_upload`` inside the container).
-2. **Final Destination**: Once fully assembled, the file is moved to a permanent/assembled storage directory on the BIOMERO filesystem (Default: ``/data/tus_destination``).
+2. **Final Destination**: Once fully assembled, the file is moved to a permanent/assembled storage directory on the BIOMERO filesystem (Default: ``/tus_destination``).
 
 These paths are configured via backend environment variables:
 
 - ``UPLOADER_CHUNKS_DIR``: Path for temporary chunks.
-- ``UPLOADER_DESTINATION_DIR``: Path for assembled files (Default: ``/data/tus_destination``).
+- ``UPLOADER_DESTINATION_DIR``: Path for assembled files (Default: ``/tus_destination``).
 
 .. note::
    If **Upload to group folder** is enabled, the final destination is overridden by the resolved group directory mapping: ``<group_folder_path>/uploads/<username>/``.
@@ -83,7 +83,7 @@ These paths are configured via backend environment variables:
    ``biomero-importer``; the compose files in this repository pass it to both.
    Uploads that land in a folder the importer does not allow are refused.
    See the `importer administration guide
-   <https://github.com/Cellular-Imaging-Amsterdam-UMC/BIOMERO.importer/blob/main/docs/administration.md>`_
+   <https://github.com/NL-BioImaging/BIOMERO.importer/blob/v1.5.1-beta.1/docs/administration.md>`_
    for ``allowed_import_roots``.
 
 Uploaded file names are reduced to the bare file name (no folders), and the

@@ -90,8 +90,8 @@ Supporting Libraries
    - Configuration: BIOMERO configuration editable via ``/etc/slurm-config.ini`` by the User Interface
 
 **Cross-origin access (CORS)**
-   - No longer enabled or installed explicitly: the image does not configure
-     ``django-cors-headers``. It stays installed as a dependency of OMERO.web.
+   - Off: the image does not enable or configure ``django-cors-headers``, which is
+     installed only as a dependency of OMERO.web.
    - A site that needs another origin, such as a React development server, can enable the
      ``django-cors-headers`` app and middleware itself and set ``omero.web.cors_origin_whitelist`` to that exact origin, never
      allow-all.
