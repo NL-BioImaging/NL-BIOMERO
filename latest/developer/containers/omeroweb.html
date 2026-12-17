@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMERO Web Container &mdash; NL-BIOMERO 1.8.0 documentation</title>
+  <title>OMERO Web Container &mdash; NL-BIOMERO 1.8.1 documentation</title>
       <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -34,7 +34,7 @@
             NL-BIOMERO
           </a>
               <div class="version">
-                1.8.0
+                1.8.1
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -214,7 +214,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#accessing-admin-interfaces">Accessing Admin Interfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#importer-admin-configuration">Importer Admin Configuration</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#general-settings">General Settings</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#group-folder-mappings">Group Folder Mappings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#group-folder-mappings">Group Folder Mappings</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#storage-joined-with-links">Storage joined with links</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../sysadmin/omero-biomero-admin.html#configuration-file-management">Configuration File Management</a></li>
 </ul>
 </li>
@@ -907,6 +910,14 @@ git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Cellu
 <li><p>Configuration: BIOMERO configuration editable via <code class="docutils literal notranslate"><span class="pre">/etc/slurm-config.ini</span></code> by the User Interface</p></li>
 </ul>
 </dd>
+<dt><strong>Cross-origin access (CORS)</strong></dt><dd><ul class="simple">
+<li><p>Off: the image does not enable or configure <code class="docutils literal notranslate"><span class="pre">django-cors-headers</span></code>, which is
+installed only as a dependency of OMERO.web.</p></li>
+<li><p>A site that needs another origin, such as a React development server, can enable the
+<code class="docutils literal notranslate"><span class="pre">django-cors-headers</span></code> app and middleware itself and set <code class="docutils literal notranslate"><span class="pre">omero.web.cors_origin_whitelist</span></code> to that exact origin, never
+allow-all.</p></li>
+</ul>
+</dd>
 </dl>
 </section>
 </section>
@@ -1119,13 +1130,14 @@ docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose-d
 <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
   <span class="rst-current-version" data-toggle="rst-current-version">
     <span class="fa fa-book"> Other Versions</span>
-    v: v1.8
+    v: v1.8.1
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
     <dl>
       <dt>Tags</dt>
-      <dd><a href="omeroweb.html">v1.8 (Latest)</a></dd>
+      <dd><a href="omeroweb.html">v1.8.1 (Latest)</a></dd>
+      <dd><a href="../../../v1.8.0/developer/containers/omeroweb.html">v1.8</a></dd>
       <dd><a href="../../../v1.7.0/developer/containers/omeroweb.html">v1.7</a></dd>
       <dd><a href="../../../v1.6.0/developer/containers/omeroweb.html">v1.6</a></dd>
       <dd><a href="../../../v1.5.0/developer/containers/omeroweb.html">v1.5</a></dd>

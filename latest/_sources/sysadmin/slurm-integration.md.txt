@@ -332,7 +332,7 @@ Your SLURM service account needs:
 
 ```bash
 # Clone and setup as per main README
-git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+git clone --recursive --branch v1.8.1 https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 
 # Setup local Slurm cluster for testing (CPU-only nodes)

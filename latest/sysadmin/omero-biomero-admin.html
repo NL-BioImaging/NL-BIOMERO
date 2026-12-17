@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMERO.biomero Plugin Administration &mdash; NL-BIOMERO 1.8.0 documentation</title>
+  <title>OMERO.biomero Plugin Administration &mdash; NL-BIOMERO 1.8.1 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -34,7 +34,7 @@
             NL-BIOMERO
           </a>
               <div class="version">
-                1.8.0
+                1.8.1
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -214,7 +214,10 @@
 <li class="toctree-l2"><a class="reference internal" href="#accessing-admin-interfaces">Accessing Admin Interfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#importer-admin-configuration">Importer Admin Configuration</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#general-settings">General Settings</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#group-folder-mappings">Group Folder Mappings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#group-folder-mappings">Group Folder Mappings</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#storage-joined-with-links">Storage joined with links</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#configuration-file-management">Configuration File Management</a></li>
 </ul>
 </li>
@@ -889,6 +892,49 @@ saves immediately. The picker shows directories and filters out names
 containing a dot, including hidden directories and stores such as <code class="docutils literal notranslate"><span class="pre">.zarr</span></code>.
 Folder mappings do not change filesystem permissions; the relevant services
 still need access to the underlying storage.</p>
+<p>Regular members can browse and import only from the folder mapped to their
+group; administrators can use the whole mount. A link inside an import folder
+that points outside the allowed folder is refused. The importer applies its own
+list of allowed import folders as well; see
+<a class="reference internal" href="../developer/containers/biomero-importer.html#importer-allowed-folders"><span class="std std-ref">File system monitoring and processing</span></a>.</p>
+<section id="storage-joined-with-links">
+<span id="linked-storage"></span><h4>Storage joined with links<a class="headerlink" href="#storage-joined-with-links" title="Permalink to this heading"></a></h4>
+<p>Some sites join several storages into the one import mount with symbolic
+links, for example a group folder <code class="docutils literal notranslate"><span class="pre">/data/groupA</span></code> that links to
+<code class="docutils literal notranslate"><span class="pre">/mnt/storage1/groupA</span></code>, or a link inside a group folder that points to other
+storage. Links pointing outside the allowed folders are refused unless their
+target lies in a folder listed in the <code class="docutils literal notranslate"><span class="pre">ALLOWED_IMPORT_ROOTS</span></code> environment
+variable. This applies to members and administrators alike, including a group
+folder that is itself a link. Links to folders outside the allowed folders are
+not shown in the folder browser, and a refused group folder shows a message
+instead of its contents.</p>
+<ul class="simple">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">ALLOWED_IMPORT_ROOTS</span></code> in the host <code class="docutils literal notranslate"><span class="pre">.env</span></code> to the link targets: absolute
+folders separated by <code class="docutils literal notranslate"><span class="pre">:</span></code>, for example
+<code class="docutils literal notranslate"><span class="pre">ALLOWED_IMPORT_ROOTS=/mnt/storage1:/mnt/storage2</span></code>. The compose files pass
+it to <code class="docutils literal notranslate"><span class="pre">omeroweb</span></code> and <code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code>. It is an environment setting
+only; it is not part of <code class="docutils literal notranslate"><span class="pre">biomero-config.json</span></code> or the admin screens.
+Restart the services after changing <code class="docutils literal notranslate"><span class="pre">ALLOWED_IMPORT_ROOTS</span></code>.</p></li>
+<li><p>Mount every listed folder at the same path in <code class="docutils literal notranslate"><span class="pre">omeroweb</span></code>,
+<code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code> and <code class="docutils literal notranslate"><span class="pre">omeroserver</span></code>, and in <code class="docutils literal notranslate"><span class="pre">biomeroworker</span></code> when
+workflow results are imported from it.</p></li>
+<li><p>A listed folder is reachable only through a link inside a user’s allowed
+folder, never by its own path: members still see only their group folder.</p></li>
+<li><p>Relative entries, <code class="docutils literal notranslate"><span class="pre">/</span></code>, and the import mount or a folder containing it are
+ignored with a warning in the logs. A folder inside the import mount is
+accepted with a warning. Empty or unset keeps links confined to the allowed
+folders.</p></li>
+<li><p>Uploads are never written through these links. If a group’s upload folder is
+a link to storage outside the import and upload folders, uploads go to the
+user’s default upload folder instead, with a warning in the logs, and can be
+imported from there.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Everything under a listed folder is importable by anyone who can create
+links in an import folder. List the narrowest folder that needs it.</p>
+</div>
+</section>
 </section>
 <section id="configuration-file-management">
 <h3>Configuration File Management<a class="headerlink" href="#configuration-file-management" title="Permalink to this heading"></a></h3>
@@ -1584,13 +1630,14 @@ see <a class="reference internal" href="../developer/containers/metabase.html"><
 <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
   <span class="rst-current-version" data-toggle="rst-current-version">
     <span class="fa fa-book"> Other Versions</span>
-    v: v1.8
+    v: v1.8.1
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
     <dl>
       <dt>Tags</dt>
-      <dd><a href="omero-biomero-admin.html">v1.8 (Latest)</a></dd>
+      <dd><a href="omero-biomero-admin.html">v1.8.1 (Latest)</a></dd>
+      <dd><a href="../../v1.8.0/sysadmin/omero-biomero-admin.html">v1.8</a></dd>
       <dd><a href="../../v1.7.0/sysadmin/omero-biomero-admin.html">v1.7</a></dd>
       <dd><a href="../../v1.6.0/sysadmin/omero-biomero-admin.html">v1.6</a></dd>
       <dd><a href="../../v1.5.0/sysadmin/omero-biomero-admin.html">v1.5</a></dd>

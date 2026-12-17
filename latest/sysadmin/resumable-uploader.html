@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resumable Web Uploader &mdash; NL-BIOMERO 1.8.0 documentation</title>
+  <title>Resumable Web Uploader &mdash; NL-BIOMERO 1.8.1 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -34,7 +34,7 @@
             NL-BIOMERO
           </a>
               <div class="version">
-                1.8.0
+                1.8.1
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -214,7 +214,10 @@
 <li class="toctree-l2"><a class="reference internal" href="omero-biomero-admin.html#accessing-admin-interfaces">Accessing Admin Interfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="omero-biomero-admin.html#importer-admin-configuration">Importer Admin Configuration</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="omero-biomero-admin.html#general-settings">General Settings</a></li>
-<li class="toctree-l3"><a class="reference internal" href="omero-biomero-admin.html#group-folder-mappings">Group Folder Mappings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="omero-biomero-admin.html#group-folder-mappings">Group Folder Mappings</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="omero-biomero-admin.html#storage-joined-with-links">Storage joined with links</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="omero-biomero-admin.html#configuration-file-management">Configuration File Management</a></li>
 </ul>
 </li>
@@ -871,17 +874,33 @@ datasets should use the in-place importer instead.</p></li>
 <p>The uploader uses a two-stage storage process:</p>
 <ol class="arabic simple">
 <li><p><strong>Temporary Storage (Chunks)</strong>: Chunks are stored in a temporary directory while the upload is in progress (Default: <code class="docutils literal notranslate"><span class="pre">/tmp/omero_biomero_tus_upload</span></code> inside the container).</p></li>
-<li><p><strong>Final Destination</strong>: Once fully assembled, the file is moved to a permanent/assembled storage directory on the BIOMERO filesystem (Default: <code class="docutils literal notranslate"><span class="pre">/data/tus_destination</span></code>).</p></li>
+<li><p><strong>Final Destination</strong>: Once fully assembled, the file is moved to a permanent/assembled storage directory on the BIOMERO filesystem (Default: <code class="docutils literal notranslate"><span class="pre">/tus_destination</span></code>).</p></li>
 </ol>
 <p>These paths are configured via backend environment variables:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">UPLOADER_CHUNKS_DIR</span></code>: Path for temporary chunks.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">UPLOADER_DESTINATION_DIR</span></code>: Path for assembled files (Default: <code class="docutils literal notranslate"><span class="pre">/data/tus_destination</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UPLOADER_DESTINATION_DIR</span></code>: Path for assembled files (Default: <code class="docutils literal notranslate"><span class="pre">/tus_destination</span></code>).</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>If <strong>Upload to group folder</strong> is enabled, the final destination is overridden by the resolved group directory mapping: <code class="docutils literal notranslate"><span class="pre">&lt;group_folder_path&gt;/uploads/&lt;username&gt;/</span></code>.</p>
 </div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The importer only imports files from its allowed import folders: its
+<code class="docutils literal notranslate"><span class="pre">base_dir</span></code> (<code class="docutils literal notranslate"><span class="pre">/data</span></code>), <code class="docutils literal notranslate"><span class="pre">IMPORT_MOUNT_PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">UPLOADER_DESTINATION_DIR</span></code>
+(default <code class="docutils literal notranslate"><span class="pre">/tus_destination</span></code>) and any extra folders listed as
+<code class="docutils literal notranslate"><span class="pre">allowed_import_roots</span></code> in its <code class="docutils literal notranslate"><span class="pre">settings.yml</span></code>. If you change
+<code class="docutils literal notranslate"><span class="pre">UPLOADER_DESTINATION_DIR</span></code>, set the <strong>same value</strong> on both <code class="docutils literal notranslate"><span class="pre">omeroweb</span></code> and
+<code class="docutils literal notranslate"><span class="pre">biomero-importer</span></code>; the compose files in this repository pass it to both.
+Uploads that land in a folder the importer does not allow are refused.
+See the <a class="reference external" href="https://github.com/NL-BioImaging/BIOMERO.importer/blob/v1.5.1/docs/administration.md">importer administration guide</a>
+for <code class="docutils literal notranslate"><span class="pre">allowed_import_roots</span></code>.</p>
+</div>
+<p>Uploaded file names are reduced to the bare file name (no folders), and the
+destination must stay inside the upload folder or the group folder. Links in
+the upload path are not followed out of these folders; see
+<a class="reference internal" href="omero-biomero-admin.html#linked-storage"><span class="std std-ref">Storage joined with links</span></a>.</p>
 </section>
 </section>
 <section id="infrastructure-permission-requirements">
@@ -905,7 +924,8 @@ datasets should use the in-place importer instead.</p></li>
 - Needs <strong>write</strong> access to <code class="docutils literal notranslate"><span class="pre">UPLOADER_CHUNKS_DIR</span></code> to write incoming file chunks.
 - Needs <strong>write</strong> access to the final target directory to assemble and move the finished file.</p></li>
 <li><p><strong>``biomero-importer`` container</strong> (runs the import background worker):
-- Needs <strong>read and write</strong> access to the final target directory to read the file, run optional preprocessing containers (which may run under OCI/Podman engines), and create output directories.</p></li>
+- Needs <strong>read and write</strong> access to the final target directory to read the file, run optional preprocessing containers (which may run under OCI/Podman engines), and create output directories.
+- The final target directory must also be one of its allowed import folders (see above).</p></li>
 <li><p><strong>``omeroserver`` container</strong> (runs OMERO application server):
 - Needs <strong>read</strong> access to the final target directory to perform the in-place import and link files in the OMERO database.</p></li>
 </ol>
@@ -1036,13 +1056,14 @@ asynchronous in-place import route</span></a>.</p>
 <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
   <span class="rst-current-version" data-toggle="rst-current-version">
     <span class="fa fa-book"> Other Versions</span>
-    v: v1.8
+    v: v1.8.1
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
     <dl>
       <dt>Tags</dt>
-      <dd><a href="resumable-uploader.html">v1.8 (Latest)</a></dd>
+      <dd><a href="resumable-uploader.html">v1.8.1 (Latest)</a></dd>
+      <dd><a href="../../v1.8.0/sysadmin/resumable-uploader.html">v1.8</a></dd>
       <dd><a href="../../v1.7.0/sysadmin/resumable-uploader.html">v1.7</a></dd>
       <dd><a href="../../v1.6.0/index.html">v1.6</a></dd>
       <dd><a href="../../v1.5.0/index.html">v1.5</a></dd>
