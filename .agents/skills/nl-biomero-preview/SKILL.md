@@ -44,6 +44,11 @@ Short, concrete, and posted as one comment on the story:
   as much linking as possible.
 - **Removals:** everything deleted or changed in behaviour, each with its
   current users and their replacement (see check 3).
+- **Budget:** expected source lines per repository, and every new table,
+  column, setting, endpoint and background thread, each with its consumer in
+  this story and the simpler alternative that was rejected. After every plan
+  change, redo checks 1 and 10 on the whole plan, starting from the story,
+  not from an existing PR.
 - **Out of scope:** what is deliberately left out, with follow-up stories.
 
 ## Checks
