@@ -53,6 +53,10 @@ Short, concrete, and posted as one comment on the story:
 
 ## Checks
 
+Verify each factual premise of the story, and of the maintainer's direction,
+in the code (what a check, setting or command really does) before building on
+it. Report a wrong premise instead of planning around it.
+
 Check the plan, in this order:
 
 1. **Right place:** is this the layer that owns the behaviour (core,
@@ -118,11 +122,18 @@ Check the plan, in this order:
    and Slurm command arguments, paths), CSRF, secrets and raw errors kept out
    of responses and logs, crypto only through established libraries, no
    destructive action without confirmation, and what happens when a step
-   fails half way.
+   fails half way. Every path, group or ID from the client is resolved on the
+   server (the real path, after links) and checked against what that user may
+   reach, and a refusal leaves nothing behind (no partial upload or record).
 6. **Configuration and operations:** feature flags and their defaults,
    Runtime versus Slurm Init settings, upgrade steps for administrators.
+   A web request never waits on an OMERO script or a cluster call. Long work
+   runs in the background, and the page reads its result.
 7. **Tests and acceptance:** the plan's tests cover the behaviour at the
    lowest useful layer; real-stack behaviour gets release checklist rows.
+   A permission rule comes with the way a regular member reaches the allowed
+   action in the UI. An action no member can reach, or a choice the UI offers
+   that the server refuses, is a finding.
 8. **Documentation placement:** each fact the plan documents has exactly one
    home, in the repository that owns the behaviour. The other docs link to it
    rather than repeat it. Check the component's existing docs (Sphinx, MkDocs,
