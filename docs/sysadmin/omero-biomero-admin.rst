@@ -90,25 +90,29 @@ links, for example a group folder ``/data/groupA`` that links to
 ``/mnt/storage1/groupA``, or a link inside a group folder that points to other
 storage. Links pointing outside the allowed folders are refused unless their
 target lies in a folder listed in the ``ALLOWED_IMPORT_ROOTS`` environment
-variable. Links to folders outside the allowed folders are not shown in the
-folder browser.
+variable. This applies to members and administrators alike, including a group
+folder that is itself a link. Links to folders outside the allowed folders are
+not shown in the folder browser, and a refused group folder shows a message
+instead of its contents.
 
 - Set ``ALLOWED_IMPORT_ROOTS`` in the host ``.env`` to the link targets: absolute
   folders separated by ``:``, for example
   ``ALLOWED_IMPORT_ROOTS=/mnt/storage1:/mnt/storage2``. The compose files pass
   it to ``omeroweb`` and ``biomero-importer``. It is an environment setting
   only; it is not part of ``biomero-config.json`` or the admin screens.
+  Restart the services after changing ``ALLOWED_IMPORT_ROOTS``.
 - Mount every listed folder at the same path in ``omeroweb``,
   ``biomero-importer`` and ``omeroserver``, and in ``biomeroworker`` when
   workflow results are imported from it.
 - A listed folder is reachable only through a link inside a user's allowed
   folder, never by its own path: members still see only their group folder.
 - Relative entries, ``/``, and the import mount or a folder containing it are
-  ignored with a warning in the logs. Empty or unset keeps links confined to
-  the allowed folders.
-- Uploads are not written through these links. If a group folder's
-  ``uploads`` folder is a link to a listed folder, uploads go to the default
-  upload folder instead.
+  ignored with a warning in the logs. A folder inside the import mount is
+  accepted with a warning. Empty or unset keeps links confined to the allowed
+  folders.
+- Uploads are never written through these links. If a group folder, or its
+  ``uploads`` folder, is a link to storage outside the import mount, uploads go
+  to the default upload folder instead and can be imported from there.
 
 .. warning::
    Everything under a listed folder is importable by anyone who can create
