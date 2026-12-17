@@ -65,6 +65,9 @@ this order:
    internals), suggest it as a should-fix finding. Code that rests on an
    unconfirmed root cause, or works around how a third-party tool (OME, Slurm)
    behaves inside, needs evidence that the simple version is not enough.
+   Compare the PR with the plan's budget. More than about 1.5 times the
+   planned source lines, or a table, setting, endpoint or thread the plan did
+   not list, is a finding for the maintainer, even when the code is correct.
    Check the logging rules explicitly: a decision without a log line, or a
    step of a long operation without start and end lines, is a should-fix.
 4. **Existing style:** compare everything the PR adds (code, frontend,

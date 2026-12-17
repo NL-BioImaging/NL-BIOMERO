@@ -44,9 +44,18 @@ Short, concrete, and posted as one comment on the story:
   as much linking as possible.
 - **Removals:** everything deleted or changed in behaviour, each with its
   current users and their replacement (see check 3).
+- **Budget:** expected source lines per repository, and every new table,
+  column, setting, endpoint and background thread, each with its consumer in
+  this story and the simpler alternative that was rejected. After every plan
+  change, redo checks 1 and 10 on the whole plan, starting from the story,
+  not from an existing PR.
 - **Out of scope:** what is deliberately left out, with follow-up stories.
 
 ## Checks
+
+Verify each factual premise of the story, and of the maintainer's direction,
+in the code (what a check, setting or command really does) before building on
+it. Report a wrong premise instead of planning around it.
 
 Check the plan, in this order:
 
@@ -58,9 +67,15 @@ Check the plan, in this order:
    config-only `SlurmClient` (no SSH, no Slurm) and a bare `WorkflowTracker`
    that reaches the event store through the tracking database but runs no
    views. Anything that needs Slurm, the views or the supervisor runs in
-   `biomeroworker`. Core biomero stays free of OMERO concepts: OMERO.biomero
-   turns the session into plain values (user ID, admin flag) before it calls
-   core.
+   `biomeroworker`. Core biomero stays free of OMERO concepts in its
+   vocabulary as well as its imports: names, parameters, docstrings, log and
+   error texts, events and columns of a core API use app-neutral terms
+   (requester, owner, opaque IDs, a flag named after what it allows), never
+   the caller's roles or objects (admin, OMERO user, group owner, session).
+   Core is the Apache-2.0 remote-execution library that other applications
+   can reuse, so each caller (biomero-scripts, OMERO.biomero) maps its own
+   concepts to plain values before it calls core. List every new core name in
+   the plan's Interfaces and check it against this.
 2. **Cross-repository impact:** other components that call, store or show
    what changes; release order and pins; stored events and views that need
    compatibility or a rebuild.
@@ -107,11 +122,18 @@ Check the plan, in this order:
    and Slurm command arguments, paths), CSRF, secrets and raw errors kept out
    of responses and logs, crypto only through established libraries, no
    destructive action without confirmation, and what happens when a step
-   fails half way.
+   fails half way. Every path, group or ID from the client is resolved on the
+   server (the real path, after links) and checked against what that user may
+   reach, and a refusal leaves nothing behind (no partial upload or record).
 6. **Configuration and operations:** feature flags and their defaults,
    Runtime versus Slurm Init settings, upgrade steps for administrators.
+   A web request never waits on an OMERO script or a cluster call. Long work
+   runs in the background, and the page reads its result.
 7. **Tests and acceptance:** the plan's tests cover the behaviour at the
    lowest useful layer; real-stack behaviour gets release checklist rows.
+   A permission rule comes with the way a regular member reaches the allowed
+   action in the UI. An action no member can reach, or a choice the UI offers
+   that the server refuses, is a finding.
 8. **Documentation placement:** each fact the plan documents has exactly one
    home, in the repository that owns the behaviour. The other docs link to it
    rather than repeat it. Check the component's existing docs (Sphinx, MkDocs,

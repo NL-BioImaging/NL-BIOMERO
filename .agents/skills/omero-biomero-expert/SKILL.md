@@ -248,7 +248,8 @@ means all artifacts are ready:
    release branch before ACC. When a change touches a UI, the tester also
    clicks through it in a real browser, once as a regular group member and
    once as an admin, following the user's path (open the screen, pick data,
-   submit, read the result), and keeps screenshots with the checklist row.
+   submit, read the result), and posts the screenshots on the PR (see "Show UI
+   changes" in the engineering rules) and links them from the checklist row.
    Scripted checks only reach what their author thought of; the browser shows
    what a user actually receives.
    When a release changes documentation, the tester also builds the docs and
