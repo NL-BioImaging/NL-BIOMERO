@@ -74,6 +74,12 @@ containing a dot, including hidden directories and stores such as ``.zarr``.
 Folder mappings do not change filesystem permissions; the relevant services
 still need access to the underlying storage.
 
+Regular members can browse and import only from the folder mapped to their
+group; administrators can use the whole mount. A link inside an import folder
+that points outside the allowed folder is refused. The importer applies its own
+list of allowed import folders as well; see
+:ref:`importer-allowed-folders`.
+
 Configuration File Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -111,15 +111,19 @@ OMERO.biomero, then enters the normal importer route:
    to the chunk file in 1 MB steps, updating the stored offset.
 3. **Assembly.** When the offset reaches the file length, the file moves to the
    destination: the group folder's ``uploads/<username>/`` when **Upload to
-   group folder** applies, otherwise the uploader destination. A duplicate name
-   gets a numeric suffix (``_1``). Chunk and metadata files are deleted.
+   group folder** applies, otherwise the uploader destination. The file name is
+   reduced to its bare name, and the destination must lie inside the upload
+   folder or the group folder. A duplicate name gets a numeric suffix
+   (``_1``). Chunk and metadata files are deleted.
 4. **Order.** The frontend sends the file name, target ``datasetId``,
    ``datasetType`` (Dataset or Project) and ``group``/``groupId``. The backend
-   checks write access to the target, finds the file and queues the order with
-   ``log_ingestion_step``.
+   checks write access to the target, finds the file in the allowed folder and
+   queues the order with ``log_ingestion_step``.
 5. **Import.** BIOMERO.importer picks up the order, runs any preprocessing
    container (for example an Incucyte conversion with Podman) and imports the
-   files in place.
+   files in place. The importer accepts only files inside its allowed import
+   folders, which must include the same ``UPLOADER_DESTINATION_DIR`` as
+   ``omeroweb`` (see :ref:`importer-allowed-folders`).
 
 Related Documentation
 ---------------------
