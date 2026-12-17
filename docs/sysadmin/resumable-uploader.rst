@@ -68,21 +68,13 @@ These paths are configured via backend environment variables:
    If **Upload to group folder** is enabled, the final destination is overridden by the resolved group directory mapping: ``<group_folder_path>/uploads/<username>/``.
 
 .. important::
-   The importer only imports files from its allowed import folders: its
-   ``base_dir`` (``/data``), ``IMPORT_MOUNT_PATH``, ``UPLOADER_DESTINATION_DIR``
-   (default ``/tus_destination``) and any extra folders listed as
-   ``allowed_import_roots`` in its ``settings.yml``. If you change
+   The importer only imports files from its allowed import folders, which must
+   include the upload folder (``/data/tus_destination`` under ``/data``, or the
+   value of ``UPLOADER_DESTINATION_DIR``). If you change
    ``UPLOADER_DESTINATION_DIR``, set the **same value** on both ``omeroweb`` and
    ``biomero-importer``; the compose files in this repository pass it to both.
-   Uploads that land in a folder the importer does not allow are refused.
-   See the `importer administration guide
-   <https://github.com/Cellular-Imaging-Amsterdam-UMC/BIOMERO.importer/blob/main/docs/administration.md>`_
-   for ``allowed_import_roots``.
-
-Uploaded file names are reduced to the bare file name (no folders), and the
-destination must stay inside the upload folder or the group folder. Links in
-the upload path are not followed out of these folders; see
-:ref:`linked-storage`.
+   The full list of allowed folders is in :ref:`importer-allowed-folders`;
+   storage joined with links is covered in :ref:`linked-storage`.
 
 Infrastructure & Permission Requirements
 ----------------------------------------
