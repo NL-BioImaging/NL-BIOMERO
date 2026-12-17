@@ -64,7 +64,7 @@ Then do all these steps in Powershell:
 Clone this repository locally:
 
 ```bash
-git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+git clone --recursive --branch v1.8.1 https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 ```
 
