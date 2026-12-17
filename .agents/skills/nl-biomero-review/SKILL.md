@@ -71,8 +71,10 @@ this order:
    Check the logging rules explicitly: a decision without a log line, or a
    step of a long operation without start and end lines, is a should-fix.
    Walk the "Code style" list of `CONTRIBUTING.md` and the language section
-   as a checklist over every new and changed file, not from memory. A new
-   source file without the repository's licence header is a should-fix.
+   as a checklist over every new and changed file, not from memory, and
+   report each rule as met or not met. Open the first lines of every file the
+   diff adds, tests included: a missing licence header does not show in a
+   diff hunk, and a new source file without it is a should-fix.
 4. **Existing style:** compare everything the PR adds (code, frontend,
    documentation, configuration, tests) with the established style of the
    repository, meaning what was there before the current release, not the
