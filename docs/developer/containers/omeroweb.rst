@@ -89,6 +89,13 @@ Supporting Libraries
    - Purpose: BIOMERO Django API integration (REST API for BIOMERO via python library)
    - Configuration: BIOMERO configuration editable via ``/etc/slurm-config.ini`` by the User Interface
 
+**Cross-origin access (CORS)**
+   - Not enabled: the image does not install or configure ``django-cors-headers``.
+   - A site that needs another origin, such as a React development server, can install
+     ``django-cors-headers`` itself (OMERO.web already depends on it), enable its app and
+     middleware, and set ``omero.web.cors_origin_whitelist`` to that exact origin, never
+     allow-all.
+
 Custom Interface Modifications
 ------------------------------
 

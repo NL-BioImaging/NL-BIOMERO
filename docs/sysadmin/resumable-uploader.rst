@@ -74,6 +74,21 @@ These paths are configured via backend environment variables:
 .. note::
    If **Upload to group folder** is enabled, the final destination is overridden by the resolved group directory mapping: ``<group_folder_path>/uploads/<username>/``.
 
+.. important::
+   The importer only imports files from its allowed import folders: its
+   ``base_dir`` (``/data``), ``IMPORT_MOUNT_PATH``, ``UPLOADER_DESTINATION_DIR``
+   (default ``/tus_destination``) and any extra folders listed as
+   ``allowed_import_roots`` in its ``settings.yml``. If you change
+   ``UPLOADER_DESTINATION_DIR``, set the **same value** on both ``omeroweb`` and
+   ``biomero-importer``; the compose files in this repository pass it to both.
+   Uploads that land in a folder the importer does not allow are refused.
+   See the `importer administration guide
+   <https://github.com/Cellular-Imaging-Amsterdam-UMC/BIOMERO.importer/blob/main/docs/administration.md>`_
+   for ``allowed_import_roots``.
+
+Uploaded file names are reduced to the bare file name (no folders), and the
+destination must stay inside the upload folder or the group folder.
+
 Infrastructure & Permission Requirements
 ----------------------------------------
 
@@ -101,6 +116,7 @@ To prevent ownership and permission conflicts, the files and folders used in the
    - Needs **write** access to the final target directory to assemble and move the finished file.
 2. **``biomero-importer`` container** (runs the import background worker):
    - Needs **read and write** access to the final target directory to read the file, run optional preprocessing containers (which may run under OCI/Podman engines), and create output directories.
+   - The final target directory must also be one of its allowed import folders (see above).
 3. **``omeroserver`` container** (runs OMERO application server):
    - Needs **read** access to the final target directory to perform the in-place import and link files in the OMERO database.
 
