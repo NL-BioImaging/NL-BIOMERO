@@ -80,6 +80,40 @@ that points outside the allowed folder is refused. The importer applies its own
 list of allowed import folders as well; see
 :ref:`importer-allowed-folders`.
 
+.. _linked-storage:
+
+Storage joined with links
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some sites join several storages into the one import mount with symbolic
+links, for example a group folder ``/data/groupA`` that links to
+``/mnt/storage1/groupA``, or a link inside a group folder that points to other
+storage. Links pointing outside the allowed folders are refused unless their
+target lies in a folder listed in the ``ALLOWED_IMPORT_ROOTS`` environment
+variable. Links to folders outside the allowed folders are not shown in the
+folder browser.
+
+- Set ``ALLOWED_IMPORT_ROOTS`` in the host ``.env`` to the link targets: absolute
+  folders separated by ``:``, for example
+  ``ALLOWED_IMPORT_ROOTS=/mnt/storage1:/mnt/storage2``. The compose files pass
+  it to ``omeroweb`` and ``biomero-importer``. It is an environment setting
+  only; it is not part of ``biomero-config.json`` or the admin screens.
+- Mount every listed folder at the same path in ``omeroweb``,
+  ``biomero-importer`` and ``omeroserver``, and in ``biomeroworker`` when
+  workflow results are imported from it.
+- A listed folder is reachable only through a link inside a user's allowed
+  folder, never by its own path: members still see only their group folder.
+- Relative entries, ``/``, and the import mount or a folder containing it are
+  ignored with a warning in the logs. Empty or unset keeps links confined to
+  the allowed folders.
+- Uploads are not written through these links. If a group folder's
+  ``uploads`` folder is a link to a listed folder, uploads go to the default
+  upload folder instead.
+
+.. warning::
+   Everything under a listed folder is importable by anyone who can create
+   links in an import folder. List the narrowest folder that needs it.
+
 Configuration File Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -80,7 +80,9 @@ These paths are configured via backend environment variables:
    for ``allowed_import_roots``.
 
 Uploaded file names are reduced to the bare file name (no folders), and the
-destination must stay inside the upload folder or the group folder.
+destination must stay inside the upload folder or the group folder. Links in
+the upload path are not followed out of these folders; see
+:ref:`linked-storage`.
 
 Infrastructure & Permission Requirements
 ----------------------------------------
