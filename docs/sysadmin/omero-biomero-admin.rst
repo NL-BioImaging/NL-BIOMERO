@@ -303,10 +303,19 @@ defaults are appropriate.
 
 The workflow's **GPU Workflow** toggle activates GPU defaults. Per-workflow
 SBATCH settings take precedence over matching defaults; check the effective
-parameters shown on its card. A partition alone may not request a GPU. For
-per-run CPU/GPU switching, the generated script must also use **Inject GPU Flag**.
+parameters shown on its card. A partition alone may not request a GPU.
 Explicit GPU requests in Additional Slurm Parameters still apply independently
 of the toggle.
+
+.. _gpu-per-run-choice:
+
+For per-run CPU/GPU switching, the generated script must also use **Inject GPU
+Flag**. The **GPU Workflow** toggle then sets the starting choice on the run
+form of a workflow that offers both (a Boolean ``use_gpu`` input), shown as
+**Compute resource**, and users can switch between CPU and GPU for each run.
+Without **Inject GPU Flag**, the form keeps the workflow descriptor's default
+and the administrator's settings decide whether a run gets a GPU; the choice
+only tells the workflow whether to use one.
 
 .. _image-pull-settings:
 
@@ -542,8 +551,11 @@ Adding New Workflows
    - **GitHub Repository**: Versioned URL to workflow code
    - **Slurm Job Script**: Job script path (usually auto-generated)
    - **Additional Slurm Parameters**: Custom SBATCH options for this workflow
-   - **GPU Workflow**: Enables the shared GPU defaults for this workflow.
-     Check the effective resource requests and any per-workflow overrides.
+   - **GPU Workflow**: Enables the shared GPU defaults for this workflow and
+     sets the starting CPU/GPU choice on its run form. With **Inject GPU Flag**
+     on, users can switch per run (see
+     :ref:`per-run CPU/GPU switching <gpu-per-run-choice>`). Check the effective
+     resource requests and any per-workflow overrides.
    - **Plate Workflow (Zarr Only)**: Accept an entire plate as one OME-Zarr
      store. Plate input requires Zarr and appears in the **Plate Workflows** tab.
    - **Also Allow Image Input**: Offer the same plate-capable workflow in the
