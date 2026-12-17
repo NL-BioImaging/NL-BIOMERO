@@ -36,10 +36,3 @@ config append -- omero.web.ui.center_plugins '["Forms", "forms/forms_init.js.htm
 config append -- omero.web.ui.top_links '["Forms Designer", "omeroforms_designer", {"title": "Open OMERO.Forms in a new tab", "target": "new"}]'
 config set -- omero.web.forms.priv.user '${FORMS_MASTER_USER}'
 config set -- omero.web.forms.priv.password '${FORMS_MASTER_PASSWORD}'
-
-# enable CORS so e.g. react-webapp can connect to OMERO.web on different origin
-# See https://docs.openmicroscopy.org/latest/omero/sysadmins/unix/install-web.html
-config append -- omero.web.apps '"corsheaders"'
-config append -- omero.web.middleware '{"index": 0.5, "class": "corsheaders.middleware.CorsMiddleware"}'
-config append -- omero.web.middleware '{"index": 10, "class": "corsheaders.middleware.CorsPostCsrfMiddleware"}'
-config set -- omero.web.cors_origin_allow_all True

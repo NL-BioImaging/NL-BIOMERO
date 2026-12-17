@@ -31,9 +31,14 @@ What the image adds
    * - OMERO apps
      - OMERO.figure, OMERO.iviewer, OMERO.fpbioimage, OMERO.mapr,
        OMERO.parade and the webtagging autotag/tagsearch apps, with
-       ``whitenoise`` and ``django-cors-headers``. Versions are pinned in
-       ``web/Dockerfile``; ``01-default-webapps.omero`` registers them, except
-       the webtagging apps, which are installed but not enabled.
+       ``whitenoise``. Versions are pinned in ``web/Dockerfile``;
+       ``01-default-webapps.omero`` registers them, except the webtagging
+       apps, which are installed but not enabled. Cross-origin access (CORS)
+       is not enabled: a site that needs another origin, such as a React
+       development server, can install ``django-cors-headers`` itself (OMERO.web already
+       depends on it), enable its app and middleware, and set
+       ``omero.web.cors_origin_whitelist`` to that exact origin, never
+       allow-all.
 
 Template changes
 ----------------
