@@ -4,10 +4,7 @@ Metabase Container
 The Metabase container provides analytics and visualization dashboards for OMERO and BIOMERO data. This page covers technical development and integration aspects.
 
 .. important::
-   Metabase is a legacy backup and is no longer updated. **Import > Monitor**
-   and **Analyze > Status** use native pages by default; this page applies
-   only to sites that keep Metabase. See :ref:`monitor-status-dashboards` to
-   choose and to keep it.
+   Metabase is an optional legacy backup; see :ref:`monitor-status-dashboards`.
 
 .. note::
    Database connections, accounts, backups, dashboard upgrades and

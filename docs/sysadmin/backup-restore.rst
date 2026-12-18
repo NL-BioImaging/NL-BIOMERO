@@ -318,8 +318,8 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
 9. Start the stack with ``docker compose up -d``. If you did step 8, check
    that ``docker compose logs omeroserver`` shows ``Configuration loaded
    successfully from backup``, then delete ``$repo/backup/omero.config``.
-   Log in, open an image, check the BIOMERO workflow history and a Metabase
-   dashboard. OMERO rebuilds the Bio-Formats cache on demand; rebuild the
+   Log in, open an image, check the BIOMERO workflow history and the
+   Import > Monitor and Analyze > Status pages. OMERO rebuilds the Bio-Formats cache on demand; rebuild the
    search index as described in OMERO's `search documentation
    <https://omero.readthedocs.io/en/stable/sysadmins/search.html>`_.
    Delete ``/root/restore`` when you no longer need it: it holds the

@@ -53,9 +53,10 @@ For detailed docker-compose configurations for each scenario, see {doc}`docker-c
 
 - Keep your existing OMERO.server + PostgreSQL.
 - Deploy (perhaps on a separate VM) only a subset of containers, e.g.:
-  - `biomero`, `metabase`, `omeroweb`, `biomero-database`, `biomero-importer` (BIOMERO.analyzer & BIOMERO.importer)
-  - `biomero`, `metabase`, `omeroweb`, `biomero-database` (BIOMERO.analyzer only)
-  - `biomero-importer`, `metabase`, `omeroweb`, `biomero-database`  (BIOMERO.importer only)
+  - `biomero`, `omeroweb`, `biomero-database`, `biomero-importer` (BIOMERO.analyzer & BIOMERO.importer)
+  - `biomero`, `omeroweb`, `biomero-database` (BIOMERO.analyzer only)
+  - `biomero-importer`, `omeroweb`, `biomero-database`  (BIOMERO.importer only)
+  - Add `metabase` only if you keep the legacy Metabase backup (compose profile `metabase`).
 - Connect these to the external OMERO server through the env/config variables.
   - Specifically, this would require an OMERO.grid connection between the 2 VMs. See for example the <a href="https://omero.readthedocs.io/en/stable/sysadmins/server-setup-examples.html#micron-oxford" target="_blank" rel="noopener noreferrer">Micron Oxford setup</a> and <a href="https://omero.readthedocs.io/en/stable/sysadmins/grid.html#nodes-on-multiple-hosts" target="_blank" rel="noopener noreferrer">OMERO docs on multiple hosts</a> for such a split.
 - Still requires some minimal config/scripts additions to your OMERO server to make the rest work. For now, see the Dockerfile of `server` and its config in the deployment configurations.

@@ -715,8 +715,8 @@ Monitor and Status dashboards
 **Import > Monitor** and **Analyze > Status** are native OMERO.biomero pages
 that read the BIOMERO tracking database. They need no extra service. A member
 sees their own imports and runs; an administrator can switch to all users and
-open a bounded log excerpt for an import or a run. Metabase, which showed
-these two tabs before, is a legacy backup that is no longer updated.
+open a bounded log excerpt for an import or a run. Metabase is an optional
+legacy backup of these two tabs and is not updated.
 
 Summary for system administrators
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -747,7 +747,7 @@ Keep Metabase
 ~~~~~~~~~~~~~
 
 The Metabase service of the compose files sits behind the ``metabase`` profile
-and no longer starts by default. A site that uses the Metabase dashboards, or
+and starts only with it. A site that uses the Metabase dashboards, or
 its own, keeps them with two lines in ``.env``, then recreates ``omeroweb``:
 
 .. code-block:: bash

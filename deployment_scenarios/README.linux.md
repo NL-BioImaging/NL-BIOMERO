@@ -126,8 +126,8 @@ nginx:
   ports:
     - "4080:4080"  # OMERO HTTP
     - "4443:4443"  # OMERO HTTPS
-    - "3000:3000"  # Metabase HTTP
-    - "3443:3443"  # Metabase HTTPS
+    # - "3000:3000"  # Metabase HTTP (only with the legacy Metabase backup)
+    # - "3443:3443"  # Metabase HTTPS (only with the legacy Metabase backup)
   volumes:
     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     - /etc/letsencrypt/:/etc/letsencrypt:ro
@@ -181,7 +181,7 @@ chmod -R 777 /opt/omero/NL-BIOMERO/web/slurm-config.ini
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml up -d --build
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml logs -f
 
-# Change metabase secrets at :3000 / :3443 and update .env
+# If you keep Metabase: change its secrets at :3000 / :3443 and update .env
 # restart 
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml down
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml up -d --build

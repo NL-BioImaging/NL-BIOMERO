@@ -63,9 +63,9 @@ The available tabs depend on the features enabled by your administrator.
       opens the run in **Run > Previous runs**. **Statistics** and **Slurm jobs**
       summarize your runs and jobs.
 
-   Both pages show your own entries of the selected group; choose **All my
-   groups** to see the rest. Use the date filter and the search box to narrow
-   the list. The pages refresh by themselves while open.
+Monitor and Status show your own entries of the selected group; choose **All my
+groups** to see the rest. Use the date filter and the search box to narrow
+the list. The pages refresh by themselves while open.
 
 .. _user-remote-storage-import:
 
