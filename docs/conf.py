@@ -262,3 +262,7 @@ intersphinx_mapping = {
     'omero': ('https://omero.readthedocs.io/en/stable/', None),
     'biomero': ('https://nl-bioimaging.github.io/biomero/', None)
 }
+
+# Scroll to zoom and drag to pan inside every Mermaid diagram (also in
+# fullscreen); required so large diagrams stay readable.
+mermaid_d3_zoom = True

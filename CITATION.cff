@@ -19,18 +19,22 @@ authors:
     name-particle: de
     family-names: Folter
     affiliation: Amsterdam UMC
+    orcid: 'https://orcid.org/0000-0001-9704-2925'
   - given-names: Rodrigo
     family-names: Rosas-Bertolini
     affiliation: Amsterdam UMC
   - given-names: Eric A.J.
     family-names: Reits
     affiliation: Amsterdam UMC
+    orcid: 'https://orcid.org/0000-0003-2258-5639'
   - given-names: Ron A.
     family-names: Hoebe
     affiliation: Amsterdam UMC
+    orcid: 'https://orcid.org/0000-0002-1553-4342'
   - given-names: Przemek M.
     family-names: Krawczyk
     affiliation: Amsterdam UMC
+    orcid: 'https://orcid.org/0000-0002-2932-7782'
 identifiers:
   - type: doi
     value: 10.1111/jmi.70114
@@ -78,14 +82,18 @@ preferred-citation:
       orcid: 'https://orcid.org/0009-0007-9361-0586'
     - family-names: de Folter
       given-names: Joost
+      orcid: 'https://orcid.org/0000-0001-9704-2925'
     - family-names: Rosas-Bertolini
       given-names: Rodrigo
     - family-names: Reits
       given-names: Eric A.J.
+      orcid: 'https://orcid.org/0000-0003-2258-5639'
     - family-names: Hoebe
       given-names: Ron A.
+      orcid: 'https://orcid.org/0000-0002-1553-4342'
     - family-names: Krawczyk
       given-names: Przemek M.
+      orcid: 'https://orcid.org/0000-0002-2932-7782'
   title: 'BIOMERO 2.0: End-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance'
   journal: Journal of Microscopy
   year: 2026

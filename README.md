@@ -1,8 +1,9 @@
 # <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="28" style="height:28px; width:auto; vertical-align:middle;"> Containerized OMERO with BIOMERO
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 NL‑BIOMERO delivers a full containerized stack to run **OMERO** together with the **<img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** framework. It provides Docker/Podman configurations and Compose files to deploy OMERO + BIOMERO subsystems (importer, analyzer, OMERO.web plugin, databases, and auxiliary services) — the recommended starting point for a FAIR‑oriented bioimaging setup.
 
-BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance”](https://doi.org/10.1111/jmi.70114). See the [citation guide](https://nl-bioimaging.github.io/NL-BIOMERO/master/citing.html) for the full reference and guidance on citing the BIOMERO ecosystem. It transforms OMERO into a provenance‑aware, FAIR (findable, accessible, interoperable, reusable) platform by combining:
+BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance”](https://doi.org/10.1111/jmi.70114). It transforms OMERO into a provenance‑aware, FAIR (findable, accessible, interoperable, reusable) platform by combining:
 - containerized data import and preprocessing (importer subsystem),  
 - containerized or HPC‑based analysis workflows (analyzer subsystem),  
 - metadata enrichment, versioning, and provenance tracking,  
@@ -13,6 +14,14 @@ BIOMERO 2.0 is described in our published paper: [“BIOMERO 2.0: end-to-end FA
 👉 [Conceptual introduction and short technical clips](https://nl-bioimaging.github.io/NL-BIOMERO/latest/overview.html)
 
 Using NL‑BIOMERO yields a unified environment where image data import, preprocessing, analysis, and provenance tracking are managed end-to-end — from raw data to processed results — in a reproducible, shareable, FAIR‑compliant infrastructure.
+
+## How to cite
+
+If you use NL‑BIOMERO or BIOMERO 2.0, please cite the paper:
+
+> Luik, T. T., de Folter, J., Rosas-Bertolini, R., Reits, E. A. J., Hoebe, R. A., & Krawczyk, P. M. (2026). BIOMERO 2.0: End-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance. *Journal of Microscopy*. <https://doi.org/10.1111/jmi.70114>
+
+The [citation guide](https://nl-bioimaging.github.io/NL-BIOMERO/master/citing.html) says which paper to cite for which part of the BIOMERO ecosystem and has BibTeX. GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff).
 
 ## Architecture Overview
 
@@ -47,33 +56,42 @@ For Ubuntu/Linux deployments (with SSL support), see our dedicated guide:
 
 ---
 
-## Quickstart (Windows)
+## Quickstart
 
 **Note**: This quickstart is based on Windows Docker Desktop and uses `host.docker.internal` to communicate between local clusters. Linux users should refer to the [Ubuntu/Linux guide](https://nl-bioimaging.github.io/NL-BIOMERO/latest/sysadmin/linux-deployment.html).
 
 ### 0. Prerequisites
 
 - Docker Desktop
-- Git for Windows
+- Git (Git for Windows on Windows)
 - a SSH keypair (@ ~/.ssh/id_rsa)
-- Powershell
+- a terminal: bash (Linux, macOS, WSL) or PowerShell (Windows)
 
-Then do all these steps in Powershell:
+All commands below run unchanged in bash and PowerShell (paths use `/`, which
+both accept), except where a bash and a PowerShell variant are shown.
 
-### 1. Clone and Setup
-Clone this repository locally:
+### 1. Get the latest release
+Install a released, tested version, not `master`. Either download and unzip the
+source of the [latest release](https://github.com/NL-BioImaging/NL-BIOMERO/releases/latest)
+and open a terminal in the unzipped folder, or clone its tag (use the tag shown
+on that page for `<tag>`):
 
 ```bash
-git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+git clone --branch <tag> --depth 1 https://github.com/NL-BioImaging/NL-BIOMERO.git
 cd NL-BIOMERO
 ```
+
+The released images are pulled from Docker Hub, so the empty `biomero-importer/`
+folder (a git submodule) is expected and not needed. To build from source
+instead, see [Building from source](#building-from-source). The steps below
+refer to this folder as your NL-BIOMERO folder.
 
 ### 2. Configure Environment
 First, customize your environment file `.env`:
 
 ```bash
 # Edit .env with your secure passwords and configuration
-# Edit biomeroworker/slurm-config.ini if you need different BIOMERO settings
+# Edit web/slurm-config.ini if you need different BIOMERO settings
 # Toggle UI components (both default to TRUE):
 # IMPORTER_ENABLED=TRUE   # Enables the BIOMERO.importer UI module
 # ANALYZER_ENABLED=TRUE   # Enables the BIOMERO.analyzer UI module
@@ -131,15 +149,15 @@ details.
 For local testing with a containerized Slurm cluster:
 
 ```bash
-# Setup local Slurm cluster
-cd ..
+# Setup local Slurm cluster next to your NL-BIOMERO folder
+pushd ..
 git clone https://github.com/NL-BioImaging/NL-BIOMERO-Local-Slurm
 cd NL-BIOMERO-Local-Slurm
 # (or use NL-BIOMERO-Local-Slurm-GPU for GPU support on WSL2/Docker Desktop:
 #  https://github.com/Cellular-Imaging-Amsterdam-UMC/NL-BIOMERO-Local-Slurm-GPU)
 cp ~/.ssh/id_rsa.pub .
-docker compose -f .\docker-compose-from-dockerhub.yml up -d --build  
-cd ../NL-BIOMERO
+docker-compose -f docker-compose-from-dockerhub.yml up -d --build
+popd
 ```
 
 ### 4. Configure SSH Access
@@ -155,8 +173,16 @@ exit
 
 If successful, create an SSH alias:
 
+Append it to your SSH config (do not overwrite an existing one). In bash:
+
 ```bash
-cp ssh.config.example ~/.ssh/config
+cat ssh.config.example >> ~/.ssh/config
+```
+
+In PowerShell:
+
+```powershell
+Get-Content ssh.config.example | Add-Content ~/.ssh/config
 ```
 
 If not successful, try forcing ownership and permissions (and then try ssh again):
@@ -167,40 +193,25 @@ docker exec -it slurmctld bash -c "chown -R slurm:slurm /home/slurm/.ssh && chmo
 ```
 
 ### 5. Deploy NL-BIOMERO
-Launch the full stack:
+Launch the full stack from the images pinned in `.env`:
 
 ```bash
-# For development (with local builds)
-docker-compose build --no-cache
-# Then run in the background
-docker-compose up -d
-
-# OR 
-
-# For production (using pre-built images)
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml pull
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml pull
 # wait ~10 min for download
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml up -d
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml up -d
 ```
 
-Monitor the deployment:
+Monitor the deployment (exit with CTRL + C):
 
 ```bash
-docker-compose logs -f
-
-# OR
-
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml logs -f
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml logs -f
 ```
-Exit w/ CTRL + C
 
 Verify the alias works:
 
 ```bash
 # go inside your biomeroworker container:
-docker-compose exec biomeroworker bash
-# OR
-docker-compose --env-file .\.env -f .\deployment_scenarios\docker-compose-from-dockerhub.yml exec biomeroworker bash 
+docker-compose --env-file .env -f deployment_scenarios/docker-compose-from-dockerhub.yml exec biomeroworker bash
 
 # from inside your biomeroworker container:
 ssh localslurm
@@ -300,7 +311,7 @@ See <a href="https://nl-bioimaging.github.io/biomero/" target="_blank" rel="noop
   - SSH port (usually `22`)
   - Username and SSH keys
   - Alias configuration in `~/.ssh/config`
-- **Slurm Configuration**: Edit `biomeroworker/slurm-config.ini`
+- **Slurm Configuration**: Edit `web/slurm-config.ini`
   - SSH alias (e.g., `localslurm`)
   - Storage paths: `slurm_data_path`, `slurm_images_path`, `slurm_script_path`
 
@@ -351,7 +362,22 @@ More details in [web/README.md](web/README.md).
 
 ---
 
-## � Development
+## 🛠️ Development
+
+### Building from source
+
+To change NL-BIOMERO itself, clone `master` with its submodules and build the
+images locally with `docker-compose.yml`:
+
+```bash
+git clone --recursive https://github.com/NL-BioImaging/NL-BIOMERO.git
+cd NL-BIOMERO
+docker-compose build --no-cache
+docker-compose up -d
+```
+
+`master` can contain unreleased changes. See the
+[development setup](https://nl-bioimaging.github.io/NL-BIOMERO/latest/sysadmin/development-setup.html).
 
 ### Building Documentation
 
@@ -386,7 +412,7 @@ This builds all tagged versions and branches, then creates a `latest/` directory
 
 ---
 
-## 📚� Additional Resources
+## 📚 Additional Resources
 
 - 📖 **[Ubuntu/Linux Deployment](https://nl-bioimaging.github.io/NL-BIOMERO/latest/sysadmin/linux-deployment.html)** - Production deployment guide
 - 🧬 **<a href="https://nl-bioimaging.github.io/biomero/" target="_blank" rel="noopener noreferrer">BIOMERO Documentation</a>** - Analysis workflows

@@ -1,0 +1,80 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "author": [
+    {
+      "@id": "https://orcid.org/0009-0007-9361-0586",
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "Luik",
+      "givenName": "Torec Tom"
+    },
+    {
+      "@id": "https://orcid.org/0000-0001-9704-2925",
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "de Folter",
+      "givenName": "Joost"
+    },
+    {
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "Rosas-Bertolini",
+      "givenName": "Rodrigo"
+    },
+    {
+      "@id": "https://orcid.org/0000-0003-2258-5639",
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "Reits",
+      "givenName": "Eric A.J."
+    },
+    {
+      "@id": "https://orcid.org/0000-0002-1553-4342",
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "Hoebe",
+      "givenName": "Ron A."
+    },
+    {
+      "@id": "https://orcid.org/0000-0002-2932-7782",
+      "@type": "Person",
+      "affiliation": {
+        "@type": "Organization",
+        "legalName": "Amsterdam UMC"
+      },
+      "familyName": "Krawczyk",
+      "givenName": "Przemek M."
+    }
+  ],
+  "codeRepository": "https://github.com/NL-BioImaging/NL-BIOMERO",
+  "description": "We present BIOMERO 2.0, a major evolution of the BIOMERO framework that transforms OMERO into a FAIR-compliant (findable, accessible, interoperable, and reusable), provenance-aware bioimaging platform. BIOMERO 2.0 integrates data import, preprocessing, analysis, and workflow monitoring through an OMERO.web plugin and containerised components. The importer subsystem facilitates in-place import using containerised preprocessing and metadata enrichment via forms, while the analyser subsystem coordinates and tracks containerised analyses on high-performance computing systems via the BIOMERO Python library. All imports and analyses are recorded with parameters, versions, and results, ensuring real-time provenance accessible through integrated dashboards. This dual approach places OMERO at the heart of the bioimaging analysis process: the importer ensures provenance from image acquisition through preprocessing and import into OMERO, while the analyser records it for downstream processing. These integrated layers enhance OMERO's FAIRification, supporting traceable, reusable workflows for image analysis that bridge the gap between data import, analysis, and sharing.",
+  "identifier": "https://doi.org/10.1111/jmi.70114",
+  "keywords": [
+    "omero",
+    "high-performance-computing",
+    "fair",
+    "fair-workflows",
+    "image-analysis",
+    "bioimaging",
+    "biomero"
+  ],
+  "license": "https://spdx.org/licenses/BSD-2-Clause",
+  "name": "BIOMERO 2.0: End-to-end FAIR infrastructure for bioimaging data import, analysis, and provenance",
+  "url": "https://nl-bioimaging.github.io/NL-BIOMERO/"
+}

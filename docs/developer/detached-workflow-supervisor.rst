@@ -94,8 +94,7 @@ A resume that cannot read the task history fails instead of starting over. A
 worker that ends without its workflow reaching a final state is run again after
 ``WORKER_RESTART_DELAY_SECONDS``.
 
-Launchers claimed by a 2.9 beta carry the status ``CLAIMED`` and no owner; they
-are free to claim. A worker that stops because it lost its claim, or because
+A worker that stops because it lost its claim, or because
 its supervisor released it, raises ``ClaimLost`` (a ``WorkflowInterrupted``):
 the pipeline's stage handlers let it pass without failing any task, and a
 batched parent also stops before it writes any child or parent state.
@@ -252,4 +251,4 @@ See also
 
 * :doc:`containers/biomeroworker`
 * :doc:`../sysadmin/detached-workflows`
-* `BIOMERO event-sourcing documentation <https://nl-bioimaging.github.io/biomero/eventsourcing.html>`_
+* `BIOMERO event-sourcing documentation <https://nl-bioimaging.github.io/biomero/developer/eventsourcing.html>`_

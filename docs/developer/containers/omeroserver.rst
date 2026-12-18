@@ -36,14 +36,16 @@ The container automatically installs three sets of scripts during build:
    - Location: ``/opt/omero/server/OMERO.server/lib/scripts/omero/util_scripts/``
    - Purpose: Convert BIOMERO label images to OMERO ROIs
 
-Automated Configuration Restoration
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Configuration
+~~~~~~~~~~~~~
 
-**Configuration Backup/Restore System**
-   - Script: ``00-restore-config.sh``
-   - Purpose: Enables stateless container redeployments by automatically restoring OMERO configuration from backup
-   - Location: ``/OMERO/backup/omero.config``
-   - Benefit: No manual configuration needed after container (re)creation
+``/startup/00-restore-config.sh`` loads the snapshot
+``/OMERO/backup/omero.config`` (or ``$CONFIG_BACKUP_PATH``) with
+``omero config load`` when it exists, before the image applies mounted
+``*.omero`` files and ``CONFIG_*`` variables. The deprecated
+``backup_and_restore/`` scripts write that snapshot; ``scripts/backup.sh``
+keeps it in its recovery material instead. The order and the restore steps
+are in :ref:`backup-omero-config`.
 
 **LDAP Integration Ready**
    - Config: ``01-ldap-config.omero``
@@ -62,7 +64,8 @@ Dockerfile Key Changes
 
    # Configuration restoration on startup
    ADD server/00-restore-config.sh* /startup/
-   ADD server/01-ldap-config.omero /opt/omero/server/config/
+   # LDAP configuration (commented out until configured)
+   # ADD server/01-ldap-config.omero /opt/omero/server/config/
 
 Development Guidelines
 ----------------------
@@ -86,7 +89,7 @@ Configuration Changes
      CONFIG_omero_db_name: "${POSTGRES_DB}"
 
 Adding New Scripts
-~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~
 
 To add additional OMERO scripts:
 

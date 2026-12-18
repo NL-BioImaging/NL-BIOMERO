@@ -13,4 +13,3 @@ Detailed development information for each NL-BIOMERO container.
    metabase
    biomero-importer
    analyzer-importer-integration
-   releases

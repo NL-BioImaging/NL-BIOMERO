@@ -13,6 +13,13 @@ an internal development diary. It does not automatically mean **User Guide**.
 Image analysts who work with code belong to the developer audience, even when
 they do not develop BIOMERO itself. Concise writing can still be technical.
 
+Leave every page you touch shorter and clearer than you found it (the boy
+scout rule for docs): cut repetition and padding, and use a diagram or
+screenshot where it shows the same thing faster than paragraphs. Detail that
+some readers need moves to the page of its audience (often the developer
+guide) and is linked; it is not deleted. A page that grows without getting
+clearer is not done.
+
 Keep normal behavior, usage and configuration separate from version-to-version
 upgrade instructions. Deployment prerequisites belong in setup/admin guides;
 migration steps belong in dedicated upgrade documentation, and release-specific
@@ -33,6 +40,17 @@ guide; document changed behavior only where it helps that guide's reader.
   Workflows", not "Optional ...". Explain enablement in the page, not its title.
 - Keep the admin overview short: a small benefits/costs table, configuration,
   and operational limits. Link to the developer explanation for internals.
+- When you add to a page, reread the whole page. For each paragraph, ask what
+  this page's reader does differently after reading it; move what only
+  explains how the feature works to the developer page, and cut what no one
+  acts on. A change may remove as much as it adds.
+- Every fact has one home page; other pages link to it. Before explaining
+  something, search the docs for where it is already explained. An admin page
+  longer than its developer page usually explains internals.
+- State a limitation together with what still works and what the reader can
+  do about it, as precisely as it applies (which tool, which access path); a
+  bare "cost" reads as a reason to skip the feature. Name the versions a step
+  applies to instead of "older data" or "existing installations".
 - Start feature pages with purpose and practical enablement, including the
   supplied demo's defaults, then a short "Summary for system administrators" note before
   detailed setup. Write as documentation for the released feature, not the
@@ -62,6 +80,25 @@ Distinguish stored bytes, transferred archive bytes, elapsed time, consumed CPU,
 allocated HPC resources and monetary cost. State material comparison limits;
 do not turn smoke timings into controlled speedup claims or extrapolate large
 Plate performance linearly from image count alone.
+
+Report measurements with the rigour of a paper:
+- Every table and figure states n per condition. When n > 1, give the
+  dispersion (mean with SD or a 95% confidence interval, and say which); mark
+  n = 1 as a single run without an interval. Never leave a reader guessing
+  whether a number is one run or an average.
+- Figures put the measured outcome (time, size) on the Y axis and the
+  categories or conditions (Plate, configuration, stage) on the X axis, with
+  units on the axis.
+  Draw the dispersion on the bar or point it belongs to (an error bar centred
+  on its bar, individual values overlaid on it), never as a separate element
+  beside it: on a categorical axis that reads as another category.
+- Describe samples the way biologists know them: Plate format and wells used,
+  fields per well, channels, Z and T, and not only the total image count.
+- Every diagram and figure must be zoomable in the rendered page. Mermaid
+  diagrams get scroll-to-zoom and drag-to-pan from `mermaid_d3_zoom = True` in
+  `docs/conf.py`; keep it on. Figures (SVG, PNG) link to their full-size file
+  so the browser can zoom them. Check them in a browser; if one is still not
+  readable when zoomed, split it into smaller diagrams.
 
 Preserve detailed measurements outside the published docs before removing them,
 in the maintainers' private evidence store (ask for its location); private,

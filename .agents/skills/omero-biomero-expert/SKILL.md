@@ -5,9 +5,12 @@ description: OMERO/BIOMERO expert runbook for NL-BIOMERO deployments, documentat
 
 # OMERO/BIOMERO Expert
 
-Read the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
-first; they cover engineering principles, branches and pull requests, agent
-guidance and local checkout cleanup for every component repository.
+Read [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) (shared principles and code
+style) and the shared [NL-BIOMERO engineering rules](../nl-biomero-engineering/SKILL.md)
+first; the latter cover branches and pull requests, agent guidance, the project
+board and local checkout cleanup for every component repository. The board and
+release steps in this skill apply only to maintainers with access to the
+NL-BioImaging project board.
 
 Use this skill for NL-BIOMERO work on dev or prod. Prefer inspection over guesses: identify the active host, read the relevant compose/env/log state, verify data paths and permissions, then run a focused smoke test.
 
@@ -184,7 +187,16 @@ means all artifacts are ready:
    soon as work on the next prerelease starts:
    its plan (`plans/releases/X.Y.Z-beta.N.md`) keeps a release test checklist,
    and every component PR or review that finds behaviour needing a test in a
-   real stack adds it there, with its source PR. Step 6 runs every item
+   real stack adds it there, with its source PR. Changes merged by anyone
+   count, not only the coordinator's own: list every PR merged across
+   NL-BioImaging since the last release, from all authors
+   (`gh search prs --owner NL-BioImaging --merged --merged-at ">=<last release date>"`),
+   and add a row for each functional change that its own story's tests did
+   not cover in a real stack, for example a workflow swap in the Slurm INIs.
+   Stories test themselves; integration tests belong to the release, as rows
+   in this checklist, not as separate issues or board items. Each row says
+   whether it must be checked as a regular group member as well as an admin;
+   local acceptance and ACC run those rows as both. Step 6 runs every item
    locally; mark which items the ACC smoke tests cover and ask for the rest to
    be added to ACC. Set the **Release** field on the BIOMERO Roadmap board for
    every issue and PR that goes into the release, in any repository (add PRs
@@ -203,8 +215,14 @@ means all artifacts are ready:
    released commit, pin the prereleased component versions in `.env` and `.env.shared`, restore release
    Dockerfile blocks, and align applicable Compose wiring, INIs and docs.
    Preserve deployment-specific paths/credentials and the enabled demo flags.
+   Check every place that gives install instructions (README Quickstart,
+   `deployment_scenarios/README.linux.md`, `deployment_scenarios/docker-compose-scenarios.md`,
+   `docs/sysadmin/slurm-integration.md`): links work, and they use the latest
+   release, the from-dockerhub Compose file and, for NL-BIOMERO-Local-Slurm
+   (and -GPU), its latest release tag when it has releases.
    Validate resolved build arguments, shared config mounts and feature settings.
-   Keep the documentation front page complete: `docs/index.rst` shows every
+   Keep the documentation front page complete (every NL-BIOMERO component also
+   starts its README with the BIOMERO 2.0 banner, see `CONTRIBUTING.md`): `docs/index.rst` shows every
    released component with its version badge, repository link and licence,
    and `docs/conf.py` reads each version from `.env`. When the release adds a
    component (or a component whose version is pinned elsewhere, such as a
@@ -221,7 +239,28 @@ means all artifacts are ready:
    `plans/releases/X.Y.Z-beta.N.md` and `plans/releases/X.Y.Z-beta.N-local-acceptance.md`,
    following [the 1.8.0-beta.13 plan](../../../plans/releases/1.8.0-beta.13.md)
    and [its local acceptance report](../../../plans/releases/1.8.0-beta.13-local-acceptance.md).
+   Also run the README Quickstart verbatim from the release source with the
+   published images (`docker-compose-from-dockerhub.yml`), once they are on
+   Docker Hub; it is the route new users take and can drift from `docker-compose.yml`.
    Component fixes go back through steps 1-4.
+   A tester agent runs these checks on the shared local stack continuously,
+   after each merge or pin change, not only at release time, and again on the
+   release branch before ACC. When a change touches a UI, the tester also
+   clicks through it in a real browser, once as a regular group member and
+   once as an admin, following the user's path (open the screen, pick data,
+   submit, read the result), and posts the screenshots on the PR (see "Show UI
+   changes" in the engineering rules) and links them from the checklist row.
+   Scripted checks only reach what their author thought of; the browser shows
+   what a user actually receives.
+   When a release changes documentation, the tester also builds the docs and
+   clicks through the rendered site, not only the RST source: the changed
+   pages, navigation, links, images and the front page. Screenshots of moved or
+   new pages go with the checklist row.
+   When a PR adds, renames or reorders OMERO script parameters, the tester
+   opens the script's form in OMERO.web and checks that each parameter shows
+   where it is meant to: right group, indentation and order, with nothing else
+   moved. `grouping` rendering in OMERO.web is unreliable, so a correct-looking
+   `grouping` string is not enough. Screenshot the form.
 7. On the user's unconditional acceptance of the release PR (see the merge
    rules in the shared engineering skill), squash-merge it into `master`.
 8. Publishing the GitHub prerelease, such as `vX.Y.Z-beta.N`, needs its own
