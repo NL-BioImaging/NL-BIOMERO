@@ -363,6 +363,17 @@ These files sit in the results folder `<group base>/.analyzed/<workflow-id>/<tim
 - **Delete:** yes. A rerun then falls back to checking the retained archive,
   or downloads the results again.
 
+**A results folder without this marker** is an unfinished attempt: the worker
+stopped while it copied or extracted the archive. When the folder holds the
+`<job>_out.zip` of the job and that archive is complete, a rerun downloads
+nothing: it extracts the files that are missing (files that exist with the
+archived size are kept, except those written last, which are extracted again),
+checks every extracted file against the archive and then writes the marker.
+The rerun logs how many files it skipped and extracted. Without file-lock
+support on the group storage nothing is resumed, and a rerun starts a new
+attempt folder. Delete an unfinished folder only if that import will not be
+retried and no BIOMERO process is working on it.
+
 (biomero-result-import-json)=
 #### `.biomero-result-import.json`
 
