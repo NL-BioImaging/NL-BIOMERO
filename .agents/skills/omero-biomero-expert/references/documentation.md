@@ -13,6 +13,13 @@ an internal development diary. It does not automatically mean **User Guide**.
 Image analysts who work with code belong to the developer audience, even when
 they do not develop BIOMERO itself. Concise writing can still be technical.
 
+Leave every page you touch shorter and clearer than you found it (the boy
+scout rule for docs): cut repetition and padding, and use a diagram or
+screenshot where it shows the same thing faster than paragraphs. Detail that
+some readers need moves to the page of its audience (often the developer
+guide) and is linked; it is not deleted. A page that grows without getting
+clearer is not done.
+
 Keep normal behavior, usage and configuration separate from version-to-version
 upgrade instructions. Deployment prerequisites belong in setup/admin guides;
 migration steps belong in dedicated upgrade documentation, and release-specific

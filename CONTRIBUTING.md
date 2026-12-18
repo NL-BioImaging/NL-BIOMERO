@@ -154,6 +154,10 @@ is a requirement, not polish.
   DEBUG, and use WARNING when a feature is enabled but cannot run, so results
   silently fall back. Either log an error or raise it with its context, not
   both; the code that handles the exception logs it once, with its traceback.
+- Log every step of a multi-step or long-running operation (transfer, copy,
+  extraction, import, rebuild): its start and end, with the size or count it
+  handled, at least at DEBUG. The log timestamps then show where the time goes
+  and where an interrupted run stopped; no separate timing code is needed.
 - Prefer typed structures over free-form dicts and string keys for state
   that crosses functions or components.
 - Give every setting one source, one reader and one parser. Other code and
@@ -175,7 +179,11 @@ core (`biomero/slurm_client.py`): Google-style docstrings (summary line,
 `Args:` as `name (type): description`, `Returns:`, `Raises:`), type hints on
 every signature, f-strings (also in log messages; use other forms only where
 an f-string does not work) and double quotes. New components start in this
-style; reviewers comment on deviations.
+style; reviewers comment on deviations. Where this section says nothing, follow the
+[Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
+with a line length of 127 characters, as the lint step uses. A long string,
+such as an f-string, log message or URL, may run past that limit rather than
+be split mid-sentence.
 
 ### Compatibility, data and configuration
 
@@ -229,6 +237,15 @@ style; reviewers comment on deviations.
 
 ### Documentation
 
+- Write each page for one audience, and put it in that section of the
+  NL-BIOMERO documentation: **System Administration** says what an
+  administrator enables and configures, and its consequences; the **Developer
+  Guide** explains how a feature works; the **User Guide** says what a
+  researcher does in the interface. Every fact has one home page; other pages
+  link to it. Describe the behaviour, not its history: do not name planned or
+  unreleased versions, prereleases, pull requests or internal process notes.
+  The detailed rules are in the
+  [documentation guidance](.agents/skills/omero-biomero-expert/references/documentation.md).
 - Documentation is part of a feature. When a feature is disabled for a
   release, withdrawn or removed, hide or remove its documentation pages and
   navigation (Sphinx, MkDocs, READMEs, UI help) in the same change, so the docs

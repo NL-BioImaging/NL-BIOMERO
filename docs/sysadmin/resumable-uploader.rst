@@ -43,20 +43,13 @@ Administrative Configuration
 Uploader Settings
 ~~~~~~~~~~~~~~~~~
 
-The web uploader can be configured via the **Import -> Admin** tab under the **General Settings** section. These options are saved in the JSON configuration file (configured via the ``OMERO_BIOMERO_CONFIG_FILE`` environment variable, defaulting to ``~/.biomero/biomero-config.json``) inside the ``UPLOADER`` object:
-
-1. **Enable Web Uploader**: 
-   - **JSON Key**: ``enabled`` (bool, e.g., ``true`` or ``false``)
-   - **Description**: Toggles the visibility of the "Upload images" tab in the OMERO.biomero plugin UI for users.
-
-2. **Upload to group folder**: 
-   - **JSON Key**: ``upload_to_group_folder`` (bool, e.g., ``true`` or ``false``)
-   - **Description**: When enabled, completed uploads are assembled inside the active group's mapped folder under ``uploads/<username>/`` instead of the shared destination.
-   - **Fallback**: If no group mapping exists for the group, it falls back to the default uploader destination subdirectory.
-
-3. **Uploader Chunk Size (MB)**: 
-   - **JSON Key**: ``chunk_size`` (integer, default: ``100``)
-   - **Description**: Specifies the chunk size in MB for resumable uploads sent by the client. Lowering this value can help bypass proxy body limits (e.g., Nginx).
+Configure the uploader in **Import -> Admin -> General Settings**; each control
+is described in :ref:`importer-general-settings`. The values are saved in the
+``UPLOADER`` object of the JSON configuration file selected by
+``OMERO_BIOMERO_CONFIG_FILE`` (default ``~/.biomero/biomero-config.json``) as
+``enabled``, ``upload_to_group_folder`` and ``chunk_size`` (MB, default 100).
+Lowering the chunk size helps stay within the reverse proxy's request-body
+limit.
 
 Storage Configuration
 ~~~~~~~~~~~~~~~~~~~~~
@@ -142,51 +135,8 @@ Because the Docker engine mounts host folders directly, local OS permissions app
    # Example: Setting permissions on the host directory
    chown -R 1000:1000 /path/to/shared/group/directories
 
-.. _uploader-data-flow:
-
-Uploader Data Flow
-------------------
-
-.. tip::
-   🎥 **Visual explanation · 1:24:** :ref:`See how uploads enter the same
-   asynchronous in-place import route <video-in-place-importing>`.
-
-The life cycle of an upload and its automatic import follows these steps:
-
-1. **Initialize Uppy Client**
-   - The user opens the "Upload images" tab in the OMERO.biomero plugin webclient.
-   - The React frontend initializes the `Uppy` uploader with the `Tus` plugin, pointing to the `/omero_biomero/upload/` endpoint.
-   - The chunk size is passed to the client (converted from `UPLOADER.chunk_size` setting).
-
-2. **Upload Handshake (POST)**
-   - The client initiates an upload by sending a `POST` request to `/omero_biomero/upload/` with `Upload-Length` and base64-encoded `Upload-Metadata` (such as filename, active group, and username).
-   - `TusUploadView` verifies the user's OMERO session.
-   - It generates a unique `resource_id` (UUID), initializes a temporary chunk file, and saves the metadata to `<resource_id>.meta`.
-   - Returns a `201 Created` status with the upload resource `Location` header pointing to `/omero_biomero/upload/<resource_id>`.
-
-3. **Streaming Chunks (PATCH)**
-   - The client streams file chunks sequentially using `PATCH` requests to `/omero_biomero/upload/<resource_id>` with the current `Upload-Offset`.
-   - The server validates the offset, streams the bytes in 1MB buffer steps directly to the chunk file, and updates the metadata offset on disk.
-
-4. **File Assembly & Relocation**
-   - Once `new_offset` equals the total file length, the server triggers finalization.
-   - The server resolves the destination directory based on the user group mapping setting.
-   - The completed file is moved from the chunk directory to the target path. In case of duplicate filenames, a numeric suffix (e.g. `_1`) is appended.
-   - Temporary chunks and metadata files are deleted.
-
-5. **Import Queue Trigger (POST)**
-   - Upon successful completion, Uppy fires the `upload-success` event.
-   - The frontend receives the finalized filename (exposed via the `Upload-Filename` header) and calls `POST /omero_biomero/importer/import_uploaded_file/`.
-   - The request contains the `filename`, target `datasetId`, `datasetType` (Dataset or Project), and target `group`/`groupId`.
-
-6. **Order Creation**
-   - The backend checks user write access to the target dataset/project.
-   - It searches candidate paths for the uploaded file.
-   - Once validated, the backend queues a new order in the ingestion database (``imports`` table) via the ``log_ingestion_step`` utility with stage ``STAGE_NEW_ORDER`` ("Import Pending").
-
-7. **Background Import Processing**
-   - The ``biomero-importer`` daemon continuously polls the database for new orders in the ``STAGE_NEW_ORDER`` stage.
-   - The worker validates the files, executes any associated preprocessing OCI containers (e.g., converting Incucyte datasets using Podman), and performs the final OMERO import to link the files in-place.
+How an upload travels from the browser to the importer is described in the
+developer guide: :ref:`uploader-data-flow`.
 
 Troubleshooting
 ---------------

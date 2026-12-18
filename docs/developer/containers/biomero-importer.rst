@@ -137,7 +137,7 @@ Security and runtime requirements
 ---------------------------------
 
 .. note::
-   BIOMERO.importer runs podman-in-podman (or podman-in-docker). The container currently requires ``--privileged`` and access to ``/dev/fuse`` for running preprocessing containers as the importer user. Some reports suggest alternatives may be possible on specific platforms, but our attempts without privileged have not been reliable yet. A potential future improvement is to switch the podman engine that runs BIOMERO.importer to a different model so the inner podman can run without privileged.
+   BIOMERO.importer runs podman-in-podman (or podman-in-docker). The container currently requires ``--privileged`` and access to ``/dev/fuse`` for running preprocessing containers as the importer user.
 
 Related Documentation
 ---------------------

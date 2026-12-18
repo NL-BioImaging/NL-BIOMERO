@@ -52,6 +52,14 @@ submodules, including hotfixes and guidance changes.
   with a clear description of the final change and its validation. Do not hold
   work back in a draft PR or local branch; the independent review below runs
   on the ready PR.
+- **Show UI changes.** A PR that changes what users see carries screenshots
+  from a running stack: one per change listed in the description (new texts,
+  states, buttons), each with a one-line caption, from a regular member's view
+  unless the admin view differs. The GitHub API cannot attach images, so push
+  them to a secret gist under your own GitHub account (`gh gist create`, then
+  clone the gist and push the PNGs) and embed the raw URLs in the
+  description's Screenshots section, replacing any text placeholders. Check
+  every image for private data first.
 - A PR that needs a change in another component may only merge once that
   change is published (see `CONTRIBUTING.md`). Keep such a PR in draft with an
   "On hold" note naming the dependency, and raise the dependency's minimum

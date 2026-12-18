@@ -1,11 +1,9 @@
 Development & Demo Setup
 =========================
 
-.. warning::
-   
-   This guide is based on a snapshot in time development/WIP version of NL-BIOMERO. User interfaces, features, and configurations shown in the BIOMERO 101 installation guide may have been updated and changed since this documentation was created. This content does not necessarily represent the final product and should be used as a general reference for development and demonstration purposes.
-
-This guide provides detailed instructions for setting up NL-BIOMERO for development and demonstration purposes.
+This guide sets up NL-BIOMERO locally for demonstrations, training and
+evaluation. To develop OMERO.biomero or other components, see
+:doc:`../developer/getting-started`.
 
 .. note::
    For Linux deployments, see :doc:`linux-deployment`. For detailed technical architecture, see :doc:`../developer/architecture`. For advanced deployment scenarios, see :doc:`deployment`.
@@ -147,6 +145,10 @@ The development setup uses simplified configurations that are ideal for:
 - Training sessions
 - Feature demonstrations
 - Local development work
+
+.. note::
+   The BIOMERO 101 installation guide was written for an earlier version of
+   NL-BIOMERO. Screens and settings may differ from the current release.
 
 .. raw:: html
 

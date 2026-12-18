@@ -1,0 +1,28 @@
+name: Test backup script
+
+on:
+  pull_request:
+    branches: [master]
+    paths: ["scripts/backup.sh", "scripts/backup.conf.example", "scripts/tests/**",
+            ".github/workflows/backup-script-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # shellcheck is preinstalled on the GitHub Ubuntu runners.
+      - name: Lint the script
+        run: shellcheck scripts/backup.sh
+
+      - name: Run offline tests
+        run: python -m unittest discover -s scripts/tests -v

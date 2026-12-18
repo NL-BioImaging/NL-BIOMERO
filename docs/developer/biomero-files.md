@@ -16,10 +16,10 @@ stored under `<source folder>/.processed/`, and the canonical sidecar of an
 in-place Zarr under a `.processed` folder as well (see its entry). `.processed`
 is the default name of a configurable folder (`PROCESSED_DATA_FOLDER`). On local
 group storage BIOMERO writes only into these two folders; do not edit or move
-files in them by hand. The exceptions are the files on the HPC cluster, the
-temporary export folder of a workflow input, and, for importer versions before
-the one described in the [canonical sidecar](#canonical-sidecar) entry, the
-sidecar next to the input.
+files in them by hand. The exceptions are the files on the HPC cluster and the
+temporary export folder of a workflow input. The files of a backup set
+(manifest, checksums, markers) are described in
+{ref}`Backup and Restore <backup-set>`.
 
 **Reading the entries.** "Delete" answers whether you can remove the file, and
 what happens if you do. Every answer assumes that no BIOMERO process is working
@@ -49,7 +49,7 @@ apply to all models there).
 | `.biomero-shallower/<task-id>/` (HPC) | Not before the task is reconciled | [entry](#biomero-shallower-dir) |
 | `biomero` key in `.zattrs` / `zarr.json` | No | [entry](#biomero-pointer) |
 | `<name>.canonical.json` (canonical sidecar) | Cache; for a Plate it is the only detailed inventory | [entry](#canonical-sidecar) |
-| `.<name>.ome.zarr.biomero-lock` (legacy: `<name>.ome.zarr.lock`) | Yes, when nothing is creating the store | [entry](#ome-zarr-lock) |
+| `.<name>.ome.zarr.biomero-lock` | Yes, when nothing is creating the store | [entry](#ome-zarr-lock) |
 | `.<store>.biomero-lock` | Yes, when no process is running | [entry](#biomero-lock) |
 | `.<store>.biomero-materialize-<hex>/` | Yes | [entry](#biomero-materialize) |
 | `.<store>.biomero-prune-<token>/` | No, unless its `journal.json` says `committed: true` | [entry](#biomero-prune) |
@@ -65,7 +65,7 @@ apply to all models there).
 | Shallowed on HPC (remote) | manifest, pointer, [operation report](#biomero-shallow-report-json), import-storage record |
 | Remote helper kept the full result | operation report, import-storage record |
 | Remote helper left a report but no receipt and did not shallow | [remote-attempt record](#biomero-remote-attempt-json) replaces the operation report, then the importer handles the store as in the local rows |
-| Local shallowing failed and the importer kept the full result (from the importer version containing BIOMERO.importer#55) | import-storage record (`location: importer`, with the reason) |
+| Local shallowing failed and the importer kept the full result | import-storage record (`location: importer`, with the reason) |
 | Zarr promoted to a canonical store in `.processed` | [canonical marker](#biomero-canonical-json) inside the store |
 | Zarr indexed in place | [canonical sidecar](#canonical-sidecar), outside the Zarr |
 | Temporary Zarr exported for a workflow input (shallow storage on, shallow result reconstructed) | [input marker](#biomero-input-json) inside the export |
@@ -111,8 +111,7 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
 - **Read by:** BIOMERO.shallower (checks that each image node links to the
   manifest, migration).
 - **Schema:** none of its own; the manifest it points to carries the version.
-  Model: `ShallowNodePointer` ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#shallow-node-pointer), from the
-  biomero-schema version containing #14).
+  Model: `ShallowNodePointer` ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#shallow-node-pointer)).
 - **Delete:** do not edit it. Without the pointer the node no longer links to
   its manifest and the shallow store fails validation.
 
@@ -174,9 +173,7 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
   `importer`), and then, depending on the kind of record, `tool_version`,
   `decision_basis`, `reason`, `container`, `task_id`, `job_id`,
   `report_sha256`. Model: `ImportStorageRecordUnion`
-  ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#import-storage-record), from the biomero-schema version
-  containing #14). The outcome "local shallowing failed, full result kept" is
-  recorded from the importer version containing BIOMERO.importer#55.
+  ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#import-storage-record)).
 - **Delete:** safe once the result is imported and its provenance is recorded.
   Without it, scripts record the storage location of a shallow result as
   `unknown`, and the evidence of a full result is lost.
@@ -214,18 +211,14 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
   (Plate), each `schema: 1`
   ([models](https://nl-bioimaging.github.io/biomero-schema/zarr-contracts/#models)).
   The wrapper is modelled as `CanonicalMarker`
-  ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#canonical-marker), from the biomero-schema version containing
-  #14).
+  ([model](https://nl-bioimaging.github.io/biomero-schema/persisted-files/#canonical-marker)).
 - **Delete:** no. The importer refuses a canonical store that has no committed
   marker (`InvalidCanonicalStore`) and the cached pixel identity is lost.
 
 (canonical-sidecar)=
 ### `<name>.canonical.json` in `.processed/.biomero` (canonical sidecar)
 
-<!-- Update when BIOMERO.importer#59 is released: add the importer version. -->
-
-- **Appears:** for a user Zarr that BIOMERO indexes in place, from the importer
-  version that contains BIOMERO.importer#59:
+- **Appears:** for a user Zarr that BIOMERO indexes in place:
   `<Zarr parent>/<processed folder>/.biomero/<Zarr name>.canonical.json`, where
   the processed folder is `.processed` by default (if the Zarr already sits
   directly in a processed folder, that folder is used and no second one is
@@ -234,11 +227,6 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
   the workflow continues; an old sidecar stays in place. Zarrs that BIOMERO created
   keep an internal [`.biomero-canonical.json`](#biomero-canonical-json)
   instead.
-- **Earlier betas:** older importer versions wrote the sidecar to
-  `<input parent>/.biomero/<name>.canonical.json`, next to the input. The
-  importer still reads that file. The next time it writes the sidecar, it
-  writes it to the new location and removes only its own old file, and the old
-  `.biomero` folder only if it is empty.
 - **What:** the same canonical marker as above, for a Zarr that BIOMERO indexed
   in place instead of promoting. For a Plate it holds the detailed per-image
   inventory behind the compact `biomero.zarr.plate-source` annotation in OMERO.
@@ -246,7 +234,7 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
   and Migrate Shallow Storage), when it indexes an existing backing Zarr in
   place and when comparison metadata is refreshed.
 - **Read by:** BIOMERO.importer and biomero-scripts, which look for the internal
-  marker first, then the sidecar, then the old location.
+  marker first, then the sidecar.
 - **Schema:** the same wrapper as the canonical marker (`markerSchema: 1`).
 - **Delete:** it holds cached detail, not the only record. For an Image the
   OMERO `biomero.zarr.source` annotation still holds the record. For a Plate
@@ -349,12 +337,10 @@ of the component that writes them.
   back to schema 1.
 
 (ome-zarr-lock)=
-#### `.<name>.ome.zarr.biomero-lock` and the legacy `<name>.ome.zarr.lock`
+#### `.<name>.ome.zarr.biomero-lock`
 
-<!-- Update when BIOMERO.importer#61 is released: add the importer version. -->
-
-- **Appears:** beside a canonical store in `.processed`, from the importer
-  version containing BIOMERO.importer#61: `.processed/.<name>.ome.zarr.biomero-lock`.
+- **Appears:** beside a canonical store in `.processed`:
+  `.processed/.<name>.ome.zarr.biomero-lock`.
   It is created when the store is created.
 - **What:** the creation lock, a kernel lock taken through BIOMERO.shallower's
   `locked()`. The operating system releases it when the process ends, also
@@ -362,12 +348,6 @@ of the component that writes them.
 - **Written and read by:** BIOMERO.importer code, called by biomero-scripts'
   canonical promotion in the OMERO script worker.
 - **Delete:** yes, when nothing is creating that store.
-- **Legacy `<name>.ome.zarr.lock`:** older importer versions created this file
-  with the process ID as content and removed it when the creation ended. From
-  the importer version containing #61 it is no longer written, and a leftover
-  file is ignored and can be deleted. With the older versions, a leftover file
-  after a crash blocks creating the store (`CanonicalCreationLocked`) until you
-  remove it, and you may delete it only when no importer is creating that store.
 
 ### biomero-scripts: result retrieval and import
 
