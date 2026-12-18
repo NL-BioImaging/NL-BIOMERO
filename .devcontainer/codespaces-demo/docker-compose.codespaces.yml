@@ -1,0 +1,6 @@
+# Override for the Codespaces demo: Docker-in-Docker has no host.docker.internal,
+# so map it to the Docker host gateway where the Local-Slurm SSH port 2222 is published.
+services:
+  biomeroworker:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

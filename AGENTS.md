@@ -28,7 +28,8 @@ the project's Docker Hub images. Not a site's production deployment.
 - `.env`, `.env.shared`: demo feature flags and component versions.
 - `web/`, `biomeroworker/`: image builds, `slurm-config*.ini`, processor override.
 - `biomero-importer/`: git submodule (BIOMERO.importer).
-- `docs/`: Sphinx documentation. `plans/`: release plans and acceptance records.
+- `docs/`: Sphinx documentation. `plans/`: `releases/` (release plans and acceptance records) and
+  `spikes/` (spike write-ups with a recommendation).
 - `scripts/acceptance/`: reusable acceptance runners.
 - `scripts/backup.sh`: the supported backup (`docs/sysadmin/backup-restore.rst`).
 
