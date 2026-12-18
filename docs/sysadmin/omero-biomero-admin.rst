@@ -484,9 +484,9 @@ their individual switches are on. Missing events cannot be reconstructed later.
    * - **Enable Job Accounting**
      - Associates Slurm jobs with OMERO users for resource accounting.
    * - **Enable Job Progress**
-     - Builds job-progress views used by the Status dashboard.
+     - Builds job-progress views used by the Status page.
    * - **Enable Workflow Analytics**
-     - Builds workflow timing and performance views for the dashboard.
+     - Builds workflow timing and performance views for the Status page.
 
 These settings apply to new clients at runtime. Enabling a listener later can
 replay recorded events; it cannot recover events from periods without tracking.
@@ -495,7 +495,7 @@ replay recorded events; it cannot recover events from periods without tracking.
 **Slurm Init** rebuilds analytics views. Days Ago takes precedence when both
 are set; leaving both blank gives a full rebuild. A limited rebuild excludes
 older jobs from those views. It does not change the SACCT query window.
-See :doc:`metabase-admin` for dashboard access and deployment configuration.
+See :ref:`monitor-status-dashboards` for the dashboards these views feed.
 
 Converters Settings
 ~~~~~~~~~~~~~~~~~~~
@@ -707,7 +707,57 @@ The "Slurm Check Setup" script provides:
 - ``RUNNING`` - the array task is queued or building
 - ``FAILED`` - the task ended with a concise permanent or exhausted-retry reason
 
+.. _monitor-status-dashboards:
 
+Monitor and Status dashboards
+-----------------------------
+
+**Import > Monitor** and **Analyze > Status** are native OMERO.biomero pages
+that read the BIOMERO tracking database. They need no extra service. A member
+sees their own imports and runs; an administrator can switch to all users and
+open a bounded log excerpt for an import or a run. Metabase, which showed
+these two tabs before, is a legacy backup that is no longer updated.
+
+Summary for system administrators
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 68
+
+   * - Setting (OMERO.web environment)
+     - Effect
+   * - ``BIOMERO_STATUS_DASHBOARD``
+     - ``native`` or unset: native pages (default; the demo sets ``native``).
+       ``metabase``: the Metabase dashboards. Other values count as unset.
+       With ``metabase`` and incomplete ``METABASE_*`` settings OMERO.web
+       logs a warning and shows the native pages. Changing it needs a
+       recreate of ``omeroweb``.
+   * - ``BIOMERO_IMPORTER_LOGS_PATH``, ``BIOMERO_WORKER_LOGS_PATH``
+     - Folders with the importer's logs and the worker's ``biomero.log*``,
+       mounted read-only into ``omeroweb``. Where unset, the log section says
+       logs are not available. The demo mounts both under
+       ``/opt/biomero-logs`` from ``LOGS_HOST_PATH``.
+
+Only administrators can read the log excerpts. The ``omeroweb`` user must be
+able to read the mounted files; if it cannot, the page says logs are not
+available and the OMERO.web log has a warning.
+
+Keep Metabase
+~~~~~~~~~~~~~
+
+The Metabase service of the compose files sits behind the ``metabase`` profile
+and no longer starts by default. A site that uses the Metabase dashboards, or
+its own, keeps them with two lines in ``.env``, then recreates ``omeroweb``:
+
+.. code-block:: bash
+
+   BIOMERO_STATUS_DASHBOARD=metabase
+   COMPOSE_PROFILES=IMPORTER_ENABLED,metabase   # keep your other profiles
+
+The ``METABASE_*`` values stay in ``.env`` as before. On the SSL scenario, also
+uncomment the Metabase server block in ``nginx/nginx.conf``. See
+:doc:`metabase-admin` for the legacy setup.
 
 Interface Troubleshooting
 -------------------------
@@ -727,7 +777,7 @@ the mounted storage, service permissions and the picker's dot-name filter.
 
 For SLURM connection, SSH, and deployment issues, see :doc:`slurm-integration`.
 
-For Metabase-specific troubleshooting (e.g., "Message seems corrupt" errors),
+For the legacy Metabase backup (e.g., "Message seems corrupt" errors),
 see :doc:`metabase-admin`.
 
 Related Documentation
@@ -738,7 +788,7 @@ Related Documentation
 * :doc:`remote-shallower` - Shallow storage deployment, helper setup and performance
 * :doc:`resumable-uploader` - Browser upload storage, formats and reverse-proxy setup
 * `BIOMERO configuration reference <https://nl-bioimaging.github.io/biomero/slurm-configuration.html>`_ - INI keys, environment overrides and submission precedence
-* :doc:`metabase-admin` - Metabase dashboards, embedding and troubleshooting
+* :doc:`metabase-admin` - Legacy Metabase backup: dashboards, embedding and troubleshooting
 * :doc:`../developer/containers/omeroweb` - OMERO.web container setup
 * :doc:`deployment` - Initial deployment configuration
 * :doc:`docker-compose-scenarios` - Container orchestration examples

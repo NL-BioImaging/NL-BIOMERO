@@ -222,7 +222,9 @@ exit
 ### 6. Access the Interfaces
 - **OMERO.web**: http://localhost:4080
   - **Login**: `root` / `omero` (change default password)
-- **Metabase**: http://localhost:3000  
+- **Metabase** (legacy backup, off by default): http://localhost:3000 once you set
+  `BIOMERO_STATUS_DASHBOARD=metabase` and add `metabase` to `COMPOSE_PROFILES`.
+  Import > Monitor and Analyze > Status are native pages and need no Metabase.
   - **Login**: `admin@biomero.com` / `b1omero` (change default password)
 
 If you disabled modules via `IMPORTER_ENABLED=FALSE` or `ANALYZER_ENABLED=FALSE`, the corresponding UI tabs/panels won't appear.
@@ -296,7 +298,7 @@ docker-compose exec <container-name> bash
 - `omeroserver` - OMERO server
 - `omeroweb` - Web interface  
 - `biomeroworker` - BIOMERO processor
-- `metabase` - Analytics dashboard
+- `metabase` - Legacy dashboard backup (only with the `metabase` profile)
 
 ---
 

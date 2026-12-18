@@ -108,7 +108,7 @@ METABASE_SECRET_KEY=...
 
 ⚠️ `.env` is committed in the repo—override before first run. *And don't commit those changes ;)*
 
-For Metabase:
+Metabase is an opt-in legacy backup (see `docs/sysadmin/omero-biomero-admin.rst`, "Monitor and Status dashboards"). If you keep it:
 1. Log in to `localhost:3000` with default credentials
 2. Go to (admin) settings to reset your password and to the database embed settigns for a new secret key
 3. Update `.env` and redeploy

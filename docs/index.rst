@@ -264,14 +264,14 @@ This documentation serves as your **main gateway** to the BIOMERO 2.0 ecosystem.
 
    <div style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333; padding: 25px; border-radius: 12px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-   <h3 style="margin: 0; font-size: 18px;">📊 Metabase</h3>
+   <h3 style="margin: 0; font-size: 18px;">📊 Metabase (legacy backup)</h3>
    <div style="display: flex; gap: 8px; align-items: center;">
    <a href="https://hub.docker.com/r/metabase/metabase" target="_blank" style="background: rgba(0,0,0,0.1); color: #333; padding: 4px 8px; text-decoration: none; border-radius: 4px; font-size: 11px;">🐳 DockerHub</a>
    <a href="https://github.com/metabase/metabase" target="_blank" style="background: rgba(0,0,0,0.2); color: #333; padding: 4px 8px; text-decoration: none; border-radius: 4px; font-size: 11px;">🔍 Repository</a>
    <div style="background: rgba(0,0,0,0.1); padding: 4px 8px; border-radius: 15px; font-size: 11px;" title="AGPL-3.0 + Embedding License">Dual License</div>
    </div>
    </div>
-   <p style="margin: 0 0 15px 0; font-size: 14px;">Analytics and visualization dashboards for live progress tracking</p>
+   <p style="margin: 0 0 15px 0; font-size: 14px;">Opt-in backup of the dashboards for live progress tracking. Import > Monitor and Analyze > Status are native pages by default</p>
    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
    <a href="https://www.metabase.com/docs/" target="_blank" style="background: #007bff; color: white; padding: 6px 12px; text-decoration: none; border-radius: 6px; font-size: 12px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,123,255,0.3);">📚 Documentation</a>
    <a href="https://www.metabase.com/license/" target="_blank" style="background: #ffc107; color: #212529; padding: 6px 12px; text-decoration: none; border-radius: 6px; font-size: 12px; font-weight: 500; box-shadow: 0 2px 4px rgba(255,193,7,0.3);">📄 Licensing</a>

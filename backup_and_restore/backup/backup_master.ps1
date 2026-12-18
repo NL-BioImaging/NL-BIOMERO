@@ -107,6 +107,13 @@ if (-not $skipMetabase -and -not (Test-Path $metabaseScript)) {
     exit 1
 }
 
+# Metabase is an opt-in backup of the dashboards: a deployment without its folder
+# skips that step. A folder named with -metabaseFolder must exist.
+if (-not $skipMetabase -and -not $metabaseFolder -and -not (Test-Path ".\metabase")) {
+    Write-Host "[SKIP] No .\metabase folder: this deployment has no Metabase, skipping the Metabase backup"
+    $skipMetabase = $true
+}
+
 # Generate single shared timestamp
 $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss-UTC"
 

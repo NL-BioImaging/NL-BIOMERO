@@ -176,8 +176,10 @@ Metabase on H2
 The demo's Metabase keeps its own data in an H2 file, which is corrupt when
 copied while Metabase writes to it. With ``METABASE_H2_DIR`` set, the script
 archives that directory only when ``METABASE_CONTAINER`` exists and is
-stopped (``docker compose stop``, not ``down``); otherwise the run fails. Leave ``METABASE_H2_DIR`` empty for the nightly
-backup, and back up Metabase with a separate configuration while it is
+stopped (``docker compose stop``, not ``down``); otherwise the run fails. A
+deployment without Metabase (the default; see :ref:`monitor-status-dashboards`)
+leaves ``METABASE_H2_DIR`` empty, and the step is skipped. Leave it empty for
+the nightly backup too, and back up Metabase with a separate configuration while it is
 stopped:
 
 .. code-block:: bash

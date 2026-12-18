@@ -235,7 +235,7 @@ Run a test analysis workflow. Afterwards check:
 
      SELECT uuid, stage, created_at FROM imports ORDER BY created_at DESC LIMIT 5;
 
-* Both the importer and the analyzer tabs from metabase show successful operations.
+* **Import > Monitor** and **Analyze > Status** show the successful operations.
 * You can find the imported images in OMERO.web using either UUID from the importer or analyzer.
 * The imported images have Fileset Info in OMERO with info about `Imported with: --transfer=ln_s` `Imported from:`` and `Paths on server:`.
 
