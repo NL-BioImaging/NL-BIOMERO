@@ -464,6 +464,14 @@ Jobs disabled, the batching control stays within 2–10 jobs. This caps the user
 batch selection, not total cluster concurrency. Set a limit appropriate for your
 cluster and OMERO capacity. These options apply after saving without Slurm Init.
 
+**Descriptor lookup timeout**: How long the web waits for a workflow descriptor
+from GitHub before it uses its cached copy (1–60 seconds; blank uses the
+default of 5). It looks up descriptors only for the repositories of configured
+workflows, plus, for administrators, a repository typed into this form before
+it is saved. Without a cached copy, a lookup that times out shows an error;
+raise the timeout if GitHub is slow from your network. Applies after saving
+without Slurm Init.
+
 Analytics Settings
 ~~~~~~~~~~~~~~~~~~
 
