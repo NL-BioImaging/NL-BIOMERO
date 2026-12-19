@@ -40,7 +40,9 @@ These controls save automatically to the ``UPLOADER`` section of
        still needs the uploader's storage and reverse-proxy configuration.
    * - **Upload to group folder**
      - Assembles uploads under ``uploads/<username>`` in the active group's
-       mapped folder. Without a mapping, the default uploader destination is used.
+       mapped folder. A group without a mapping cannot upload; its users see a
+       warning instead of the upload area. The default uploader destination is
+       used only while this is off.
    * - **Uploader Chunk Size (MB)**
      - Size of each resumable upload chunk, default 100 MB and minimum 1 MB.
        Keep it within the reverse proxy's request-body limit. This is a transfer
