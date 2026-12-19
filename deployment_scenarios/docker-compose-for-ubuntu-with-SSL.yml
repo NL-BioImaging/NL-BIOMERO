@@ -184,10 +184,11 @@ services:
       CONFIG_omero_web_session__cookie__age: ${OMERO_WEB_SESSION_COOKIE_AGE}
       ENV: ${OMERO_WEB_ENV}
       OMERO_BIOMERO_CONFIG_FILE: /opt/omero/web/OMERO.web/var/biomero-config.json
-      METABASE_SITE_URL: ${METABASE_SITE_URL}
-      METABASE_SECRET_KEY: ${METABASE_SECRET_KEY}
-      METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID: ${METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID}
-      METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID: ${METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID}
+      BIOMERO_STATUS_DASHBOARD: ${BIOMERO_STATUS_DASHBOARD:-}
+      METABASE_SITE_URL: ${METABASE_SITE_URL:-}
+      METABASE_SECRET_KEY: ${METABASE_SECRET_KEY:-}
+      METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID: ${METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID:-}
+      METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID: ${METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID:-}
       INGEST_TRACKING_DB_URL: postgresql+psycopg2://${BIOMERO_POSTGRES_USER}:${BIOMERO_POSTGRES_PASSWORD}@database-biomero:5432/${BIOMERO_POSTGRES_DB}
       IMPORT_MOUNT_PATH: ${IMPORT_MOUNT_PATH}
       FORMS_MASTER_USER: ${FORMS_MASTER_USER}
@@ -199,6 +200,7 @@ services:
       BIOMERO_DETACHED_WORKFLOWS: ${BIOMERO_DETACHED_WORKFLOWS:-false}
       ANALYZER_ENABLED: ${ANALYZER_ENABLED}
       UPLOADER_DESTINATION_DIR: /tus_destination
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
     # Named network to communicate with other containers
     networks:
       - omero
@@ -215,6 +217,8 @@ services:
 
   metabase:
     image: metabase/metabase@sha256:f7b5dc52c21aaa2dca910a450e7e6119a975090ce9fc80726aa0742882ca176c
+    profiles:
+      - "metabase"
     container_name: metabase
     hostname: metabase
     environment:
@@ -246,6 +250,10 @@ services:
       BIOMERO_SHALLOW_ZARR: ${BIOMERO_SHALLOW_ZARR:-false}
       BIOMERO_REMOTE_SHALLOW_ZARR: ${BIOMERO_REMOTE_SHALLOW_ZARR:-true}
       BIOMERO_SHALLOW_ZARR_WORKERS: ${BIOMERO_SHALLOW_ZARR_WORKERS:-4}
+      UPLOADER_DESTINATION_DIR: /tus_destination
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
+    # Let running imports finish on stop; keep in step with systemd TimeoutStopSec on Podman.
+    stop_grace_period: ${BIOMERO_IMPORTER_STOP_GRACE_PERIOD:-5m}
     networks:
       - omero
     volumes:

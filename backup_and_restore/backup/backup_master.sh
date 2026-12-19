@@ -170,6 +170,13 @@ if [ "$SKIP_METABASE" != true ] && [ ! -f "$METABASE_SCRIPT" ]; then
     exit 1
 fi
 
+# Metabase is an opt-in backup of the dashboards: a deployment without its folder
+# skips that step. A folder named with --metabase-folder must exist.
+if [ "$SKIP_METABASE" != true ] && [ -z "$METABASE_FOLDER" ] && [ ! -d "./metabase" ]; then
+    echo "[SKIP] No ./metabase folder: this deployment has no Metabase, skipping the Metabase backup"
+    SKIP_METABASE=true
+fi
+
 # Generate single shared timestamp
 TIMESTAMP=$(date -u +"%Y-%m-%d_%H-%M-%S-UTC")
 
