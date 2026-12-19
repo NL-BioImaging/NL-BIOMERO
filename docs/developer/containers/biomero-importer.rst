@@ -87,15 +87,8 @@ Configuration
 Stopping and restarting
 -----------------------
 
-On stop, BIOMERO.importer finishes running imports and exits cleanly
-("Shutdown complete"); this needs BIOMERO.importer#88. Docker kills it once
-``stop_grace_period`` runs out (10 s by default, 3 s on Docker Desktop), and the
-restart fails the interrupted import ("Submit the order again").
-
-- The compose files read ``BIOMERO_IMPORTER_STOP_GRACE_PERIOD`` (default ``5m``).
-  Set it to about your longest normal import, for example ``15m`` for large
-  screens; a stop waits that long for running imports.
-- Rootless Podman with systemd: set ``TimeoutStopSec`` to at least the same value.
+The importer finishes running imports on stop; the compose files give it a
+``stop_grace_period`` for that. See :ref:`importer-stop-grace-period`.
 
 Integration with OMERO server
 -----------------------------
