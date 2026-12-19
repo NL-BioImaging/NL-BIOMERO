@@ -76,6 +76,11 @@ BIOMERO.importer picks up the order, imports the files in-place, and updates the
 tracking database.  The biomeroworker sees the status change via polling and reports back to the
 user.
 
+When the results contain no image files, ``SLURM_Import_Results.py`` skips the image import
+before it creates a destination or an order, and still processes the other requested outputs
+(tables, files and attachments). The run fails only when the image destination was the only
+requested output.
+
 Progress tracking
 ~~~~~~~~~~~~~~~~~
 
