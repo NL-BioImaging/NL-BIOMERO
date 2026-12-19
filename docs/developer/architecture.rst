@@ -59,7 +59,7 @@ BIOMERO Services
 * **biomeroworker** - BIOMERO.analyzer processor for remote HPC workflow orchestration
 * **database-biomero** - PostgreSQL database for BIOMERO workflow metadata and provenance
 * **biomero-importer** - BIOMERO.importer service for in-place imports from remote storage, enabling users to import data via web interface without client-side uploads
-* **metabase** - Analytics dashboard for workflow monitoring and data visualization
+* **metabase** - Optional legacy backup of the dashboards; starts only with the ``metabase`` compose profile
 
 Data Flow Architecture
 ----------------------
@@ -114,7 +114,7 @@ External Access Points
 * **OMERO.web Interface** - Nginx on the configured host port (4080 in the demo);
   OMERO.web's internal Gunicorn service listens on container port 4080
 * **OMERO Server** - Ports 4063/4064 for OMERO.insight and API access
-* **Metabase Dashboard** - Port 3000 for analytics and monitoring
+* **Metabase Dashboard** (legacy, ``metabase`` profile only) - Port 3000
 * **SSH Tunneling** - Secure connections to external HPC clusters
 
 Storage Architecture
@@ -189,7 +189,7 @@ Monitoring & Analytics
 Workflow Monitoring
 ~~~~~~~~~~~~~~~~~~~
 
-* **Real-time Status** - Live workflow progress tracking via database and dashboard 
+* **Real-time Status** - Live import and workflow progress in the native Monitor and Status pages, read from the database
 * **Error Tracking** - Comprehensive logging and error reporting persisting in the logs
 * **Provenance** - Unique UUIDs for each workflow run for traceability; detailed history stored in BIOMERO.db and OMERO metadata
 
@@ -199,7 +199,7 @@ Data Analytics
 
 * **Usage Statistics** - User activity and system utilization metrics
 * **Performance Metrics** - Workflow execution times and success rates
-* **Custom Dashboards** - Configurable analytics via Metabase, feel free to create your own reports!
+* **Custom Dashboards** - Own reports through the optional Metabase backup, or directly on the BIOMERO database
 
 Extensibility & Integration
 ---------------------------

@@ -564,5 +564,28 @@ class InstallTests(BackupScriptTestCase):
         self.assertIn("is not a calendar expression", result.stderr)
 
 
+MASTER_SCRIPT = Path(__file__).resolve().parents[2] / "backup_and_restore" / "backup" / "backup_master.sh"
+
+
+class MasterBackupMetabaseTests(unittest.TestCase):
+    """The legacy master script skips Metabase on a deployment without its folder."""
+
+    def run_master(self, *args):
+        site = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, site, ignore_errors=True)
+        return subprocess.run(["bash", str(MASTER_SCRIPT), "--skip-database", "--skip-server", *args],
+                              cwd=site, capture_output=True, text=True, timeout=RUN_TIMEOUT_SECONDS)
+
+    def test_missing_default_folder_is_a_skip_not_a_failure(self):
+        result = self.run_master()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("this deployment has no Metabase", result.stdout)
+
+    def test_folder_named_on_the_command_line_must_exist(self):
+        result = self.run_master("--metabase-folder", "missing")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Metabase folder not found", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
