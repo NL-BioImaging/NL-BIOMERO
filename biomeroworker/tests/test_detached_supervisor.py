@@ -971,7 +971,7 @@ def test_child_ending_in_another_final_status_fails_its_batch(
     tracker.fail_task.assert_called_once_with(
         ended_task, f"Batch {ended_status.lower()}.")
     # Only a cancelled batch task gets the CANCELLED status; a failed one
-    # keeps what its workflow wrote.
+    # gets no status update.
     if ended_status == WORKFLOW_STATUS.CANCELLED:
         tracker.update_task_status.assert_called_once_with(
             ended_task, WORKFLOW_STATUS.CANCELLED)

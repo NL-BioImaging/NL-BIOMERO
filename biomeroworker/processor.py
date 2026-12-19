@@ -1750,7 +1750,8 @@ class WorkflowWorker(Thread):
                         # A cancelled child: record the batch task as
                         # CANCELLED too, before failing it, as the workflow
                         # does for its own tasks. The status is read from
-                        # core, so 2.9.0 (no CANCELLED) never gets here.
+                        # core: only a final status other than FAILED
+                        # gets here, i.e. CANCELLED on core 2.10+.
                         tracker.update_task_status(task_id, status)
                     tracker.fail_task(task_id, f"Batch {status.lower()}.")
                     failed += 1

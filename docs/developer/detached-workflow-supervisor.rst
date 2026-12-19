@@ -131,7 +131,8 @@ cancels the sub-script's OMERO process. A batched parent passes the request on
 to each unfinished child and fails once they ended. A cancelled workflow
 appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
 A child workflow cancelled on its own, while its parent was not cancelled,
-counts as a failed batch, so the parent fails.
+counts as a failed batch, so the parent fails; its batch task gets the status
+``CANCELLED`` and is then failed with "Batch cancelled.".
 The BIOMERO script **Cancel BIOMERO Workflow** (``admin/SLURM_Cancel_Workflow.py``)
 sends the request for a workflow ID; it is allowed for the workflow's owner and
 for administrators and logs who asked. An OMERO.biomero button can call the same
