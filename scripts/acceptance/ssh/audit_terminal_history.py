@@ -12,6 +12,13 @@ from audit_workflow import configured_client
 from private_ssh import finish, validate_common
 
 
+def is_consistent(projected, durable):
+    """A cancelled projection comes from a WorkflowFailed event (CANCELLED is a failure)."""
+    if projected == 'CANCELLED' and durable == 'FAILED':
+        return True
+    return (projected == durable) if projected in ('DONE', 'FAILED') or durable else None
+
+
 def terminal_record(client, workflow_id):
     from biomero.database import EngineManager, WorkflowProgressView
     events = list(client.workflowTracker.events.get(workflow_id))
@@ -24,7 +31,7 @@ def terminal_record(client, workflow_id):
     terminals = [event for event in events if type(event).__name__ in ('WorkflowCompleted', 'WorkflowFailed')]
     durable = ({'WorkflowCompleted': 'DONE', 'WorkflowFailed': 'FAILED'}[type(terminals[-1]).__name__]
                if terminals else None)
-    consistent = (projected == durable) if projected in ('DONE', 'FAILED') or durable else None
+    consistent = is_consistent(projected, durable)
     return {
         'workflow_id': str(workflow_id), 'projected_status': projected,
         'source_terminal_status': durable, 'terminal_consistent': consistent,

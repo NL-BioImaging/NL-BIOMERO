@@ -1636,11 +1636,16 @@ class WorkflowWorker(Thread):
                               failed_count: int) -> None:
         """Complete or fail the parent, once its children have ended.
 
+        A parent that was cancelled itself is failed with a "Cancelled:"
+        reason; BIOMERO core projects such a workflow as cancelled from the
+        release that has the ``CANCELLED`` status on. A parent that was not
+        cancelled is failed when any batch failed or was cancelled.
+
         Args:
             tracker (WorkflowTracker): Tracker to write the outcome with.
             batch_count (int): How many batches the request has.
             queued_count (int): How many of them were queued as children.
-            failed_count (int): How many children failed.
+            failed_count (int): How many children failed or were cancelled.
         """
         not_queued = batch_count - queued_count
         if failed_count or not_queued:
@@ -1684,6 +1689,12 @@ class WorkflowWorker(Thread):
                        ) -> Tuple[int, "ChildrenByBatch"]:
         """Follow the child workflows, annotating each batch as it lands.
 
+        A batch ends when its child workflow reaches a final status
+        (``workflow_status.FINAL``). ``DONE`` completes the batch; every other
+        final status (``FAILED``, and ``CANCELLED`` in BIOMERO core releases
+        that have it) fails the batch, so a child cancelled on its own counts
+        as a failed batch of a parent that was not cancelled.
+
         Args:
             slurm_client (SlurmClient): Active SLURM client.
             conn (BlitzGateway): The user's OMERO connection.
@@ -1694,9 +1705,9 @@ class WorkflowWorker(Thread):
             effective_type (Optional[str]): The data type of the batches.
 
         Returns:
-            Tuple[int, ChildrenByBatch]: How many batches failed, and the
-                batches still unfinished (non-empty only when we stopped
-                following them early).
+            Tuple[int, ChildrenByBatch]: How many batches failed or were
+                cancelled, and the batches still unfinished (non-empty only
+                when we stopped following them early).
 
         Raises:
             ClaimLost: When another supervisor owns the parent now.
@@ -1732,12 +1743,18 @@ class WorkflowWorker(Thread):
                     self.annotate_batch(
                         slurm_client, conn, batched_script, index, batches,
                         base_inputs, effective_type)
-                elif status == wfs.FAILED:
-                    tracker.fail_task(task_id, "Batch failed.")
+                elif status in wfs.FINAL:
+                    # Read from core, so a final status core adds (such as
+                    # CANCELLED) ends the batch instead of being waited on.
+                    tracker.fail_task(task_id, f"Batch {status.lower()}.")
                     failed += 1
                     del pending[index]
-                    self.logger.warning(f"Batch {index + 1} failed "
-                                        f"(workflow {child_wf_id})")
+                    # A failure is unexpected; a cancel (usually passed on
+                    # by this parent) is not.
+                    log_level = (logging.WARNING if status == wfs.FAILED
+                                 else logging.INFO)
+                    self.logger.log(log_level, f"Batch {index + 1} ended "
+                                    f"{status} (workflow {child_wf_id})")
             if pending:
                 try:
                     conn.keepAlive()
