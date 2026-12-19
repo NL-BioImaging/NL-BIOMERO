@@ -28,7 +28,6 @@ COPY web/local_omeroweb_edits/pretty_login/login.html /script/
 
 # OMERO applications (versioned)
 RUN /opt/omero/web/venv3/bin/pip install \
-        'django-cors-headers==3.7.0' \
         'omero-figure==7.4.1' \
         'omero-iviewer==0.16.0' \
         'omero-fpbioimage==0.4.1' \
