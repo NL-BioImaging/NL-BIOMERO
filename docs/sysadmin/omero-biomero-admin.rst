@@ -278,6 +278,14 @@ Both switches change generated scripts and require **Slurm Init** after saving:
   It does not make a GPU-only workflow capable of CPU execution or allocate
   GPUs by itself; resource requests come from the settings below.
 
+  .. _gpu-per-run-choice:
+
+  With it on, the workflow's **GPU Workflow** toggle sets the starting
+  **Compute resource** (CPU or GPU) on the run form of a workflow that offers
+  both, and users can switch per run. Without it, the run form keeps the
+  workflow's own default, shows a note that the administrator decides whether
+  runs get a GPU, and the choice does not change the Slurm resources.
+
 Partition and GPU Fallback
 """"""""""""""""""""""""""""""""
 
@@ -303,8 +311,7 @@ defaults are appropriate.
 
 The workflow's **GPU Workflow** toggle activates GPU defaults. Per-workflow
 SBATCH settings take precedence over matching defaults; check the effective
-parameters shown on its card. A partition alone may not request a GPU. For
-per-run CPU/GPU switching, the generated script must also use **Inject GPU Flag**.
+parameters shown on its card. A partition alone may not request a GPU.
 Explicit GPU requests in Additional Slurm Parameters still apply independently
 of the toggle.
 
@@ -542,8 +549,10 @@ Adding New Workflows
    - **GitHub Repository**: Versioned URL to workflow code
    - **Slurm Job Script**: Job script path (usually auto-generated)
    - **Additional Slurm Parameters**: Custom SBATCH options for this workflow
-   - **GPU Workflow**: Enables the shared GPU defaults for this workflow.
-     Check the effective resource requests and any per-workflow overrides.
+   - **GPU Workflow**: Enables the shared GPU defaults for this workflow and
+     sets the starting CPU/GPU choice on its run form (see
+     :ref:`per-run CPU/GPU switching <gpu-per-run-choice>`). Check the effective
+     resource requests and any per-workflow overrides.
    - **Plate Workflow (Zarr Only)**: Accept an entire plate as one OME-Zarr
      store. Plate input requires Zarr and appears in the **Plate Workflows** tab.
    - **Also Allow Image Input**: Offer the same plate-capable workflow in the
