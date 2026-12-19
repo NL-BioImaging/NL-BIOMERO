@@ -132,7 +132,8 @@ to each unfinished child and fails once they ended; a batched run that runs
 inline (not detached) does the same through the batches' parent workflow ID.
 A cancelled workflow appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
 A child workflow cancelled on its own, while its parent was not cancelled,
-counts as a failed batch, so the parent fails.
+counts as a failed batch, so the parent fails; its batch task gets the status
+``CANCELLED`` and is then failed with "Batch cancelled.".
 The tasks the cancel closed record the status ``CANCELLED`` before they fail, and their Slurm jobs show as
 ``CANCELLED`` too. A job that Slurm did not accept the cancel for keeps its last state, and its task keeps its
 last status.
