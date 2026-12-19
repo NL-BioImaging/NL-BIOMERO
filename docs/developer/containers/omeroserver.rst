@@ -39,10 +39,11 @@ The container automatically installs three sets of scripts during build:
 Configuration
 ~~~~~~~~~~~~~
 
-``/startup/00-restore-config.sh`` loads the snapshot
-``/OMERO/backup/omero.config`` (or ``$CONFIG_BACKUP_PATH``) with
-``omero config load`` when it exists, before the image applies mounted
-``*.omero`` files and ``CONFIG_*`` variables. The deprecated
+``/startup/55-restore-config.sh`` runs after the image's own configuration
+step (which drops and rebuilds the configuration) and, only when the marker
+``RESTORE_CONFIG`` exists next to the snapshot ``/OMERO/backup/omero.config``
+(or ``$CONFIG_BACKUP_PATH``), loads the snapshot settings that nothing else
+set, then removes the marker. The deprecated
 ``backup_and_restore/`` scripts write that snapshot; ``scripts/backup.sh``
 keeps it in its recovery material instead. The order and the restore steps
 are in :ref:`backup-omero-config`.
@@ -63,7 +64,7 @@ Dockerfile Key Changes
        https://github.com/NL-BioImaging/biomero-scripts.git biomero
 
    # Configuration restoration on startup
-   ADD server/00-restore-config.sh* /startup/
+   ADD server/55-restore-config.sh /startup/
    # LDAP configuration (commented out until configured)
    # ADD server/01-ldap-config.omero /opt/omero/server/config/
 

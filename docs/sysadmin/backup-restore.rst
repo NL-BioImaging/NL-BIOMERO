@@ -43,6 +43,8 @@ What is backed up
      - ``omero config get --show-password`` from ``OMERO_SERVER``: also the
        settings made with ``omero config set``, which Compose and ``.env``
        do not hold. Stored in the recovery material as ``omero.config``.
+       A setting made with ``omero config set`` lasts on the source only
+       until the server restarts; see :ref:`backup-omero-config`.
    * - Metabase on H2
      - Only while Metabase is stopped; see :ref:`backup-metabase-h2`.
 
@@ -301,12 +303,23 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
       tar -xzpf <set>/omero-files.tar.gz --numeric-owner \
         -C "$(docker volume inspect --format '{{.Mountpoint}}' nl-biomero_omero)"
 
+   A set taken while OMERO ran contains the source server's lock file
+   ``.omero/repository/<uuid>/.lock``. The restored server prints ``WARNING:
+   lock files in /OMERO`` at start and starts anyway. To avoid the warning,
+   delete the stale lock before OMERO starts; the server writes a new one:
+
+   .. code-block:: bash
+
+      rm -f "$(docker volume inspect --format '{{.Mountpoint}}' nl-biomero_omero)"/.omero/repository/*/.lock
+
 7. If the set has ``metabase-h2.tar.gz``, extract it into the Metabase
    directory with ``tar -xzf ... -C ./metabase``.
 
 8. If the recovery material has ``omero.config``, let the server image's
-   start-up hook load it once (see :ref:`backup-omero-config`): put it where
-   the hook looks, readable only by the OMERO user, before OMERO starts:
+   start-up hook restore it once (see :ref:`backup-omero-config`): put it
+   where the hook looks, readable only by the OMERO user, and create the
+   marker ``RESTORE_CONFIG`` next to it, before OMERO starts. Without the
+   marker the hook does nothing:
 
    .. code-block:: bash
 
@@ -314,10 +327,15 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
       owner="$(stat -c %u:%g "$repo")"
       install -d -m 700 -o "${owner%:*}" -g "${owner#*:}" "$repo/backup"
       install -m 600 -o "${owner%:*}" -g "${owner#*:}" /root/restore/omero.config "$repo/backup/omero.config"
+      install -m 600 -o "${owner%:*}" -g "${owner#*:}" /dev/null "$repo/backup/RESTORE_CONFIG"
 
 9. Start the stack with ``docker compose up -d``. If you did step 8, check
-   that ``docker compose logs omeroserver`` shows ``Configuration loaded
-   successfully from backup``, then delete ``$repo/backup/omero.config``.
+   that ``docker compose logs omeroserver`` shows ``Restored from
+   /OMERO/backup/omero.config:`` with the setting names you expect, and then
+   ``Removed /OMERO/backup/RESTORE_CONFIG``. The restored settings last until
+   the next restart: to keep them, put them in a mounted ``.omero`` file or
+   ``CONFIG_*`` variables, then delete ``$repo/backup/omero.config`` (it holds
+   passwords and is copied into every backup of the repository).
    Log in, open an image, check the BIOMERO workflow history and the
    Import > Monitor and Analyze > Status pages. OMERO rebuilds the Bio-Formats cache on demand; rebuild the
    search index as described in OMERO's `search documentation
@@ -326,36 +344,35 @@ Linux host; replace ``docker`` with ``podman`` and the names with those in your
    stack's secrets.
 
 To bring an existing OMERO server's data into NL-BIOMERO, follow steps 4 to 9
-with its OMERO dump and ``/OMERO`` copy. Do not load its ``omero config get``
-output as it is: its ``omero.data.dir``, ``omero.db.*``,
-``omero.certificates.*`` and ``omero.glacier2.IceSSL.*`` values differ from
-the image's, and the server then fails to start. Copy only the settings you
-need into a mounted ``.omero`` file instead.
+with its OMERO dump and ``/OMERO`` copy. Its ``omero config get`` output
+needs care: the hook never replaces a value the deployment sets, so its
+``omero.db.*``, ``omero.data.dir`` and certificate values are not taken over,
+but every other setting in the file is. Copy only the settings you need into
+a mounted ``.omero`` file instead of creating the marker.
 
 .. _backup-omero-config:
 
 OMERO configuration at start-up
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The OMERO server container applies its configuration at every start, in this
-order; a later source wins:
+The OMERO server rebuilds its configuration at every start, so a setting
+made with ``omero config set`` on a running server lasts until the next
+restart. Lasting settings belong in a mounted ``.omero`` file or a
+``CONFIG_*`` variable. The order, a later source winning:
 
-1. The snapshot ``/OMERO/backup/omero.config``, loaded with
-   ``omero config load`` by the image's ``00-restore-config.sh`` hook when the
-   file exists.
+1. The image's own settings.
 2. Files mounted as ``/opt/omero/server/config/*.omero``.
 3. The ``CONFIG_*`` environment variables of the Compose file and ``.env``.
 
-``omero config load`` refuses a value that differs from one already set, so
-the snapshot can only be loaded into a fresh container, before the other
-sources: that is why step 8 uses the hook rather than loading it into the
-running server. For the same reason, while the snapshot stays at that path
-the hook loads it again at every restart, and the server fails to start with
-``Duplicate property`` once a ``.omero`` file or ``CONFIG_*`` variable sets a
-different value for one of its keys; delete it after the first start, as in
-step 9. A setting loaded from the snapshot lasts until the container is
-recreated. To keep it, put it in a mounted ``.omero`` file or a
-``CONFIG_*`` variable.
+After that, the image's ``55-restore-config.sh`` hook can add the settings of
+the snapshot ``/OMERO/backup/omero.config`` that none of these set. It acts
+only when the restore runbook (step 8) created the marker ``RESTORE_CONFIG``
+in the same directory. It never replaces a value, so a snapshot cannot stop the
+server from starting or undo a change in ``.env``, logs the names of the
+settings it restored (never their values), and removes the marker, so the next
+start is a normal start. Without the marker, a snapshot is not applied: the
+log says so. That includes the snapshot the deprecated ``backup_server``
+script rewrites at every backup.
 
 PostgreSQL Version Upgrade
 --------------------------
@@ -413,8 +430,9 @@ To move to ``backup.sh``:
    container names; for Podman leave ``COMPOSE_DIR`` empty.
 2. Run and verify one set, then install the timer and stop calling
    ``backup_master``.
-3. The hook still loads ``/OMERO/backup/omero.config`` at every start. Before
-   you delete that file, move the settings in it that Compose does not set
-   into a mounted ``.omero`` file or ``CONFIG_*`` variables; a recreated
-   container otherwise loses them. Deployments that keep using the old
-   scripts keep the file.
+3. The hook applies ``/OMERO/backup/omero.config`` only after a restore created
+   the ``RESTORE_CONFIG`` marker next to it (the deprecated ``restore_server``
+   scripts do). Before you delete that file, move the settings in it that
+   Compose does not set into a mounted ``.omero`` file or ``CONFIG_*``
+   variables; a restart otherwise loses them. Deployments that keep using the
+   old scripts keep the file.
