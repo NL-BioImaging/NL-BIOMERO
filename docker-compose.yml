@@ -216,6 +216,7 @@ services:
       BIOMERO_DETACHED_WORKFLOWS: ${BIOMERO_DETACHED_WORKFLOWS:-false}
       ANALYZER_ENABLED: ${ANALYZER_ENABLED}
       UPLOADER_DESTINATION_DIR: ${UPLOADER_DESTINATION_DIR}
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
     # Named network to communicate with other containers
     networks:
       - omero
@@ -285,6 +286,8 @@ services:
       BIOMERO_REMOTE_SHALLOW_ZARR: ${BIOMERO_REMOTE_SHALLOW_ZARR:-true}
       BIOMERO_SHALLOW_ZARR_WORKERS: ${BIOMERO_SHALLOW_ZARR_WORKERS:-4}
       IMPORT_MOUNT_PATH: ${IMPORT_MOUNT_PATH}
+      UPLOADER_DESTINATION_DIR: ${UPLOADER_DESTINATION_DIR}
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
       OMERO_BIOMERO_CONFIG_FILE: /auto-importer/managed-config/biomero-config.json
       OMERO_BIOMERO_GROUP_MAPPINGS_FILE: /auto-importer/managed-config/group-mappings.json
     networks:
