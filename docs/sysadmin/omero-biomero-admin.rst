@@ -630,6 +630,12 @@ does not indicate whether their containers are installed on HPC. **Refresh**
 rechecks that information, subject to GitHub rate limits. Use **Slurm Check
 Setup** for actual installation status.
 
+The parameters in the run form and in the generated job script follow the
+version in the configured URL. Users can still pick another installed version;
+the container then follows their choice, and the form warns when that version's
+parameters differ. To use those parameters, change the URL and run **Slurm
+Init**.
+
 **Parameter Management**: Add, edit, or delete Additional Slurm Parameters
 
 **Reset Changes**: Use "Reset values" button to undo modifications to a specific workflow
