@@ -50,13 +50,7 @@ RETRY_TEST_JOIN_SECONDS = 5
 RETRY_TEST_SUCCESSES = 10
 DATABASE_ERRORS = (SQLAlchemyError, PersistenceError)
 POLL_SECONDS = 10
-# The workflow statuses of a BIOMERO core release that has CANCELLED
-# (NL-BioImaging/biomero#165); the pinned release may not have it yet. Once
-# the pin has it, use biomero_constants.workflow_status instead of this copy.
-CANCELLED_WORKFLOW_STATUS = SimpleNamespace(
-    DONE="DONE", FAILED="FAILED", CANCELLING="CANCELLING",
-    CANCELLED="CANCELLED",
-    FINAL=("DONE", "FAILED", "CANCELLED"))
+WORKFLOW_STATUS = biomero_constants.workflow_status
 
 
 try:
@@ -884,7 +878,7 @@ def test_cancelled_batched_parent_cancels_its_unfinished_children(
     database = SimpleNamespace(EngineManager=engine_manager,
                                WorkflowProgressView=SimpleNamespace(
                                    workflow_id=Mock()))
-    constants = SimpleNamespace(workflow_status=CANCELLED_WORKFLOW_STATUS)
+    constants = SimpleNamespace(workflow_status=WORKFLOW_STATUS)
     namespace = processor_namespace(
         time=SimpleNamespace(monotonic=Mock(), sleep=Mock()))
     supervisor = Mock(shutdown_event=Event())
@@ -917,7 +911,6 @@ def await_children_polling(
         polls (List[Dict[uuid.UUID, str]]): The child statuses each poll
             reads. A poll beyond these raises ``StopIteration``, so a parent
             that keeps waiting fails the test instead of hanging it.
-        workflow_status (Any): The ``workflow_status`` constants core has.
         children (Dict[int, Tuple[uuid.UUID, uuid.UUID]]): The batch task ID
             and child workflow ID of each batch.
 
@@ -950,15 +943,11 @@ def await_children_polling(
     return failed, pending, tracker, sleep, worker.logger
 
 
-@pytest.mark.parametrize("workflow_status, ended_status", [
-    (biomero_constants.workflow_status,
-     biomero_constants.workflow_status.FAILED),
-    (CANCELLED_WORKFLOW_STATUS, CANCELLED_WORKFLOW_STATUS.FAILED),
-    (CANCELLED_WORKFLOW_STATUS, CANCELLED_WORKFLOW_STATUS.CANCELLED),
-], ids=["pinned core, failed", "core with cancelled, failed",
-        "core with cancelled, cancelled"])
+@pytest.mark.parametrize("ended_status", [
+    WORKFLOW_STATUS.FAILED, WORKFLOW_STATUS.CANCELLED,
+], ids=["failed", "cancelled"])
 def test_child_ending_in_another_final_status_fails_its_batch(
-        core: None, workflow_status: Any, ended_status: str) -> None:
+        core: None, ended_status: str) -> None:
     """A child that ends in a final status other than DONE fails its batch.
 
     A child cancelled on its own counts as a failed batch of a parent that
@@ -966,7 +955,6 @@ def test_child_ending_in_another_final_status_fails_its_batch(
 
     Args:
         core (None): Stubs the biomero modules the processor imports.
-        workflow_status (Any): The ``workflow_status`` constants core has.
         ended_status (str): The final status the second child ends in.
     """
     done_task, ended_task = uuid4(), uuid4()
@@ -974,8 +962,8 @@ def test_child_ending_in_another_final_status_fails_its_batch(
     children = {0: (done_task, done_child), 1: (ended_task, ended_child)}
 
     failed, pending, tracker, sleep, logger = await_children_polling(
-        [{done_child: workflow_status.DONE, ended_child: ended_status}],
-        workflow_status, children)
+        [{done_child: WORKFLOW_STATUS.DONE, ended_child: ended_status}],
+        WORKFLOW_STATUS, children)
 
     assert (failed, pending) == (1, {})
     tracker.complete_task.assert_called_once_with(
@@ -985,7 +973,7 @@ def test_child_ending_in_another_final_status_fails_its_batch(
     tracker.request_workflow_cancel.assert_not_called()
     sleep.assert_not_called()
     # A failure warns; a cancel is expected and logs at INFO.
-    expected_level = (logging.WARNING if ended_status == workflow_status.FAILED
+    expected_level = (logging.WARNING if ended_status == WORKFLOW_STATUS.FAILED
                       else logging.INFO)
     assert logger.log.call_args.args[0] == expected_level
 
@@ -1000,9 +988,9 @@ def test_cancelling_child_is_waited_for_until_it_is_cancelled(
     task_id, child_id = uuid4(), uuid4()
 
     failed, pending, tracker, sleep, _ = await_children_polling(
-        [{child_id: CANCELLED_WORKFLOW_STATUS.CANCELLING},
-         {child_id: CANCELLED_WORKFLOW_STATUS.CANCELLED}],
-        CANCELLED_WORKFLOW_STATUS, {0: (task_id, child_id)})
+        [{child_id: WORKFLOW_STATUS.CANCELLING},
+         {child_id: WORKFLOW_STATUS.CANCELLED}],
+        WORKFLOW_STATUS, {0: (task_id, child_id)})
 
     assert (failed, pending) == (1, {})
     sleep.assert_called_once()  # waited one poll while it was cancelling
@@ -1354,7 +1342,7 @@ def test_parent_that_loses_its_claim_while_waiting_touches_no_child(
     tracker = Mock()
     database = SimpleNamespace(EngineManager=Mock(),
                                WorkflowProgressView=Mock())
-    constants = SimpleNamespace(workflow_status=CANCELLED_WORKFLOW_STATUS)
+    constants = SimpleNamespace(workflow_status=WORKFLOW_STATUS)
     child = (uuid4(), uuid4())
 
     with patch.dict(sys.modules, {"biomero.database": database,
