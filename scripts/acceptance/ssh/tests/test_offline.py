@@ -184,6 +184,16 @@ class OfflineTests(unittest.TestCase):
             self.assertEqual(len(report['heartbeats']), 2)
 
 
+class TerminalConsistencyTest(unittest.TestCase):
+    def test_cancelled_projection_matches_workflow_failed_event(self):
+        from audit_terminal_history import is_consistent
+        self.assertIs(is_consistent('CANCELLED', 'FAILED'), True)
+        self.assertIs(is_consistent('CANCELLED', 'DONE'), False)
+        self.assertIs(is_consistent('FAILED', 'FAILED'), True)
+        self.assertIs(is_consistent('DONE', 'FAILED'), False)
+        self.assertIsNone(is_consistent('RUNNING', None))
+
+
 class TrackingRuntimeTest(unittest.TestCase):
     def test_real_configured_tracker_initializes_without_reset_and_replays(self):
         """Requires installed core; only SSH/descriptor fetch are replaced."""
