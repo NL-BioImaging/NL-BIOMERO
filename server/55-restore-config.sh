@@ -28,7 +28,10 @@ fi
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
 
-"$omero" config get | cut -d= -f1 > "$scratch/set-keys"
+# Two steps, so a failing `omero config get` stops the hook instead of
+# yielding an empty key list (which would load the whole snapshot).
+"$omero" config get > "$scratch/current"
+cut -d= -f1 "$scratch/current" > "$scratch/set-keys"
 awk -F= 'NR == FNR { set[$1]; next }
          /^[[:space:]]*(#|$)/ { next }
          !($1 in set)' "$scratch/set-keys" "$config_backup" > "$scratch/missing"

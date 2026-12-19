@@ -253,6 +253,9 @@ if [[ -n "$TARGET_PATH" ]]; then
     # Ask the server's start-up hook to restore the snapshot once
     if [[ "$has_config" == "true" ]]; then
         touch "$final_target/backup/RESTORE_CONFIG"
+        # the OMERO user must be able to remove it
+        chown "$(stat -c %u:%g "$final_target")" "$final_target/backup" "$final_target/backup/RESTORE_CONFIG" 2>/dev/null \
+            || echo "[WARN] Could not set the owner of the RESTORE_CONFIG marker; the snapshot then applies at every start until you remove it"
     fi
 
     # Show result summary

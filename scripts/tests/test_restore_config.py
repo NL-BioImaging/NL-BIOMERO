@@ -103,7 +103,7 @@ start; echo "rc=$?"
 echo "extra=[$($O config get omero.t216.extra)]"
 test -e /OMERO/backup/RESTORE_CONFIG && echo MARKER_LEFT || echo MARKER_GONE
 echo "scratch=$(ls -d /tmp/tmp.* 2>/dev/null | wc -l)"
-start | grep -c "not applied"
+start | grep -q "not applied" && echo NOT_APPLIED
 echo "extra2=[$($O config get omero.t216.extra)]"
 """, snapshot="omero.t216.extra=yes")
         self.assertIn("rc=0", out)
@@ -114,6 +114,7 @@ echo "extra2=[$($O config get omero.t216.extra)]"
         self.assertIn("scratch=0", out)
         # Second start without marker: not applied, and 50-config.py has
         # dropped the setting again (the documented behaviour).
+        self.assertIn("NOT_APPLIED", out)
         self.assertIn("extra2=[]", out)
 
     def test_deployment_configuration_wins_over_snapshot(self):
