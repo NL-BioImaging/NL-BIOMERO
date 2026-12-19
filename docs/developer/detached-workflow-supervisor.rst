@@ -133,6 +133,9 @@ inline (not detached) does the same through the batches' parent workflow ID.
 A cancelled workflow appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
 A child workflow cancelled on its own, while its parent was not cancelled,
 counts as a failed batch, so the parent fails.
+The tasks the cancel closed record the status ``CANCELLED`` before they fail, and their Slurm jobs show as
+``CANCELLED`` too. A job that Slurm did not accept the cancel for keeps its last state, and its task keeps its
+last status.
 The BIOMERO script **Cancel BIOMERO Workflow** (``admin/SLURM_Cancel_Workflow.py``)
 sends the request for a workflow ID; it is allowed for the workflow's owner and
 for administrators and logs who asked. An OMERO.biomero button can call the same
