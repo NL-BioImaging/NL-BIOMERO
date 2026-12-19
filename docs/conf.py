@@ -158,12 +158,23 @@ html_theme_options = {
 rst_prolog = ""  # Initially empty, will be populated by setup_dynamic_rst_prolog()
 
 def badge_version(version):
-    """Return a version without its 'v' prefix, for badge text."""
-    return version.removeprefix('v')
+    """Return a version without its 'v' prefix, for badge text.
+
+    shields.io separates label, text and colour with '-', so a '-' in the
+    version (``1.6.0-beta.1``) is written as '--'.
+    """
+    return version.removeprefix('v').replace('-', '--')
 
 def release_tag(version):
-    """Return a version with a 'v' prefix, for release tag links."""
-    return f"v{badge_version(version)}"
+    """Return the Git release tag for a version, for release tag links.
+
+    PyPI prerelease pins (``2.10.0b1``) map to the tag ``v2.10.0-beta.1``.
+    """
+    version = version.removeprefix('v')
+    version = re.sub(r'^(\d+\.\d+\.\d+)(a|b|rc)(\d+)$',
+                     lambda m: f"{m[1]}-{ {'a': 'alpha', 'b': 'beta', 'rc': 'rc'}[m[2]] }.{m[3]}",
+                     version)
+    return f"v{version}"
 
 def read_converter_version():
     """Read the biomero-converter image tag pinned in web/biomero-config.json.
