@@ -250,6 +250,10 @@ if [[ -n "$TARGET_PATH" ]]; then
             config_source="none - manual config required"
         fi
     fi
+    # Ask the server's start-up hook to restore the snapshot once
+    if [[ "$has_config" == "true" ]]; then
+        touch "$final_target/backup/RESTORE_CONFIG"
+    fi
 
     # Show result summary
     echo ""
@@ -266,7 +270,7 @@ if [[ -n "$TARGET_PATH" ]]; then
     echo "Configuration restoration:"
     echo "  Config source: $config_source"
     if [[ "$has_config" == "true" ]]; then
-        echo "  [OK] 00-restore-config.sh will automatically load config on container start"
+        echo "  [OK] 55-restore-config.sh fills in settings nothing else sets on the next container start (marker RESTORE_CONFIG)"
         echo "  [OK] No manual configuration required!"
     else
         echo "  [WARN] No config available - you'll need to configure manually"
@@ -436,6 +440,11 @@ else
         config_source="none - manual config required"
     fi
 fi
+# Ask the server's start-up hook to restore the snapshot once; the marker must
+# belong to the OMERO user so that the hook can remove it
+if [[ "$has_config" == "true" ]]; then
+    $ENGINE exec "$temp_container" sh -c 'touch /target/backup/RESTORE_CONFIG && chown "$(stat -c %u:%g /target)" /target/backup /target/backup/RESTORE_CONFIG' >/dev/null 2>&1 || echo "[WARN] Could not create the RESTORE_CONFIG marker in /OMERO/backup"
+fi
 
 # Cleanup temporary backup file
 $ENGINE exec "$temp_container" rm "/tmp/backup.tar.gz" >/dev/null 2>&1
@@ -475,7 +484,7 @@ echo ""
 echo "Configuration restoration:"
 echo "  Config source: $config_source"
 if [[ "$has_config" == "true" ]]; then
-    echo "  [OK] 00-restore-config.sh will automatically load config on container start"
+    echo "  [OK] 55-restore-config.sh fills in settings nothing else sets on the next container start (marker RESTORE_CONFIG)"
     echo "  [OK] No manual configuration required!"
 else
     echo "  [WARN] No config available - you'll need to configure manually"
