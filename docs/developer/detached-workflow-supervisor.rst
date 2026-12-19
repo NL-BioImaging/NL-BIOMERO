@@ -128,8 +128,9 @@ submitted (``SlurmClient.cancel_slurm_jobs``), closes their tasks and marks the
 workflow failed with the reason. While an OMERO sub-script (such as the data
 export) runs, ``polling_script_runner`` checks every ``CANCEL_CHECK_SECONDS`` and
 cancels the sub-script's OMERO process. A batched parent passes the request on
-to each unfinished child and fails once they ended. A cancelled workflow
-appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
+to each unfinished child and fails once they ended; a batched run that runs
+inline (not detached) does the same through the batches' parent workflow ID.
+A cancelled workflow appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
 A child workflow cancelled on its own, while its parent was not cancelled,
 counts as a failed batch, so the parent fails.
 The BIOMERO script **Cancel BIOMERO Workflow** (``admin/SLURM_Cancel_Workflow.py``)
