@@ -755,6 +755,12 @@ its own, keeps them with two lines in ``.env``, then recreates ``omeroweb``:
    BIOMERO_STATUS_DASHBOARD=metabase
    COMPOSE_PROFILES=IMPORTER_ENABLED,metabase   # keep your other profiles
 
+``COMPOSE_PROFILES`` is a comma-separated list that your line **replaces**, so
+write the profiles you already use plus ``metabase``. A site that runs the
+importer (``COMPOSE_PROFILES=IMPORTER_ENABLED``) sets
+``COMPOSE_PROFILES=IMPORTER_ENABLED,metabase``; setting only ``metabase`` would
+drop the importer from the stack.
+
 The ``METABASE_*`` values stay in ``.env`` as before. On the SSL scenario, also
 uncomment the Metabase server block in ``nginx/nginx.conf``. See
 :doc:`metabase-admin` for the legacy setup.

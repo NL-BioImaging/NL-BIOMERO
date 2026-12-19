@@ -223,7 +223,8 @@ exit
 - **OMERO.web**: http://localhost:4080
   - **Login**: `root` / `omero` (change default password)
 - **Metabase** (legacy backup, off by default): http://localhost:3000 once you set
-  `BIOMERO_STATUS_DASHBOARD=metabase` and add `metabase` to `COMPOSE_PROFILES`.
+  `BIOMERO_STATUS_DASHBOARD=metabase` and add `metabase` to `COMPOSE_PROFILES` next to your
+  other profiles (for example `COMPOSE_PROFILES=IMPORTER_ENABLED,metabase`).
   Import > Monitor and Analyze > Status are native pages and need no Metabase.
   - **Login**: `admin@biomero.com` / `b1omero` (change default password)
 
