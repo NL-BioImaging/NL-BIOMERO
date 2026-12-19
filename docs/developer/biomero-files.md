@@ -43,6 +43,7 @@ apply to all models there).
 | `.biomero-result-import.json` | No | [entry](#biomero-result-import-json) |
 | `.biomero-result-import.lock` | Yes, when no import is running | [entry](#biomero-result-import-lock) |
 | `.biomero-results-retrieved.json` | Yes | [entry](#biomero-results-retrieved-json) |
+| `<job>_out.zip` (results archive) | Yes, when no import is running | [entry](#job-out-zip) |
 | `.biomero-shallow-batch.json` | Yes, after the import | [entry](#biomero-shallow-batch-json) |
 | `.biomero-shallow-report.json` | Not before the import | [entry](#biomero-shallow-report-json) |
 | `.biomero-shallow.json` | No | [entry](#biomero-shallow-json) |
@@ -362,6 +363,26 @@ These files sit in the results folder `<group base>/.analyzed/<workflow-id>/<tim
   rerun skip the download.
 - **Delete:** yes. A rerun then falls back to checking the retained archive,
   or downloads the results again.
+
+(job-out-zip)=
+#### `<job>_out.zip`
+
+- **What:** the results archive of a Slurm job, as downloaded from the cluster.
+  The files extracted from it sit next to it. It is removed after the import,
+  unless it was attached to OMERO.
+- **Unfinished folder:** a results folder without
+  [`.biomero-results-retrieved.json`](#biomero-results-retrieved-json) is an
+  unfinished attempt: the worker stopped while it copied or extracted the
+  archive. When the folder holds the complete archive of the job, a rerun
+  downloads nothing. It extracts the files that are missing, extracts again
+  the files written last, and keeps the others when they have the archived
+  size. Every file it extracts is checked against the archive, and it writes
+  the marker when all files are present. The rerun logs how many files it
+  skipped and extracted. If the archive is incomplete or corrupt, the rerun
+  leaves the folder alone and starts a new attempt folder. Without file-lock
+  support on the group storage nothing is resumed.
+- **Delete:** yes, once the results are imported. Delete an unfinished folder
+  only if that import will not be retried.
 
 (biomero-result-import-json)=
 #### `.biomero-result-import.json`
