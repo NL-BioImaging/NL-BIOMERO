@@ -1746,6 +1746,12 @@ class WorkflowWorker(Thread):
                 elif status in wfs.FINAL:
                     # Read from core, so a final status core adds (such as
                     # CANCELLED) ends the batch instead of being waited on.
+                    if status != wfs.FAILED:
+                        # A cancelled child: record the batch task as
+                        # CANCELLED too, before failing it, as the workflow
+                        # does for its own tasks. The status is read from
+                        # core, so 2.9.0 (no CANCELLED) never gets here.
+                        tracker.update_task_status(task_id, status)
                     tracker.fail_task(task_id, f"Batch {status.lower()}.")
                     failed += 1
                     del pending[index]

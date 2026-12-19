@@ -970,6 +970,13 @@ def test_child_ending_in_another_final_status_fails_its_batch(
         done_task, "Batch completed.")
     tracker.fail_task.assert_called_once_with(
         ended_task, f"Batch {ended_status.lower()}.")
+    # Only a cancelled batch task gets the CANCELLED status; a failed one
+    # keeps what its workflow wrote.
+    if ended_status == WORKFLOW_STATUS.CANCELLED:
+        tracker.update_task_status.assert_called_once_with(
+            ended_task, WORKFLOW_STATUS.CANCELLED)
+    else:
+        tracker.update_task_status.assert_not_called()
     tracker.request_workflow_cancel.assert_not_called()
     sleep.assert_not_called()
     # A failure warns; a cancel is expected and logs at INFO.
@@ -994,6 +1001,8 @@ def test_cancelling_child_is_waited_for_until_it_is_cancelled(
 
     assert (failed, pending) == (1, {})
     sleep.assert_called_once()  # waited one poll while it was cancelling
+    tracker.update_task_status.assert_called_once_with(
+        task_id, WORKFLOW_STATUS.CANCELLED)
     tracker.fail_task.assert_called_once_with(task_id, "Batch cancelled.")
 
 
