@@ -295,8 +295,8 @@ Stopping the importer
 ---------------------
 
 On stop, BIOMERO.importer finishes running imports and exits cleanly
-("Shutdown complete"). This needs an importer release that contains
-BIOMERO.importer#88 (not in 1.5.1 or earlier). Docker kills the container once
+("Shutdown complete"). This needs BIOMERO.importer 1.6.0-beta.2 or later
+(not 1.5.1 or earlier). Docker kills the container once
 ``stop_grace_period`` runs out (10 s by default, 3 s on Docker Desktop), and the
 restart fails the interrupted import ("Submit the order again").
 
