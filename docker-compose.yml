@@ -287,6 +287,8 @@ services:
       IMPORT_MOUNT_PATH: ${IMPORT_MOUNT_PATH}
       OMERO_BIOMERO_CONFIG_FILE: /auto-importer/managed-config/biomero-config.json
       OMERO_BIOMERO_GROUP_MAPPINGS_FILE: /auto-importer/managed-config/group-mappings.json
+    # Let running imports finish on stop; keep in step with systemd TimeoutStopSec on Podman.
+    stop_grace_period: ${BIOMERO_IMPORTER_STOP_GRACE_PERIOD:-5m}
     networks:
       - omero
     volumes:

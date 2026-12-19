@@ -236,6 +236,8 @@ services:
       BIOMERO_SHALLOW_ZARR: ${BIOMERO_SHALLOW_ZARR:-false}
       BIOMERO_REMOTE_SHALLOW_ZARR: ${BIOMERO_REMOTE_SHALLOW_ZARR:-true}
       BIOMERO_SHALLOW_ZARR_WORKERS: ${BIOMERO_SHALLOW_ZARR_WORKERS:-4}
+    # Let running imports finish on stop; keep in step with systemd TimeoutStopSec on Podman.
+    stop_grace_period: ${BIOMERO_IMPORTER_STOP_GRACE_PERIOD:-5m}
     networks:
       - omero
     volumes:

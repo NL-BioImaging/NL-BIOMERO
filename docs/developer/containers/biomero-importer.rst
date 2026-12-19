@@ -84,6 +84,12 @@ Configuration
 - You can bind-mount a customized ``settings.yml`` into the container to override defaults.
 - Some settings can be tuned for performance depending on your storage and data shape.
 
+Stopping and restarting
+-----------------------
+
+The importer finishes running imports on stop; the compose files give it a
+``stop_grace_period`` for that. See :ref:`importer-stop-grace-period`.
+
 Integration with OMERO server
 -----------------------------
 
