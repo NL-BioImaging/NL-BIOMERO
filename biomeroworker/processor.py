@@ -2439,6 +2439,195 @@ class WorkflowSupervisor(Thread):
             self.logger.info("The supervisor stopped.")
 
 
+# The traffic-jam indicator in OMERO.biomero shows a cluster status that this
+# processor stores: whether Slurm answers, the installed workflow versions and
+# how busy the CPU and GPU queues are. OMERO.web cannot reach the cluster, so
+# the monitor thread below checks it every ``cluster_status_interval`` seconds
+# (core setting in slurm-config.ini; empty means off) and stores the result in
+# the tracking database (see SlurmClient.refresh_cluster_status_if_due). It
+# runs in detached and inline mode alike.
+#
+# How often the monitor re-reads the setting and looks for a refresh request
+# from the web. A check itself only runs when one is due.
+CLUSTER_STATUS_WAKE_SECONDS = 5
+# The longest wait between attempts after failed rounds.
+CLUSTER_STATUS_RETRY_MAX_SECONDS = 60
+# How long a node shutdown waits for the monitor to finish its round.
+CLUSTER_STATUS_STOP_TIMEOUT_SECONDS = 10
+cluster_status_logger = logging.getLogger("biomero.cluster_status")
+
+
+class ClusterStatusMonitor(Thread):
+    """Checks the Slurm cluster on a timer and stores its status for the web.
+
+    The monitor keeps one config-only Slurm client between rounds: creating
+    it does not contact the cluster (no ``validate()``, which would retry for
+    the whole SSH recovery window), so an outage is stored at the first
+    check. A new client is opened when the configuration files change, so
+    admin changes to partitions or GPU settings apply without a restart.
+    """
+
+    def __init__(self) -> None:
+        """Prepare a monitor; it checks once its thread is started."""
+        super(ClusterStatusMonitor, self).__init__(
+            name="ClusterStatusMonitor")
+        self.daemon = True
+        self.shutdown_event = Event()
+        self.client_scope = contextlib.ExitStack()
+        self.slurm_client: Optional["SlurmClient"] = None
+        self.client_config_version: Optional[Tuple] = None
+        self.enabled: Optional[bool] = None
+        self.failed_rounds = 0
+        self.logger = cluster_status_logger
+
+    def run(self) -> None:
+        """Check the cluster whenever a check is due, until stopped."""
+        self.logger.info("Starting the cluster status monitor")
+        while not self.shutdown_event.is_set():
+            self.check_once()
+            self.shutdown_event.wait(self.next_wait_seconds())
+        self.close_client()
+        self.logger.info("Cluster status monitor stopped")
+
+    def check_once(self) -> None:
+        """Run one round; a failure is logged and a later round retries."""
+        try:
+            from biomero.slurm_client import SlurmClient
+            settings = SlurmClient.read_cluster_status_settings()
+            self.log_enabled_change(bool(settings.interval_seconds))
+            if not settings.interval_seconds:
+                self.close_client()
+                return
+            slurm_client = self.current_client(SlurmClient)
+            slurm_client.refresh_cluster_status_if_due(settings)
+        except Exception as e:
+            # The client stays: the SSH connection reopens on its next
+            # command, and core rolls its database session back.
+            self.failed_rounds += 1
+            self.logger.warning(
+                f"Cluster status check failed (round "
+                f"{self.failed_rounds} in a row), retrying in "
+                f"{self.next_wait_seconds():.0f}s: {e}",
+                exc_info=self.failed_rounds == 1)
+        else:
+            if self.failed_rounds:
+                self.logger.info(f"Cluster status checks work again after "
+                                 f"{self.failed_rounds} failed rounds")
+            self.failed_rounds = 0
+
+    def next_wait_seconds(self) -> float:
+        """Return the wait before the next round: longer after failures."""
+        if not self.failed_rounds:
+            return CLUSTER_STATUS_WAKE_SECONDS
+        from biomero.database import backoff_delay
+        return backoff_delay(self.failed_rounds - 1,
+                             CLUSTER_STATUS_WAKE_SECONDS,
+                             CLUSTER_STATUS_RETRY_MAX_SECONDS)
+
+    def log_enabled_change(self, enabled: bool) -> None:
+        """Log when the checks are switched on or off.
+
+        Args:
+            enabled (bool): Whether an interval is configured now.
+        """
+        if enabled == self.enabled:
+            return
+        self.enabled = enabled
+        if enabled:
+            self.logger.info("Cluster status checks are on")
+        else:
+            self.logger.info("Cluster status checks are off: no "
+                             "cluster_status_interval is configured")
+
+    def current_client(self, slurm_client_class: Any) -> "SlurmClient":
+        """Return the open Slurm client, opening one if needed.
+
+        A new client is opened when there is none yet, or when a
+        configuration file changed since the open one was created.
+
+        Args:
+            slurm_client_class (Any): The SlurmClient class.
+
+        Returns:
+            SlurmClient: An open client for the current configuration.
+        """
+        config_version = self.config_version(slurm_client_class)
+        if (self.slurm_client is not None
+                and config_version == self.client_config_version):
+            return self.slurm_client
+        reason = ("the configuration changed" if self.slurm_client
+                  else "none is open")
+        self.close_client()
+        self.logger.info(f"Opening a Slurm client for cluster status "
+                         f"checks: {reason}")
+        self.slurm_client = self.client_scope.enter_context(
+            slurm_client_class.from_config(config_only=True))
+        self.client_config_version = config_version
+        return self.slurm_client
+
+    @staticmethod
+    def config_version(slurm_client_class: Any) -> Tuple:
+        """Return the paths and modification times of the config files.
+
+        Args:
+            slurm_client_class (Any): The SlurmClient class.
+
+        Returns:
+            Tuple: ``(path, mtime)`` for each configuration file that exists.
+        """
+        return tuple(
+            (config_path, os.path.getmtime(config_path))
+            for config_path in slurm_client_class.get_config_paths()
+            if config_path and os.path.isfile(config_path))
+
+    def close_client(self) -> None:
+        """Close the open Slurm client, if any; never raises."""
+        if self.slurm_client is None:
+            return
+        self.slurm_client = None
+        self.client_config_version = None
+        try:
+            self.client_scope.close()
+        except Exception as e:
+            self.logger.warning(f"Could not close the cluster status Slurm "
+                                f"client: {e}")
+        self.logger.debug("Closed the cluster status Slurm client")
+
+    def stop(self, timeout: float = CLUSTER_STATUS_STOP_TIMEOUT_SECONDS
+             ) -> None:
+        """Stop the monitor and wait for its round to end.
+
+        Args:
+            timeout (float): How long to wait for the thread, in seconds.
+        """
+        self.shutdown_event.set()
+        if not self.is_alive() or self is current_thread():
+            return
+        self.join(timeout)
+        if self.is_alive():
+            self.logger.warning(f"The cluster status monitor did not stop "
+                                f"within {timeout}s")
+
+
+def start_cluster_status_monitor() -> Optional[ClusterStatusMonitor]:
+    """Start the cluster status monitor.
+
+    A failure is logged and never stops the processor from starting.
+
+    Returns:
+        Optional[ClusterStatusMonitor]: The started monitor, or None.
+    """
+    try:
+        monitor = ClusterStatusMonitor()
+        monitor.start()
+        return monitor
+    except Exception as e:
+        cluster_status_logger.error(
+            f"Could not start the cluster status monitor: {e}",
+            exc_info=True)
+        return None
+
+
 class ProcessorI(omero.grid.Processor, omero.util.Servant):
 
     def __init__(self, ctx, needs_session=True, use_session=None,
@@ -2461,6 +2650,9 @@ class ProcessorI(omero.grid.Processor, omero.util.Servant):
         except Exception as e:
             biomero_logger.error(f"Could not start the workflow supervisor: "
                                  f"{e}", exc_info=True)
+        # Check the Slurm cluster for OMERO.biomero's status indicator, in
+        # detached and inline mode alike.
+        self.cluster_status_monitor = start_cluster_status_monitor()
 
         if accepts_list is None:
             accepts_list = []
@@ -2496,7 +2688,7 @@ class ProcessorI(omero.grid.Processor, omero.util.Servant):
         self.resources.add(UseSessionHolder(use_session))
 
     def cleanup(self) -> None:
-        """Stop the workflow supervisor, then clean up the servant.
+        """Stop the supervisor and the cluster status monitor; clean up.
 
         ``omero.util.Server.run`` calls this when the node stops (after
         SIGTERM or a shutdown request), and the servant's ``__del__`` calls it
@@ -2508,6 +2700,10 @@ class ProcessorI(omero.grid.Processor, omero.util.Servant):
         if supervisor is not None:
             self.supervisor = None
             supervisor.stop()
+        monitor = getattr(self, "cluster_status_monitor", None)
+        if monitor is not None:
+            self.cluster_status_monitor = None
+            monitor.stop()
         omero.util.Servant.cleanup(self)
 
     def setProxy(self, prx):
