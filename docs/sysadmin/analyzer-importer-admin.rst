@@ -289,6 +289,22 @@ Import polling times out
   The worker waits up to 24 hours for each import order. If an import takes
   longer, check the importer logs; the limit is fixed in ``SLURM_Import_Results.py``.
 
+.. _importer-stop-grace-period:
+
+Stopping the importer
+---------------------
+
+On stop, BIOMERO.importer finishes running imports and exits cleanly
+("Shutdown complete"). This needs an importer release that contains
+BIOMERO.importer#88 (not in 1.5.1 or earlier). Docker kills the container once
+``stop_grace_period`` runs out (10 s by default, 3 s on Docker Desktop), and the
+restart fails the interrupted import ("Submit the order again").
+
+* The compose files read ``BIOMERO_IMPORTER_STOP_GRACE_PERIOD`` (default ``5m``).
+  Set it to about your longest normal import, for example ``15m`` for large
+  screens; a stop waits that long for running imports.
+* Rootless Podman with systemd: set ``TimeoutStopSec`` to at least the same value.
+
 Related documentation
 ---------------------
 
