@@ -137,7 +137,7 @@ docker-compose up -d
 
 ## OMERO Configuration Hierarchy
 
-1. **Backup config**: `/OMERO/backup/omero.config` (restored automatically)
+1. **Backup config**: `/OMERO/backup/omero.config` (fills in settings nothing else sets, once, when the restore scripts created the `RESTORE_CONFIG` marker next to it)
 2. **Custom config files**: `/opt/omero/server/config/*.omero` (mount in docker-compose)
 3. **Environment variables**: `CONFIG_omero_*` (override everything)
 
