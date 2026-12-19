@@ -497,6 +497,27 @@ are set; leaving both blank gives a full rebuild. A limited rebuild excludes
 older jobs from those views. It does not change the SACCT query window.
 See :doc:`metabase-admin` for dashboard access and deployment configuration.
 
+A rebuild (**Rebuild Analytics Views** in **Slurm Init**, on by default) drops
+these views and replays the recorded workflow events into them; the events
+themselves are kept. On a long history this takes a long time, and the script's
+result reports how long it took. Until it finishes, the dashboards and run
+history show only part of the history, filling from the oldest runs. Untick it
+when you only add workflows; Init then keeps the views as they are, and they
+catch up at the next workflow event.
+
+Run a rebuild when no workflows run, in a quiet window. If any workflow is
+unfinished, **Slurm Init** still pulls images, updates scripts and validates,
+but skips the rebuild and lists the unfinished workflows in its result. Tick
+**Rebuild Views Even With Unfinished Workflows** to rebuild anyway; those
+workflows then pause at their next status update until the views have caught
+up.
+
+A workflow whose process stopped without recording a result, or a view left by
+an interrupted rebuild, can also show as unfinished. Check the listed workflows;
+if none of them still runs, tick **Rebuild Views Even With Unfinished
+Workflows**. This is also how to complete the views after an interrupted
+rebuild: run **Slurm Init** again with both options ticked.
+
 Converters Settings
 ~~~~~~~~~~~~~~~~~~~
 
