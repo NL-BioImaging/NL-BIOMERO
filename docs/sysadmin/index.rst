@@ -16,7 +16,8 @@ features; existing deployments should follow each feature's enablement guide.
 * :doc:`detached-workflows` — continue analysis after the submitting session ends
 * :doc:`resumable-uploader` — browser uploads into the importer
 * :doc:`zarrviewer` — authenticated viewing of registered OME-Zarr data
-* :doc:`metabase-admin` — workflow and importer dashboards
+* :ref:`monitor-status-dashboards` — native Monitor and Status pages, and how to keep Metabase
+* :doc:`metabase-admin` — legacy Metabase backup of the dashboards
 * :doc:`ui-customization` — adapt the interface
 * :doc:`backup-restore` — data protection and recovery
 * :doc:`metadata-refresh` — explicitly requested annotation maintenance

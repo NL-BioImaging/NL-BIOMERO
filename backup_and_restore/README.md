@@ -51,7 +51,7 @@ All files are placed in a timestamped subfolder under `./backup_and_restore/back
 
 - `--skip-database` / `-skipDatabase`: Skip both OMERO and BIOMERO DB backup.
 - `--skip-server` / `-skipServer`: Skip OMERO server backup.
-- `--skip-metabase` / `-skipMetabase`: Skip Metabase backup.
+- `--skip-metabase` / `-skipMetabase`: Skip Metabase backup. It is also skipped when there is no `./metabase` folder and no `--metabase-folder` is given.
 - `--skip-server-data` / `-skipServerData`: Only backup OMERO config (no data tar).
 - `--skip-server-config` / `-skipServerConfig`: Only backup OMERO data (no config export).
 - `--output-directory <dir>` / `-outputDirectory <dir>`: Custom backup location.

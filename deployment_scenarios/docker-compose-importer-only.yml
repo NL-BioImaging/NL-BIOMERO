@@ -50,6 +50,8 @@ services:
 
   metabase:
     image: metabase/metabase@sha256:f7b5dc52c21aaa2dca910a450e7e6119a975090ce9fc80726aa0742882ca176c
+    profiles:
+      - "metabase"
     container_name: metabase
     hostname: metabase
     environment:

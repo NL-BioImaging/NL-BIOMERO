@@ -43,7 +43,9 @@ The available tabs depend on the features enabled by your administrator.
 
    **Monitor**
       Follow active and completed import orders. Each order has a UUID that can
-      be used when locating data or asking an administrator for help.
+      be used when locating data or asking an administrator for help. Click an
+      order for its stages and files. A failed order says in plain words what
+      went wrong and what to do next; the technical text is under **Details**.
 
 **Analyze**
    **Image Workflows**
@@ -55,7 +57,15 @@ The available tabs depend on the features enabled by your administrator.
 
    **Status**
       Follow queued, running, completed, and failed workflow runs. Each run has
-      a Workflow ID (UUID) that also identifies its returned results.
+      a Workflow ID (UUID) that also identifies its returned results. Click a
+      run for its steps, the Slurm job logs and links to the results. A failed
+      run says which phase failed and what to do next, and **Reuse settings**
+      opens the run in **Run > Previous runs**. **Statistics** and **Slurm jobs**
+      summarize your runs and jobs.
+
+Monitor and Status show your own entries of the selected group; choose **All my
+groups** to see the rest. Use the date filter and the search box to narrow
+the list. The pages refresh by themselves while open.
 
 .. _user-remote-storage-import:
 
@@ -157,7 +167,8 @@ Workflows <adding-new-workflows>`.
 My import or workflow is not progressing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Check **Import > Monitor** or **Analyze > Status** and copy the order or Workflow
+Check **Import > Monitor** or **Analyze > Status**; the entry shows the phase
+and, on failure, a short explanation with a next step. Copy the order or Workflow
 UUID. A detached analysis does not require the original OMERO session to remain
 active; an inline analysis does. Send the UUID and approximate start time to
 your administrator, since those identifiers connect the interface entry to the
@@ -167,7 +178,7 @@ BIOMERO database and service logs. Administrators can review
 Where are my workflow results?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-After a successful run, search OMERO.web for the Workflow ID shown under
-**Analyze > Status**. Returned images are imported automatically and carry
+After a successful run, open it under **Analyze > Status** for links to the
+results, or search OMERO.web for its Workflow ID. Returned images are imported automatically and carry
 metadata linking them to the workflow run. If the run says it completed but no
 results appear, give the Workflow ID to your administrator.

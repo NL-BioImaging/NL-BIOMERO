@@ -77,7 +77,7 @@ monitoring services supplied by NL-BIOMERO begin.
 OMERO remains the central image-data, metadata, and access-control system.
 NL-BIOMERO surrounds it with OMERO.biomero for user-facing import and analysis,
 BIOMERO.importer for storage-aware ingestion, BIOMERO.analyzer for HPC execution,
-and Metabase for monitoring. BIOMERO.db records import and analysis events and
+and native Monitor and Status pages for monitoring. BIOMERO.db records import and analysis events and
 provides the provenance and live status views used by those services. NL-BIOMERO
 connects this surrounding infrastructure rather than replacing OMERO.
 
@@ -167,7 +167,7 @@ query-friendly views for live import and workflow progress, result links, and
 later inspection.
 
 **Read the technical documentation:** :ref:`Monitoring and Analytics <architecture-monitoring-analytics>`
-and :doc:`developer/containers/metabase`
+and the :ref:`Monitor and Status dashboards <monitor-status-dashboards>`
 
 .. _video-adding-analysis-workflow:
 
