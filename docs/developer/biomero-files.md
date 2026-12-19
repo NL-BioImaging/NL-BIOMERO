@@ -16,8 +16,9 @@ stored under `<source folder>/.processed/`, and the canonical sidecar of an
 in-place Zarr under a `.processed` folder as well (see its entry). `.processed`
 is the default name of a configurable folder (`PROCESSED_DATA_FOLDER`). On local
 group storage BIOMERO writes only into these two folders; do not edit or move
-files in them by hand. The exceptions are the files on the HPC cluster and the
-temporary export folder of a workflow input. The files of a backup set
+files in them by hand. The exceptions are the files on the HPC cluster, the
+temporary export folder of a workflow input and the report folder of the
+canonical storage admin script (see its entry). The files of a backup set
 (manifest, checksums, markers) are described in
 {ref}`Backup and Restore <backup-set>`.
 
@@ -49,7 +50,10 @@ apply to all models there).
 | `.biomero-shallower/<task-id>/` (HPC) | Not before the task is reconciled | [entry](#biomero-shallower-dir) |
 | `biomero` key in `.zattrs` / `zarr.json` | No | [entry](#biomero-pointer) |
 | `<name>.canonical.json` (canonical sidecar) | Cache; for a Plate it is the only detailed inventory | [entry](#canonical-sidecar) |
-| `.<name>.ome.zarr.biomero-lock` | Yes, when nothing is creating the store | [entry](#ome-zarr-lock) |
+| `.<name>.ome.zarr.biomero-lock` | Yes, when nothing is creating or pruning the store | [entry](#ome-zarr-lock) |
+| `.pruning-<hex>.<name>.ome.zarr/` | Yes, unless the prune report says the store was left complete | [entry](#canonical-pruning) |
+| `<Image\|Plate>-<id>.ome.zarr/` in `.processed` (canonical store) | Only through the prune admin script | [entry](#canonical-store) |
+| `canonical-storage-<action>-<time>-<hex>.json` | Yes; keep the ones of a prune with your backup notes | [entry](#canonical-storage-report) |
 | `.<store>.biomero-lock` | Yes, when no process is running | [entry](#biomero-lock) |
 | `.<store>.biomero-materialize-<hex>/` | Yes | [entry](#biomero-materialize) |
 | `.<store>.biomero-prune-<token>/` | No, unless its `journal.json` says `committed: true` | [entry](#biomero-prune) |
@@ -189,6 +193,26 @@ versioned; see [biomero-schema](https://nl-bioimaging.github.io/biomero-schema/)
 - **Written by:** BIOMERO.importer (renames the report). Nothing reads it.
 - **Schema:** a `ShallowOperationReport` (`schema: 2`) under another name.
 - **Delete:** yes.
+
+(canonical-store)=
+### `<Image|Plate>-<id>.ome.zarr/` in `.processed` (canonical store)
+
+- **Appears:** `<source folder>/.processed/<Image|Plate>-<id>.ome.zarr/` when
+  a workflow first uses a non-Zarr Image or Plate with shallow storage on.
+- **What:** a full OME-Zarr copy of the source object (the canonical copy),
+  with its [marker](#biomero-canonical-json) inside. Shallow results read
+  their source pixels from it, and OMERO opens them from it.
+- **Written by:** BIOMERO.importer code, called by biomero-scripts' transfer.
+  **Removed by:** BIOMERO Manage Canonical Storage (Prune), through
+  `CanonicalStore.evict`, together with the source's
+  `biomero.zarr.source` / `biomero.zarr.plate-source` record.
+- **Read by:** OMERO (pixels of shallow results), BIOMERO.ZarrViewer, the
+  importer and biomero-scripts.
+- **Delete:** only through the prune admin script, which removes a copy only
+  when nothing uses it
+  ({ref}`states <managing-canonical-storage>`). Deleted by hand, every shallow
+  result that uses it stops opening; the next workflow on the source makes a
+  new copy at the same path, which repairs them while the source still exists.
 
 (biomero-canonical-json)=
 ### `.biomero-canonical.json`
@@ -341,13 +365,43 @@ of the component that writes them.
 
 - **Appears:** beside a canonical store in `.processed`:
   `.processed/.<name>.ome.zarr.biomero-lock`.
-  It is created when the store is created.
+  It is created when the store is created or pruned.
 - **What:** the creation lock, a kernel lock taken through BIOMERO.shallower's
   `locked()`. The operating system releases it when the process ends, also
   after a crash. The empty file stays behind and never blocks a later creation.
 - **Written and read by:** BIOMERO.importer code, called by biomero-scripts'
-  canonical promotion in the OMERO script worker.
-- **Delete:** yes, when nothing is creating that store.
+  canonical promotion and canonical prune in the OMERO script worker.
+- **Delete:** yes, when nothing is creating or pruning that store.
+
+(canonical-pruning)=
+#### `.pruning-<hex>.<name>.ome.zarr/` in `.processed`
+
+- **Appears:** beside a canonical store while the prune admin script removes
+  it, and afterwards only if that removal failed or was interrupted.
+- **What:** the canonical store, renamed out of place before its final check
+  and deletion. It may be complete or partly deleted.
+- **Written by:** BIOMERO.importer (`CanonicalStore.evict`), called by
+  BIOMERO Manage Canonical Storage. The report of the next run lists it.
+- **Delete:** yes, unless the prune report gives the outcome "store left
+  complete" for it: then a workflow started using the copy, so rename it back
+  to `<name>.ome.zarr`. Never rename back a folder the report lists as partly
+  deleted. A deleted copy is made again by the next workflow on its source.
+
+### biomero-scripts: canonical storage management
+
+(canonical-storage-report)=
+#### `canonical-storage-<action>-<time>-<hex>.json`
+
+- **Appears:** in `/data/biomero-canonical-storage/` on the script worker, or
+  in the Report Directory given to the script. Every run writes one; a prune
+  that removes copies writes a second one with the outcomes.
+- **What:** the canonical storage report: every canonical store with its
+  state, size, users and, for a prune, the decision and outcome. It lists
+  paths and object IDs of every group, so only the worker user can read it.
+- **Written by:** BIOMERO Manage Canonical Storage. **Read by:** nobody; it is
+  for administrators.
+- **Delete:** yes. Keep the reports of a prune with your backup notes: after
+  restoring an older OMERO database they show which copies were removed.
 
 ### biomero-scripts: result retrieval and import
 

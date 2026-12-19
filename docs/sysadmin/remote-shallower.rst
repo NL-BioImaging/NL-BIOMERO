@@ -130,6 +130,86 @@ memory and time inherit the general Slurm settings.
 The helper requests no GPU. Do not set these as worker environment overrides
 in Compose: those take precedence over the saved values.
 
+.. _managing-canonical-storage:
+
+Managing canonical storage
+--------------------------
+
+The first time a non-Zarr Image or Plate is used with shallow storage, BIOMERO
+saves a full OME-Zarr copy of it, the **canonical copy**, in a ``.processed``
+folder next to the source data. Shallow results reference its pixels. A copy
+that results use is not duplicate data: shallow result plus canonical copy
+cost about as much as one full result. A copy that nothing uses any more is a
+cache: the next workflow on that object makes it again. Zarr data that is
+already the right format (for example the importer's converted Zarr) is used in
+place and never copied.
+
+The admin script **BIOMERO Manage Canonical Storage (Admin Only)** shows the
+disk use of canonical copies, much like ``docker system df``, and removes
+copies that nothing uses, much like ``docker image prune``. Only full OMERO
+administrators can run it. It writes a JSON report to
+``/data/biomero-canonical-storage`` (or the **Report Directory** you give).
+The report lists paths and object IDs of every group, so only the worker user
+can read it; keep the reports of a prune with your backup notes.
+
+.. list-table:: States of a canonical copy
+   :header-rows: 1
+   :widths: 20 55 25
+
+   * - State
+     - Meaning
+     - Prune removes it
+   * - in use
+     - An unfinished workflow uses it as input.
+     - No
+   * - referenced
+     - Shallow results use it; the source Image or Plate exists.
+     - No
+   * - stranded
+     - Shallow results use it, but the source was deleted: it holds the only
+       copy of those results' pixels.
+     - No
+   * - unused
+     - Nothing uses it; the source exists, so a workflow can make it again.
+     - Yes
+   * - orphaned
+     - Nothing uses it and the source was deleted.
+     - Yes
+   * - missing
+     - OMERO still records it, but the folder is gone. The next workflow on
+       the object makes a new copy when the storage is mounted on the worker;
+       otherwise that workflow keeps full results.
+     - Nothing to remove
+
+**Report** (the default action) lists every copy with its state, size,
+source, results and last use, with totals per state. **Prune** runs as a dry
+run until you clear **Dry Run**, and lists exactly what it would remove.
+Filters limit it to one group, to copies not used as workflow input for a
+number of days, or to copies of a minimum size. A removed copy goes together
+with its record on the source object, so the source looks as if it was never
+copied. The report gives the reason it keeps each copy; what counts as a use is
+described in the :doc:`shallow OME-Zarr details <../developer/biomero-shallow-zarr-details>`.
+
+Prune refuses, and only reports, when:
+
+* shallow results still use the old storage format: run
+  **BIOMERO Migrate Shallow Storage (Admin Only)** first;
+* workflow tracking is unavailable, or the inputs of an unfinished workflow
+  cannot be read;
+* a shallow result's references cannot be read.
+
+When the storage cannot provide a file lock (some Windows or network mounts),
+nothing on that storage is removed; on rootless Podman a copy the worker may
+not delete is reported as "cannot remove". Prune preferably when no workflows
+are starting.
+
+Removing an unused copy does not change the OMERO viewer: source Images and
+Plates are read from their original files. One effect is visible: a source
+Plate that is not stored as
+Zarr is offered in the :doc:`ZarrViewer <zarrviewer>` only while it has a
+canonical copy, so after a prune that Plate is no longer offered there until
+a workflow makes a new copy.
+
 .. _remote-shallower-failure:
 
 Failure and troubleshooting
