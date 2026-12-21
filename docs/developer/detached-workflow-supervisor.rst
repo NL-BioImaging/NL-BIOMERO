@@ -130,6 +130,10 @@ export) runs, ``polling_script_runner`` checks every ``CANCEL_CHECK_SECONDS`` an
 cancels the sub-script's OMERO process. A batched parent passes the request on
 to each unfinished child and fails once they ended; a batched run that runs
 inline (not detached) does the same through the batches' parent workflow ID.
+An abort while the results are imported stops the result script where it is:
+results already imported or queued for the importer stay in OMERO (queued ones
+may still arrive after the workflow ended, and the reason says so), and the
+other results stay on the cluster.
 A cancelled workflow appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
 A child workflow cancelled on its own, while its parent was not cancelled,
 counts as a failed batch, so the parent fails; its batch task gets the status
