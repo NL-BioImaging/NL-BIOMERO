@@ -188,31 +188,36 @@ The Run tab shows whether the Slurm cluster can be used. Its status is one of:
   the same check.
 - **Offline** - the cluster could not be reached within the check timeout, or
   authentication failed (the message says which). Workflows cannot be started.
-- **Unknown** - the check gave no usable answer. Use the refresh button to try
-  again.
+- **Unknown** - the check gave no usable answer (for example a failure that is
+  neither unreachable nor authentication, or no answer after about 90 seconds).
+  Use the refresh button to try again. Unknown never blocks a start.
 
 The check is shared. One stored result serves every user, so ten people opening
-the Run tab see the same answer and the cluster is contacted at most once per
-interval. Opening the page never waits for the cluster: when the stored result
-is too old, the page starts one background check and shows **Checking** until it
-is stored.
+the Run tab see the same answer and the cluster is checked by one check at a
+time, normally once per interval. Opening the page never waits for the cluster:
+when the stored result is too old, the page starts one background check. It
+shows **Checking** when there is no stored result or the last one was offline;
+an older online result is still shown as **Online** until the new one is stored.
 
 The stored result is marked stale, so the next read starts a new check, when:
 
 - an admin saves the Slurm or workflow settings;
 - a start is refused because the cluster is unreachable;
-- a workflow run loses its connection to the cluster;
+- a workflow run loses its connection to the cluster (batched runs rely on the
+  interval and the start gate instead);
 - images are installed with **Slurm Init**.
 
 Several triggers within one running check collapse into that single check. A
 change BIOMERO cannot see, such as an HPC outage or a version installed by hand,
-shows up at the next interval.
+shows up at the next interval. So do the versions installed by **Slurm Init**,
+which marks the check when it submits the images, not when they are done.
 
 The server enforces the same rule as the cards: while the latest check says the
 cluster is unreachable or authentication fails, starting a workflow is refused
 (HTTP 503) for every user, so no one starts a run that is bound to fail. The
 refused start also triggers a new check, so the recovery is noticed without
-anyone opening the Run tab. Without any stored check, starts are not blocked.
+anyone opening the Run tab. Without a stored check, with an unreadable tracking database or without the
+check script on the worker, starts are not blocked.
 
 Two Runtime settings in ``[SLURM]``, also on the Slurm Settings page:
 
@@ -246,8 +251,8 @@ job row per run and no output files.
    request left a stdout and a stderr file in OMERO; they are not removed
    automatically (cleanup is tracked in
    `OMERO.biomero#145 <https://github.com/NL-BioImaging/OMERO.biomero/issues/145>`_).
-   Without the new script on the worker, the Run tab falls back to the previous
-   per-request check.
+   Without the new script on the worker (or when the tracking database cannot be
+   read), the Run tab falls back to the previous per-request check.
 
 Settings Categories
 -------------------
