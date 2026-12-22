@@ -711,6 +711,31 @@ Adding New Workflows
 
 3. **Save Settings** to store the configuration
 
+.. _workflow-descriptor-cache:
+
+Workflow Descriptor Cache
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The Run tab reads each workflow's descriptor from GitHub and keeps the answer
+in a cache, so a page load or a restart does not ask GitHub again. OMERO.biomero
+picks the cache in this order:
+
+1. A cache you configured in ``omero.web.caches`` (for example Redis or a file
+   cache), when it stores anything.
+2. Otherwise a file cache in ``<OMERODIR>/var/biomero-descriptor-cache``. It is
+   shared by the web workers and survives a restart of OMERO.web, so the first
+   Run load after a restart makes no GitHub request. ``<OMERODIR>/var`` must be
+   writable by the web user. A cache directory that other users can write to is
+   refused, because its entries are read back as pickles.
+3. Otherwise a per-worker memory cache, which is empty after every restart. This
+   is the fallback when the file cache cannot be used; the web log says why.
+
+Lifetimes are fixed and apply to any of these caches: a descriptor of a versioned repository URL (``/tree/vX.Y.Z``)
+is kept for 24 hours, an unversioned URL for 1 hour. A second copy is kept for
+30 days and is served when GitHub cannot be reached (for example on a rate
+limit). Changing a workflow's version in the settings reads a new entry at once.
+Deleting the directory is safe: the next load fills it again.
+
 .. _workflow-sbatch-parameters:
 
 Common SBATCH Parameters
