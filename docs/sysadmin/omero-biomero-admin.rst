@@ -654,7 +654,7 @@ picks the cache in this order:
 3. Otherwise a per-worker memory cache, which is empty after every restart. This
    is the fallback when the file cache cannot be used; the web log says why.
 
-Lifetimes are fixed: a descriptor of a versioned repository URL (``/tree/vX.Y.Z``)
+Lifetimes are fixed and apply to any of these caches: a descriptor of a versioned repository URL (``/tree/vX.Y.Z``)
 is kept for 24 hours, an unversioned URL for 1 hour. A second copy is kept for
 30 days and is served when GitHub cannot be reached (for example on a rate
 limit). Changing a workflow's version in the settings reads a new entry at once.
