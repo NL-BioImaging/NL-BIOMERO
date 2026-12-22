@@ -222,6 +222,84 @@ Settings Interface Usage
    the same script dialog as the right-hand script cards. Save changed settings
    first, then review the script parameters and run it from that dialog.
 
+.. _cluster-status-check:
+
+Cluster Status Check
+--------------------
+
+The Run tab shows whether the Slurm cluster can be used. Its status is one of:
+
+- **Checking** - no recent answer yet; the cards stay in their checking state
+  and the page asks again every few seconds.
+- **Online** - the cluster answered. The installed workflow versions come from
+  the same check.
+- **Offline** - the cluster could not be reached within the check timeout, or
+  authentication failed (the message says which). Workflows cannot be started.
+- **Unknown** - the check gave no usable answer (for example a failure that is
+  neither unreachable nor authentication, or no answer after about 90 seconds).
+  Use the refresh button to try again. Unknown never blocks a start.
+
+The check is shared. One stored result serves every user, so ten people opening
+the Run tab see the same answer and the cluster is checked by one check at a
+time, normally once per interval. Opening the page never waits for the cluster:
+when the stored result is too old, the page starts one background check. It
+shows **Checking** when there is no stored result or the last one was offline;
+an older online result is still shown as **Online** until the new one is stored.
+
+The stored result is marked stale, so the next read starts a new check, when:
+
+- an admin saves the Slurm or workflow settings;
+- a start is refused because the cluster is unreachable;
+- a workflow run, single or batched, loses its connection to the cluster;
+- images are installed with **Slurm Init**.
+
+Several triggers within one running check collapse into that single check. A
+change BIOMERO cannot see, such as an HPC outage or a version installed by hand,
+shows up at the next interval. So do the versions installed by **Slurm Init**,
+which marks the check when it submits the images, not when they are done.
+
+The server enforces the same rule as the cards: while the latest check says the
+cluster is unreachable or authentication fails, starting a workflow is refused
+(HTTP 503) for every user, so no one starts a run that is bound to fail. The
+refused start also triggers a new check, so the recovery is noticed without
+anyone opening the Run tab. Without a stored check, with an unreadable tracking database or without the
+check script on the worker, starts are not blocked.
+
+Two Runtime settings in ``[SLURM]``, also on the Slurm Settings page:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 14 58
+
+   * - Setting (environment override)
+     - Default
+     - Meaning
+   * - ``cluster_check_timeout`` (``BIOMERO_CLUSTER_CHECK_TIMEOUT``)
+     - 10 s (1-300)
+     - How long a check waits for the cluster before it reports offline. It
+       does not retry and is independent of the SSH recovery window.
+   * - ``cluster_check_interval`` (``BIOMERO_CLUSTER_CHECK_INTERVAL``)
+     - 60 s (5-3600)
+     - How old the stored check may be before a new one is made.
+
+A nonempty environment variable takes precedence over the saved value; values
+outside the range are clamped with a warning in the log.
+
+The check runs as the script **SLURM Cluster Status**, started automatically by
+the page. Members may see it in the Scripts menu. It needs no input and is
+harmless to run by hand: the only effect is a fresh stored check. It leaves one
+job row per run and no output files.
+
+.. note::
+   **Upgrading to 1.9:** the table ``biomero_cluster_snapshot`` that holds the
+   stored check is created automatically and is a cache: it is safe to drop and
+   the next check recreates it. No action is needed. Before 1.9, every status
+   request left a stdout and a stderr file in OMERO; they are not removed
+   automatically (cleanup is tracked in
+   `OMERO.biomero#145 <https://github.com/NL-BioImaging/OMERO.biomero/issues/145>`_).
+   Without the new script on the worker (or when the tracking database cannot be
+   read), the Run tab falls back to the previous per-request check.
+
 Settings Categories
 -------------------
 
