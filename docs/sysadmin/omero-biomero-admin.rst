@@ -203,8 +203,7 @@ The stored result is marked stale, so the next read starts a new check, when:
 
 - an admin saves the Slurm or workflow settings;
 - a start is refused because the cluster is unreachable;
-- a workflow run loses its connection to the cluster (batched runs rely on the
-  interval and the start gate instead);
+- a workflow run, single or batched, loses its connection to the cluster;
 - images are installed with **Slurm Init**.
 
 Several triggers within one running check collapse into that single check. A
