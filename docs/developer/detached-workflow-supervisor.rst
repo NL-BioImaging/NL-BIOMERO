@@ -193,8 +193,8 @@ for example:
 .. code-block:: yaml
 
    CONFIG_omero_server_nodedescriptors: >-
-     master:Blitz-0
-     omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+     master:Blitz-0,Storm
+     omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
      biomeroworker:Processor-0
 
 When upgrading the implementation, pull or rebuild and recreate
