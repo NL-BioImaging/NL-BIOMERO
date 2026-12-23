@@ -40,6 +40,10 @@ ALL_GROUPS = -1
 MILLISECONDS = 1000
 EXIT_OK = 0
 EXIT_REFUSED = 2
+EXIT_FAILED = 1
+# Waiting for one Delete2 request: 10 minutes at most, then it fails.
+DELETE_WAIT_LOOPS = 600
+DELETE_WAIT_MS = 1000
 
 # Every foreign key to originalfile in the OMERO 5.6 database schema, as
 # (model class, property). A file is only deleted when none of them points at
@@ -157,27 +161,43 @@ def next_batch(conn: Any, cutoff: datetime, last_id: int,
     return [int(unwrap(row)[0]) for row in rows]
 
 
-def delete_all(conn: Any, cutoff: datetime, batch_size: int) -> int:
+def delete_batch(conn: Any, ids: List[int]) -> None:
+    """Delete one batch through OMERO and wait until it has finished.
+
+    Args:
+        conn (Any): The BlitzGateway connection.
+        ids (List[int]): The OriginalFile IDs.
+
+    Raises:
+        Exception: When the delete fails or does not finish in time.
+    """
+    from omero.cmd import Delete2
+    request = Delete2(targetObjects={"OriginalFile": ids})
+    conn.c.submit(request, loops=DELETE_WAIT_LOOPS, ms=DELETE_WAIT_MS,
+                  ctx=conn.SERVICE_OPTS)
+
+
+def delete_all(conn: Any, cutoff: datetime, batch_size: int,
+               deleted: List[int]) -> None:
     """Delete the deletable files in batches through OMERO.
 
     Args:
         conn (Any): The BlitzGateway connection.
         cutoff (datetime): Only files created before this moment qualify.
         batch_size (int): Number of files per Delete2 request.
-
-    Returns:
-        int: The number of files deleted.
+        deleted (List[int]): Receives each deleted ID, so the caller can
+            report progress when a batch fails.
     """
-    deleted = 0
     last_id = 0
     while True:
         ids = next_batch(conn, cutoff, last_id, batch_size)
         if not ids:
-            return deleted
+            return
         LOGGER.info("Deleting %d files, IDs %d to %d", len(ids), ids[0],
                     ids[-1])
-        conn.deleteObjects("OriginalFile", ids, wait=True)
-        deleted += len(ids)
+        delete_batch(conn, ids)
+        deleted.extend(ids)
+        LOGGER.info("Deleted %d files so far", len(deleted))
         last_id = ids[-1]
 
 
@@ -265,8 +285,14 @@ def main(argv: Optional[Sequence[str]] = None,
         if not args.delete:
             LOGGER.info("Dry run: nothing deleted. Use --delete to delete.")
             return EXIT_OK
-        LOGGER.info("Deleted %d files", delete_all(conn, cutoff,
-                                                   args.batch_size))
+        deleted: List[int] = []
+        try:
+            delete_all(conn, cutoff, args.batch_size, deleted)
+        except Exception:
+            LOGGER.error("Delete failed after %d files were deleted",
+                         len(deleted), exc_info=True)
+            return EXIT_FAILED
+        LOGGER.info("Deleted %d files", len(deleted))
         return EXIT_OK
     finally:
         conn.close()

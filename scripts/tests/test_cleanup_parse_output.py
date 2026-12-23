@@ -22,7 +22,8 @@ MILLISECONDS = 1000
 DAY_SECONDS = 86400
 BATCH_SIZE = 2
 OLD_FILE_IDS = [11, 12, 13, 14, 15]
-# Every foreign key to originalfile in the OMERO 5.6 schema that has a model.
+# Every foreign key to originalfile in the OMERO 5.6 schema that has a model,
+# as "Model.property" read from the schema's constraint names (see the PR).
 EXPECTED_REFERENCES = {
     "JobOriginalFileLink.child", "FileAnnotation.file",
     "FilesetEntry.originalFile", "PixelsOriginalFileMap.parent",
@@ -46,6 +47,14 @@ class FakeParameters:
         self.paging = (offset, limit)
 
 
+class FakeDelete2:
+    """Stand-in for omero.cmd.Delete2: records its targets."""
+
+    def __init__(self, targetObjects):
+        """Remember what would be deleted."""
+        self.targetObjects = targetObjects
+
+
 def fake_omero_modules():
     """Build fake omero, omero.rtypes, omero.sys and omero.gateway modules.
 
@@ -62,10 +71,13 @@ def fake_omero_modules():
     omero_sys.ParametersI = FakeParameters
     gateway = types.ModuleType("omero.gateway")
     gateway.BlitzGateway = mock.Mock()
+    cmd = types.ModuleType("omero.cmd")
+    cmd.Delete2 = FakeDelete2
     package = types.ModuleType("omero")
     package.rtypes, package.sys, package.gateway = rtypes, omero_sys, gateway
+    package.cmd = cmd
     return {"omero": package, "omero.rtypes": rtypes, "omero.sys": omero_sys,
-            "omero.gateway": gateway}
+            "omero.gateway": gateway, "omero.cmd": cmd}
 
 
 def load_script():
@@ -128,6 +140,18 @@ class CleanupParseOutputTest(unittest.TestCase):
         with mock.patch.object(self.script, "connect", return_value=conn):
             return self.script.main(list(args), now=NOW)
 
+    def deleted_batches(self, conn):
+        """List the OriginalFile IDs of each Delete2 request sent.
+
+        Args:
+            conn (mock.Mock): The connection.
+
+        Returns:
+            list: One ID list per request.
+        """
+        return [call.args[0].targetObjects["OriginalFile"]
+                for call in conn.c.submit.call_args_list]
+
     def queries(self, conn):
         """List the (hql, params) the connection was queried with.
 
@@ -146,7 +170,7 @@ class CleanupParseOutputTest(unittest.TestCase):
 
         self.assertEqual(self.run_main(conn), 0)
 
-        conn.deleteObjects.assert_not_called()
+        conn.c.submit.assert_not_called()
 
     def test_dry_run_reports_count_bytes_and_id_range_per_name(self):
         """The summary names count, bytes and ID range of stdout and stderr."""
@@ -166,12 +190,12 @@ class CleanupParseOutputTest(unittest.TestCase):
         self.assertEqual(self.run_main(conn, "--delete", "--batch-size",
                                        str(BATCH_SIZE)), 0)
 
-        self.assertEqual(
-            [call.args for call in conn.deleteObjects.call_args_list],
-            [("OriginalFile", [11, 12]), ("OriginalFile", [13, 14]),
-             ("OriginalFile", [15])])
-        for call in conn.deleteObjects.call_args_list:
-            self.assertTrue(call.kwargs["wait"])
+        self.assertEqual(self.deleted_batches(conn),
+                         [[11, 12], [13, 14], [15]])
+        for call in conn.c.submit.call_args_list:
+            self.assertGreater(call.kwargs["loops"] * call.kwargs["ms"],
+                               60 * MILLISECONDS)
+            self.assertIs(call.kwargs["ctx"], conn.SERVICE_OPTS)
         paging = [params.paging for hql, params in self.queries(conn)
                   if "group by" not in hql]
         self.assertEqual(paging, [(0, BATCH_SIZE)] * 4)
@@ -187,6 +211,21 @@ class CleanupParseOutputTest(unittest.TestCase):
                     self.queries(conn) if "group by" not in hql]
         self.assertEqual(last_ids, [0, 12, 13])
 
+    def test_a_failed_delete_stops_the_run_and_reports_progress(self):
+        """An error or timeout of a batch ends the run with a failure code,
+        after the batches that did finish."""
+        conn = make_connection(batches=[[11, 12], [13, 14], [15]])
+        conn.c.submit.side_effect = [None, RuntimeError("timed out")]
+
+        with self.assertLogs("cleanup_parse_output", "ERROR") as logs:
+            code = self.run_main(conn, "--delete", "--batch-size",
+                                 str(BATCH_SIZE))
+
+        self.assertEqual(code, 1)
+        self.assertEqual(self.deleted_batches(conn), [[11, 12], [13, 14]])
+        self.assertIn("Delete failed after 2 files were deleted",
+                      logs.records[0].getMessage())
+
     def test_non_admin_is_refused(self):
         """A non-admin neither queries nor deletes."""
         conn = make_connection(is_admin=False)
@@ -194,7 +233,7 @@ class CleanupParseOutputTest(unittest.TestCase):
         self.assertEqual(self.run_main(conn, "--delete"), 2)
 
         conn.getQueryService.return_value.projection.assert_not_called()
-        conn.deleteObjects.assert_not_called()
+        conn.c.submit.assert_not_called()
 
     def test_the_query_has_every_exclusion(self):
         """Only unreferenced stdout and stderr of a process dir qualify."""
