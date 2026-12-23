@@ -164,6 +164,16 @@ your administrator, since those identifiers connect the interface entry to the
 BIOMERO database and service logs. Administrators can review
 :doc:`../sysadmin/detached-workflows`.
 
+My workflow failed with "The cluster refused the job"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The cluster did not accept the job, usually because the workflow asks for more
+than the cluster offers, such as a GPU on a CPU-only cluster. **Analyze >
+Status** shows the run as failed with this reason; running it again with the
+same settings will not help. Send the Workflow ID to your administrator, who
+can check the resource settings of the workflow and the details in the
+script log.
+
 Where are my workflow results?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
