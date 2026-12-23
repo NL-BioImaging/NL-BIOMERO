@@ -91,6 +91,10 @@ services:
 
    docker compose up -d --force-recreate biomeroworker omeroweb
 
+A processor that fails to register after a worker restart is enabled and
+started again by the worker node after ``OMERO_WORKER_RESTART_DELAY_SECONDS``
+(default 10); see :doc:`../developer/containers/biomeroworker`.
+
 Session and timeout settings
 ----------------------------
 
