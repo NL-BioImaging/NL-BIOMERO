@@ -11,6 +11,7 @@ if ! [[ "$RESTART_DELAY" =~ ^[1-9][0-9]*$ ]]; then
     echo "OMERO_WORKER_RESTART_DELAY_SECONDS must be a positive integer (seconds), got: '$RESTART_DELAY'" >&2
     exit 1
 fi
+echo "Restart delay for failed servers: $RESTART_DELAY s"
 
 # Get master IP
 MASTER_ADDR=$(getent hosts $CONFIG_omero_master_host | cut -d\  -f1)

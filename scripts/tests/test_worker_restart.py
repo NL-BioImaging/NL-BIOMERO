@@ -79,8 +79,12 @@ def docker_available():
 
 @unittest.skipUnless(os.environ.get("RUN_CONTAINER_TESTS") == "1",
                      "set RUN_CONTAINER_TESTS=1 to run the container tests")
-@unittest.skipUnless(docker_available(), "needs Docker and the omero-server image")
 class WorkerRestartTests(unittest.TestCase):
+    def setUp(self):
+        # Opted in: a missing Docker or base image is a failure, not a skip.
+        self.assertTrue(docker_available(),
+                        f"RUN_CONTAINER_TESTS=1 but Docker or {IMAGE} is missing")
+
     def run_script(self, script_dir, cfg_template, env=None, observe=OBSERVE_SECONDS,
                    script=None):
         """Run the container; return (returncode, output, work directory)."""
