@@ -96,6 +96,14 @@ worker's Python environment. It adds:
   also forwarded to ``omeroweb``, so OMERO.biomero shows the right session
   guidance. Settings: :doc:`../../sysadmin/detached-workflows`; launcher,
   claims and recovery: :doc:`../detached-workflow-supervisor`.
+* **No upload of a successful parse's output:** OMERO's ``ParamsCache`` parses
+  a script and then deletes the ``ParseJob``, which removes its links but not
+  the ``stdout`` and ``stderr`` files that upstream ``ProcessI.upload_output()``
+  attached to it. ``upload_output()`` therefore skips both when the process is
+  a parse and it set the ``omero.scripts.parse`` output (the test
+  ``ProcessorI.parseJob`` uses). A failed parse still uploads them, because
+  OMERO reads them to build its "Can't find params" message. Files left by
+  earlier versions: :doc:`../../sysadmin/cleanup-parse-output`.
 
 .. warning::
    This file overrides OMERO's own processor. When the OMERO base image is

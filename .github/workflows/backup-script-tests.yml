@@ -3,7 +3,8 @@ name: Test backup script
 on:
   pull_request:
     branches: [master]
-    paths: ["scripts/backup.sh", "scripts/backup.conf.example", "scripts/tests/**",
+    paths: ["scripts/backup.sh", "scripts/backup.conf.example",
+            "scripts/cleanup_parse_output.py", "scripts/tests/**",
             ".github/workflows/backup-script-tests.yml"]
   workflow_dispatch:
 
