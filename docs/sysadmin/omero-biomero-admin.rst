@@ -192,6 +192,10 @@ The Run tab shows whether the Slurm cluster can be used. Its status is one of:
   neither unreachable nor authentication, or no answer after about 90 seconds).
   Use the refresh button to try again. Unknown never blocks a start.
 
+A workflow card that shows **Description unavailable** could not load its
+descriptor (for example because its repository URL is wrong); the card cannot be
+opened and its tooltip gives the reason, while the other workflows work as usual.
+
 The check is shared. One stored result serves every user, so ten people opening
 the Run tab see the same answer and the cluster is checked by one check at a
 time, normally once per interval. Opening the page never waits for the cluster:
