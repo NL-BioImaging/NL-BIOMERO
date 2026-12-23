@@ -244,8 +244,13 @@ services:
       - "${BIOMERO_WEB_HOST_PORT:-4080}:4080"
     networks:
       - omero
+    environment:
+      # Resolve omeroweb at request time (the conf is an nginx image template).
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+      NGINX_ENVSUBST_FILTER: NGINX_LOCAL_RESOLVERS
     volumes:
-      - "./nginx/zarrviewer.conf:/etc/nginx/nginx.conf:ro"
+      - "./nginx/zarrviewer.conf:/etc/nginx/templates/nginx.conf.template:ro"
       - "${INPLACE_STORAGE_HOST_PATH}:/data:ro"
     depends_on:
       - omeroweb

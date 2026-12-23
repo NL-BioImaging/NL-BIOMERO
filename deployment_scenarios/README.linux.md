@@ -128,8 +128,12 @@ nginx:
     - "4443:4443"  # OMERO HTTPS
     - "3000:3000"  # Metabase HTTP
     - "3443:3443"  # Metabase HTTPS
+  environment:
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+    NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+    NGINX_ENVSUBST_FILTER: NGINX_LOCAL_RESOLVERS
   volumes:
-    - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    - ./nginx/nginx.conf:/etc/nginx/templates/nginx.conf.template:ro
     - /etc/letsencrypt/:/etc/letsencrypt:ro
 ```
 

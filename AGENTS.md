@@ -38,6 +38,8 @@ the project's Docker Hub images. Not a site's production deployment.
 - Stack: `docker compose up -d --build`; see the runbook before rebuilding.
 - Backup script: `shellcheck scripts/backup.sh` and
   `python -m unittest discover -s scripts/tests` (Linux; no stack needed).
+- Nginx proxy confs: `python -m unittest scripts.tests.test_nginx_resolver`
+  (needs a container engine; throwaway network, no stack).
 - CI: `.github/workflows/` builds the docs and the Docker images.
 
 ## Related repositories
