@@ -224,9 +224,11 @@ being up (while it is down, a 502 is expected).
    mount to ``/etc/nginx/templates/nginx.conf.template`` and add the three
    environment variables above. With the new file mounted the old way, nginx
    stops at start with ``host not found in resolver
-   "${NGINX_LOCAL_RESOLVERS}"``. Sites with their own Nginx file are not affected; to get the same
-   behaviour, add a ``resolver`` for the container engine and use a variable in
-   ``proxy_pass`` as in the supplied files.
+   "${NGINX_LOCAL_RESOLVERS}"``. The variables need a current ``nginx`` image
+   (the supplied files use ``nginx:alpine``). Sites with their own Nginx file
+   are not affected; to get the same behaviour, add a ``resolver`` for the
+   container engine and use a variable in ``proxy_pass`` as in the supplied
+   files.
 
 Apply and verify
 ----------------

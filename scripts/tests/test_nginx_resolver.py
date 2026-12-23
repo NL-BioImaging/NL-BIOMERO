@@ -163,13 +163,18 @@ class ProxyFollowsRecreatedUpstream:
         self.assertEqual(self.get(ports["omeroweb"], "/_biomero_zarr_internal/x")[0], 404)
 
 
-@unittest.skipUnless(engine_usable(), "no usable container engine")
+# In CI a missing engine or openssl must fail the run, not skip it silently.
+IN_CI = bool(os.environ.get("GITHUB_ACTIONS"))
+
+
+@unittest.skipUnless(IN_CI or engine_usable(), "no usable container engine")
 class ZarrViewerProxy(ProxyFollowsRecreatedUpstream, unittest.TestCase):
     CONF = Path(os.environ.get("NGINX_CONF_UNDER_TEST", ROOT / "nginx" / "zarrviewer.conf"))
     ROUTES = {"omeroweb": (4080, 4080)}
 
 
-@unittest.skipUnless(engine_usable() and shutil.which("openssl"), "needs a container engine and openssl")
+@unittest.skipUnless(IN_CI or (engine_usable() and shutil.which("openssl")),
+                     "needs a container engine and openssl")
 class HttpsExampleProxy(ProxyFollowsRecreatedUpstream, unittest.TestCase):
     CONF = Path(os.environ.get("NGINX_HTTPS_CONF_UNDER_TEST", ROOT / "nginx" / "nginx.conf"))
     MOUNT_CERTS = True
