@@ -1,13 +1,39 @@
+# Fallback source for the reader jars, used only when Maven cannot resolve them
+# (see the zarr-deps stage). This is the last published image whose lib/server
+# holds the omero-zarr-pixel-buffer 0.7.2 jars; the digest keeps it immutable.
+FROM cellularimagingcf/omeroserver:1.9.0-beta.8@sha256:65a17750b7e247b0c09713c63e335db4d45d3b749aa4a954fa26d910d616761c AS zarr-fallback
+
 # Resolve the published reader and its runtime dependencies together.
 FROM maven:3.9-eclipse-temurin-11 AS zarr-deps
 ARG OMERO_ZARR_PIXEL_BUFFER_VERSION
 RUN test -n "$OMERO_ZARR_PIXEL_BUFFER_VERSION" || (echo "OMERO_ZARR_PIXEL_BUFFER_VERSION build arg is required" >&2; exit 1)
 COPY server/zarr-pixel-buffer/pom.xml /build/pom.xml
-RUN mvn -B -q -f /build/pom.xml dependency:copy-dependencies \
-        -Domero.zarr.pixel.buffer.version=$OMERO_ZARR_PIXEL_BUFFER_VERSION \
-        -DincludeScope=runtime \
-        -Dmdep.stripVersion=true \
-        -DoutputDirectory=/deps
+COPY server/zarr-pixel-buffer/fallback-0.7.2.sha256 /build/fallback-0.7.2.sha256
+# Maven is the normal path. If it fails (for example artifacts.glencoesoftware.com,
+# the only host serving 0.7.2, is down), copy the jars listed in
+# fallback-0.7.2.sha256 from the zarr-fallback stage instead, after a loud warning.
+# The fallback only applies to 0.7.2 and every copied jar is checked against the list.
+RUN --mount=type=bind,from=zarr-fallback,source=/opt/omero/server/OMERO.server-5.6.18-ice36/lib/server,target=/fallback \
+    set -eu; \
+    if ! mvn -B -q -f /build/pom.xml dependency:copy-dependencies \
+            -Domero.zarr.pixel.buffer.version=$OMERO_ZARR_PIXEL_BUFFER_VERSION \
+            -DincludeScope=runtime \
+            -Dmdep.stripVersion=true \
+            -DoutputDirectory=/deps > /tmp/mvn.log 2>&1; then \
+        echo "WARNING: Maven could not resolve omero-zarr-pixel-buffer $OMERO_ZARR_PIXEL_BUFFER_VERSION; Maven output follows." >&2; \
+        cat /tmp/mvn.log >&2; \
+        if [ "$OMERO_ZARR_PIXEL_BUFFER_VERSION" != "0.7.2" ]; then \
+            echo "ERROR: the fallback only has omero-zarr-pixel-buffer 0.7.2, not $OMERO_ZARR_PIXEL_BUFFER_VERSION." >&2; \
+            exit 1; \
+        fi; \
+        echo "WARNING: using the fallback jars from cellularimagingcf/omeroserver:1.9.0-beta.8; checking their checksums." >&2; \
+        rm -rf /deps; mkdir -p /deps; \
+        awk '{print $2}' /build/fallback-0.7.2.sha256 | while read -r jar; do cp "/fallback/$jar" /deps/; done; \
+        (cd /deps && sha256sum -c /build/fallback-0.7.2.sha256); \
+    fi; \
+    if [ "$OMERO_ZARR_PIXEL_BUFFER_VERSION" = "0.7.2" ]; then \
+        echo "610022287308a20b5145c1b9cc5f4a4fe0fe0b7ce45a77013ed954aff793e312  /deps/omero-zarr-pixel-buffer.jar" | sha256sum -c -; \
+    fi
 
 FROM openmicroscopy/omero-server:5.6.18-1
 

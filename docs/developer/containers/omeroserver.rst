@@ -88,6 +88,19 @@ Configuration Changes
      CONFIG_omero_db_host: "${POSTGRES_HOST}"
      CONFIG_omero_db_name: "${POSTGRES_DB}"
 
+Zarr reader jars and the Glencoe repository
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``zarr-deps`` build stage resolves ``omero-zarr-pixel-buffer`` and its runtime
+dependencies with Maven (``server/zarr-pixel-buffer/pom.xml``). Version 0.7.2 is only
+published on the Glencoe Software repository. If Maven fails (for example because that host
+is down), the build prints a warning with Maven's output and copies the jars listed in
+``server/zarr-pixel-buffer/fallback-0.7.2.sha256`` from the pinned
+``cellularimagingcf/omeroserver:1.9.0-beta.8`` image, verifying each checksum. The fallback
+only works for 0.7.2; when you bump ``OMERO_ZARR_PIXEL_BUFFER_VERSION``, a Maven failure fails
+the build, and you should update or remove the fallback (checksum list, image digest and the
+version checks in ``server/Dockerfile``).
+
 Adding New Scripts
 ~~~~~~~~~~~~~~~~~~
 

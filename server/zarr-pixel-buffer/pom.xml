@@ -19,16 +19,20 @@
 
   <repositories>
     <repository>
+      <id>central</id>
+      <url>https://repo.maven.apache.org/maven2</url>
+    </repository>
+    <repository>
+      <id>unidata</id>
+      <url>https://artifacts.unidata.ucar.edu/repository/unidata-all</url>
+    </repository>
+    <repository>
       <id>glencoe</id>
       <url>https://artifacts.glencoesoftware.com/artifactory/gs-omero-snapshots-local</url>
     </repository>
     <repository>
       <id>ome</id>
       <url>https://artifacts.openmicroscopy.org/artifactory/maven-public</url>
-    </repository>
-    <repository>
-      <id>unidata</id>
-      <url>https://artifacts.unidata.ucar.edu/repository/unidata-all</url>
     </repository>
   </repositories>
 
