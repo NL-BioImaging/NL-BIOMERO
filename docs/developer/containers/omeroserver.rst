@@ -108,6 +108,20 @@ To add additional OMERO scripts:
    RUN curl -o /opt/omero/server/OMERO.server/lib/scripts/path/script.py \
        https://raw.githubusercontent.com/your-org/repo/main/script.py
 
+Script IDs and Upgrades
+~~~~~~~~~~~~~~~~~~~~~~~
+
+OMERO.server registers the scripts under ``lib/scripts`` itself; the image
+clones biomero-scripts at ``BIOMERO_SCRIPTS_VERSION`` when it is built. When the
+content of a script file changes, OMERO gives it a new id and keeps the old row
+(with its repository unset), because past jobs link to it. So every
+biomero-scripts upgrade adds new script ids, and the old rows stay in the
+database.
+
+Never store or hard-code a script id. Find scripts by name through
+``getScripts()``, which returns only the current row. Recreating the container
+from the same image keeps the ids.
+
 Testing Changes
 ~~~~~~~~~~~~~~~
 
