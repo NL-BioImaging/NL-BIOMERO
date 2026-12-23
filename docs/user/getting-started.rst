@@ -10,7 +10,8 @@ Before You Start
 Open OMERO.web at the address provided by your system administrator and select
 the **BIOMERO** panel from the top navigation bar. The active OMERO group matters:
 it controls which remote-storage folder you can browse and where imported or
-analyzed data is placed.
+analyzed data is placed. Import and Analyze work in the groups you are a member
+of, and **Previous runs** shows the runs of the group you selected.
 
 .. important::
    Follow the confirmation shown after submitting an analysis. If it says the
