@@ -13,6 +13,8 @@ COPY server/zarr-pixel-buffer/fallback-0.7.2.sha256 /build/fallback-0.7.2.sha256
 # the only host serving 0.7.2, is down), copy the jars listed in
 # fallback-0.7.2.sha256 from the zarr-fallback stage instead, after a loud warning.
 # The fallback only applies to 0.7.2 and every copied jar is checked against the list.
+# Any Maven failure triggers it (not only network errors); the log is printed first.
+# /deps/SOURCE records which path was used (see the final stage).
 RUN --mount=type=bind,from=zarr-fallback,source=/opt/omero/server/OMERO.server-5.6.18-ice36/lib/server,target=/fallback \
     set -eu; \
     if ! mvn -B -q -f /build/pom.xml dependency:copy-dependencies \
@@ -30,6 +32,9 @@ RUN --mount=type=bind,from=zarr-fallback,source=/opt/omero/server/OMERO.server-5
         rm -rf /deps; mkdir -p /deps; \
         awk '{print $2}' /build/fallback-0.7.2.sha256 | while read -r jar; do cp "/fallback/$jar" /deps/; done; \
         (cd /deps && sha256sum -c /build/fallback-0.7.2.sha256); \
+        echo "fallback: cellularimagingcf/omeroserver:1.9.0-beta.8" > /deps/SOURCE; \
+    else \
+        echo "maven" > /deps/SOURCE; \
     fi; \
     if [ "$OMERO_ZARR_PIXEL_BUFFER_VERSION" = "0.7.2" ]; then \
         echo "610022287308a20b5145c1b9cc5f4a4fe0fe0b7ce45a77013ed954aff793e312  /deps/omero-zarr-pixel-buffer.jar" | sha256sum -c -; \
@@ -113,4 +118,5 @@ RUN set -eu; \
             cp "$jar" "$OMERO_DIST/lib/server/"; \
         fi; \
     done && \
+    cp /tmp/zarr-deps/SOURCE /opt/omero/server/zarr-deps-source && \
     rm -rf /tmp/zarr-deps

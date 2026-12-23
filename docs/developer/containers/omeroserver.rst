@@ -96,10 +96,13 @@ dependencies with Maven (``server/zarr-pixel-buffer/pom.xml``). Version 0.7.2 is
 published on the Glencoe Software repository. If Maven fails (for example because that host
 is down), the build prints a warning with Maven's output and copies the jars listed in
 ``server/zarr-pixel-buffer/fallback-0.7.2.sha256`` from the pinned
-``cellularimagingcf/omeroserver:1.9.0-beta.8`` image, verifying each checksum. The fallback
-only works for 0.7.2; when you bump ``OMERO_ZARR_PIXEL_BUFFER_VERSION``, a Maven failure fails
+``cellularimagingcf/omeroserver:1.9.0-beta.8`` image, verifying each checksum. Any Maven failure triggers it, not only a network error. The
+build output is hidden when the step succeeds unless you use ``--progress=plain``, so check
+``/opt/omero/server/zarr-deps-source`` in the image: it says ``maven`` or names the fallback image.
+For 0.7.2 the reader jar is checked against its known sha256 on both paths. The fallbackonly works for 0.7.2; when you bump ``OMERO_ZARR_PIXEL_BUFFER_VERSION``, a Maven failure fails
 the build, and you should update or remove the fallback (checksum list, image digest and the
-version checks in ``server/Dockerfile``).
+version checks in ``server/Dockerfile``). Regenerate the list with ``sha256sum`` over the jars the
+replacement image adds to ``lib/server``.
 
 Adding New Scripts
 ~~~~~~~~~~~~~~~~~~
