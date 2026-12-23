@@ -1,0 +1,27 @@
+name: Test nginx proxies follow a recreated upstream
+
+on:
+  pull_request:
+    branches: [master]
+    paths: ["nginx/**", "docker-compose.yml", "docker-compose-dev.yml",
+            "deployment_scenarios/docker-compose-for-ubuntu-with-SSL.yml",
+            "scripts/tests/test_nginx_resolver.py",
+            ".github/workflows/nginx-resolver-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Docker and openssl are preinstalled on the GitHub Ubuntu runners.
+      - name: Run container tests
+        run: python -m unittest scripts.tests.test_nginx_resolver -v
