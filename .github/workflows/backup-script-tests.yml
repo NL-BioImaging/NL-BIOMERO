@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [master]
     paths: ["scripts/backup.sh", "scripts/backup.conf.example", "scripts/tests/**",
+            "docker-compose*.yml", "deployment_scenarios/**", "docs/developer/**",
             ".github/workflows/backup-script-tests.yml"]
   workflow_dispatch:
 

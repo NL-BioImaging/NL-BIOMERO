@@ -25,7 +25,7 @@ def descriptors():
         for match in KEY.finditer(text):
             rest = text[match.end():].lstrip(" >-\"'")
             nodes = re.split(r"[\s\"']", rest.split("\n\n")[0])
-            yield name, [n for n in nodes if re.match(r"[\w-]+:\w", n)]
+            yield name, [n for n in nodes if re.match(r"[A-Za-z][\w-]*:\w", n)]
 
 
 class NodeDescriptorTest(unittest.TestCase):
