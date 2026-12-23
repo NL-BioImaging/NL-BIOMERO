@@ -8,6 +8,11 @@ Use **Import → Admin** to manage browser uploads and group folders, and
 follows the plugin's settings sections and explains what to change, when it
 takes effect, and which deployment features it requires.
 
+Administrators can switch to any group, but Import and Analyze only work in
+groups they are a member of. To analyze in a group, add yourself to that group;
+for oversight of other groups, use **Analyze → Status** with all users and all
+groups.
+
 Accessing Admin Interfaces
 ---------------------------
 
@@ -73,11 +78,6 @@ saves immediately. The picker shows directories and filters out names
 containing a dot, including hidden directories and stores such as ``.zarr``.
 Folder mappings do not change filesystem permissions; the relevant services
 still need access to the underlying storage.
-
-Administrators can switch to any group, but Import and Analyze only work in
-groups they are a member of. To analyze in a group, add yourself to that group;
-for oversight of other groups, use **Analyze → Status** with all users and all
-groups.
 
 Configuration File Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
