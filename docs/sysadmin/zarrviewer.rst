@@ -187,11 +187,54 @@ can continue running during the web recreation; web users may need to sign in
 again. See the `upstream metadata configuration
 <https://nl-bioimaging.github.io/BIOMERO.ZarrViewer/configuration/#metadata-document-size>`_.
 
+Following a recreated OMERO.web
+-------------------------------
+
+Nginx resolves a fixed host name in ``proxy_pass`` once, when it loads its
+configuration. After ``omeroweb`` is recreated (new image, changed environment,
+``--force-recreate``) it gets a new address, and a proxy that resolved the old
+one answers 502 until it is reloaded.
+
+The supplied ``nginx/zarrviewer.conf`` and ``nginx/nginx.conf`` avoid this: the
+upstream is a variable, and a ``resolver`` re-resolves it at most every 10
+seconds. The compose files mount the file as a template of the ``nginx`` image
+and let the image fill in the resolver of the container engine, so it works
+with Docker and Podman alike:
+
+.. code-block:: yaml
+
+   services:
+     zarrviewer-nginx:
+       image: nginx:alpine
+       environment:
+         NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+         NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+         NGINX_ENVSUBST_FILTER: NGINX_LOCAL_RESOLVERS
+       volumes:
+         - "./nginx/zarrviewer.conf:/etc/nginx/templates/nginx.conf.template:ro"
+
+The filter limits the substitution to ``NGINX_LOCAL_RESOLVERS``, so nginx
+variables such as ``$http_host`` stay untouched. Recreating OMERO.web needs no
+Nginx restart or reload; the viewer answers again within seconds of OMERO.web
+being up (while it is down, a 502 is expected).
+
+.. note::
+   **Upgrading.** A site that mounts NL-BIOMERO's ``nginx/zarrviewer.conf`` or
+   ``nginx/nginx.conf`` from its **own** compose file or unit must change the
+   mount to ``/etc/nginx/templates/nginx.conf.template`` and add the three
+   environment variables above. With the new file mounted the old way, nginx
+   stops at start with ``host not found in resolver
+   "${NGINX_LOCAL_RESOLVERS}"``. Sites with their own Nginx file are not affected; to get the same
+   behaviour, add a ``resolver`` for the container engine and use a variable in
+   ``proxy_pass`` as in the supplied files.
+
 Apply and verify
 ----------------
 
 Recreate OMERO.web after changing its environment or startup configuration,
-then validate and reload Nginx. With the supplied HTTPS Compose scenario:
+then validate Nginx. The supplied configurations follow the recreated OMERO.web
+by themselves (see above); a custom Nginx file with a fixed ``proxy_pass`` host
+needs a reload. With the supplied HTTPS Compose scenario:
 
 .. code-block:: bash
 
