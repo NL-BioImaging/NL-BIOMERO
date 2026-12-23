@@ -63,8 +63,8 @@ services:
       CONFIG_omero_scripts_timeout: ${OMERO_SCRIPTS_TIMEOUT}
       CONFIG_omero_logging_level: ${OMERO_LOGGING_LEVEL}
       CONFIG_omero_server_nodedescriptors: >-
-        master:Blitz-0
-        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+        master:Blitz-0,Storm
+        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
         biomeroworker:Processor-0
       CONFIG_omero_master_host: omeroserver
       CONFIG_omero_sessions_timeout: ${OMERO_SESSIONS_TIMEOUT}
