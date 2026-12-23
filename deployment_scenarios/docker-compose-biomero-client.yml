@@ -10,6 +10,7 @@ services:
       CONFIG_omero_master_host: "${EXTERNAL_OMERO_HOST}"
       CONFIG_omero_master_port: ${EXTERNAL_OMERO_PORT}
       OMERO_WORKER_NAME: biomeroworker-external
+      OMERO_WORKER_RESTART_DELAY_SECONDS: ${OMERO_WORKER_RESTART_DELAY_SECONDS:-10}
       BIOMERO_SLURM_CONFIG_FILE: /opt/omero/server/slurm-config.ini
       CONFIG_omero_logging_level: ${OMERO_LOGGING_LEVEL}
       CONFIG_omero_sessions_timeout: ${OMERO_SESSIONS_TIMEOUT}
