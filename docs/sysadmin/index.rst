@@ -19,6 +19,7 @@ features; existing deployments should follow each feature's enablement guide.
 * :doc:`metabase-admin` — workflow and importer dashboards
 * :doc:`ui-customization` — adapt the interface
 * :doc:`backup-restore` — data protection and recovery
+* :doc:`cleanup-parse-output` — remove leftover script parse files (optional)
 * :doc:`metadata-refresh` — explicitly requested annotation maintenance
 
 .. admonition:: Found a ``.biomero*`` file?

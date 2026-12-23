@@ -467,16 +467,39 @@ class ProcessI(omero.grid.Process, omero.util.SimpleServant):
         finally:
             handle.close()
 
+    def parse_succeeded(self, client):
+        """
+        Whether this parse process stored its parameters as the session
+        output "omero.scripts.parse", the test ProcessorI.parseJob uses.
+        Any failure to read the output counts as not succeeded, so the
+        output is kept as before.
+        """
+        try:
+            return client.getOutput("omero.scripts.parse") is not None
+        except Exception:
+            self.logger.warning(
+                "Cannot read omero.scripts.parse for pid=%s (%s)",
+                self.pid, self.uuid, exc_info=True)
+            return False
+
     def upload_output(self, client):
         """
-        If this is not a params calculation (i.e. parms != null) and the
-        stdout or stderr are non-null, they they will be uploaded and
-        attached to the job.
+        Uploads stdout and stderr and attaches them to the job.
+
+        Differs from upstream OMERO: a successful parse (params is None and
+        the parse output is set) uploads nothing. ParamsCache deletes the
+        ParseJob and its links, which would leave both files behind as
+        unlinked OriginalFiles. The output of a failed parse is kept, as
+        InteractiveProcessorI.params() reads it for its error message.
         """
         if not client:
             self.logger.error(
                 "No client: Cannot upload output for pid=%s (%s)",
                 self.pid, self.uuid)
+            return
+
+        if self.params is None and self.parse_succeeded(client):
+            self.status("Parse succeeded: not uploading stdout and stderr")
             return
 
         if self.params:

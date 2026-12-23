@@ -25,6 +25,7 @@
    sysadmin/metabase-admin
    sysadmin/ui-customization
    sysadmin/backup-restore
+   sysadmin/cleanup-parse-output
    sysadmin/metadata-refresh
 
 .. toctree::
