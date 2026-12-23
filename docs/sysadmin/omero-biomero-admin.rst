@@ -539,7 +539,10 @@ Adding New Workflows
    
    - **Model Name**: Unique lowercase workflow identifier; also used as its
      container folder under Slurm Images Path
-   - **GitHub Repository**: Versioned URL to workflow code
+   - **GitHub Repository**: Versioned URL to workflow code. BIOMERO caches
+     its descriptor for 7 days for a version tag or commit and for 5 minutes
+     for a branch (`how descriptors are cached
+     <https://nl-bioimaging.github.io/biomero/slurm-configuration.html>`_).
    - **Slurm Job Script**: Job script path (usually auto-generated)
    - **Additional Slurm Parameters**: Custom SBATCH options for this workflow
    - **GPU Workflow**: Enables the shared GPU defaults for this workflow.
