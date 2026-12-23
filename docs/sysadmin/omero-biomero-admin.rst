@@ -214,6 +214,10 @@ Settings Interface Usage
 **Saving**
    Click **Save Settings** to write changes to disk. Resolve any validation
    errors first; their counts appear beside collapsed section titles.
+   A save changes only the settings you edited: other lines, comments, order
+   and formatting stay as they were, and a save without changes leaves the
+   files untouched. The ``omeroweb`` log records one line per save with who
+   saved and which options changed, without their values.
 
 **Undo**
    Use "Undo All Changes" to reset current modifications
