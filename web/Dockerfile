@@ -22,10 +22,6 @@ RUN mkdir -p /L-Drive && \
 # Add volume mount point for L-Drive
 VOLUME ["/L-Drive"]
 
-### Pretty Login ###
-COPY web/local_omeroweb_edits/pretty_login/login.html /script/
-### ###
-
 # OMERO applications (versioned)
 RUN /opt/omero/web/venv3/bin/pip install \
         'django-cors-headers==3.7.0' \
