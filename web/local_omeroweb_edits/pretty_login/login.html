@@ -56,41 +56,6 @@
     </div>
 </div>
 
-<script>
-    /*
-    TLDR: do not remove the 'Image Array Placeholder'
-    This placeholder is used by the get_images_for_login_page.py script to insert an array of image paths.
-    The script scans a specified directory for image files, generates a JavaScript array of paths to these images,
-    and replaces this placeholder with that array.
-
-    The array is used by the JavaScript code below to dynamically change the source of the image with the id 'dynamic-image'.
-    The image source is changed every 5 seconds to the next image path in the array, creating a slideshow effect.
-
-    To use the script, run it with the image directory and the path to this HTML file as command line arguments.
-    For example: python get_images_for_login_page.py /path/to/images /path/to/this/file.html
-    */
-
-    // Image Array Placeholder
-
-    var currentImageIndex = 0;
-
-    function changeImage() {
-        // Change the image source
-        document.getElementById('dynamic-image').src = images[currentImageIndex];
-
-        // Update the index to point to the next image
-        currentImageIndex = (currentImageIndex + 1) % images.length;
-    }
-
-    // Change image every 5 seconds
-    setInterval(changeImage, 5000);
-
-    // Initialize with the first image
-    if(images.length > 0) {
-        changeImage();
-    }
-</script>
-
 <!-- Add the banner here -->
 <div class="banner-container">
     <img src="{% static 'webclient/image/login_page_images/nl-bioimaging-banner.png' %}" alt="NL-BioImaging Logo" class="banner-image">
