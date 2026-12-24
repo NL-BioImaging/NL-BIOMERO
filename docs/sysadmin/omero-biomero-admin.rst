@@ -8,6 +8,11 @@ Use **Import → Admin** to manage browser uploads and group folders, and
 follows the plugin's settings sections and explains what to change, when it
 takes effect, and which deployment features it requires.
 
+Administrators can switch to any group, but Import and Analyze only work in
+groups they are a member of. To analyze in a group, add yourself to that group;
+for oversight of other groups, use **Analyze → Status** with all users and all
+groups.
+
 Accessing Admin Interfaces
 ---------------------------
 
@@ -40,7 +45,9 @@ These controls save automatically to the ``UPLOADER`` section of
        still needs the uploader's storage and reverse-proxy configuration.
    * - **Upload to group folder**
      - Assembles uploads under ``uploads/<username>`` in the active group's
-       mapped folder. Without a mapping, the default uploader destination is used.
+       mapped folder. A group without a mapping cannot upload; its users see a
+       warning instead of the upload area. The default uploader destination is
+       used only while this is off.
    * - **Uploader Chunk Size (MB)**
      - Size of each resumable upload chunk, default 100 MB and minimum 1 MB.
        Keep it within the reverse proxy's request-body limit. This is a transfer
@@ -73,6 +80,51 @@ saves immediately. The picker shows directories and filters out names
 containing a dot, including hidden directories and stores such as ``.zarr``.
 Folder mappings do not change filesystem permissions; the relevant services
 still need access to the underlying storage.
+
+Regular members can browse and import only from the folder mapped to their
+group; administrators can use the whole mount. A link inside an import folder
+that points outside the allowed folder is refused. The importer applies its own
+list of allowed import folders as well; see
+:ref:`importer-allowed-folders`.
+
+.. _linked-storage:
+
+Storage joined with links
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some sites join several storages into the one import mount with symbolic
+links, for example a group folder ``/data/groupA`` that links to
+``/mnt/storage1/groupA``, or a link inside a group folder that points to other
+storage. Links pointing outside the allowed folders are refused unless their
+target lies in a folder listed in the ``ALLOWED_IMPORT_ROOTS`` environment
+variable. This applies to members and administrators alike, including a group
+folder that is itself a link. Links to folders outside the allowed folders are
+not shown in the folder browser, and a refused group folder shows a message
+instead of its contents.
+
+- Set ``ALLOWED_IMPORT_ROOTS`` in the host ``.env`` to the link targets: absolute
+  folders separated by ``:``, for example
+  ``ALLOWED_IMPORT_ROOTS=/mnt/storage1:/mnt/storage2``. The compose files pass
+  it to ``omeroweb`` and ``biomero-importer``. It is an environment setting
+  only; it is not part of ``biomero-config.json`` or the admin screens.
+  Restart the services after changing ``ALLOWED_IMPORT_ROOTS``.
+- Mount every listed folder at the same path in ``omeroweb``,
+  ``biomero-importer`` and ``omeroserver``, and in ``biomeroworker`` when
+  workflow results are imported from it.
+- A listed folder is reachable only through a link inside a user's allowed
+  folder, never by its own path: members still see only their group folder.
+- Relative entries, ``/``, and the import mount or a folder containing it are
+  ignored with a warning in the logs. A folder inside the import mount is
+  accepted with a warning. Empty or unset keeps links confined to the allowed
+  folders.
+- Uploads are never written through these links. If a group folder, or its
+  ``uploads`` folder, is a link to storage outside the import mount, uploads
+  for that group are refused with a message while group-folder uploads are on.
+  Use a real folder inside the import mount for uploads.
+
+.. warning::
+   Everything under a listed folder is importable by anyone who can create
+   links in an import folder. List the narrowest folder that needs it.
 
 Configuration File Management
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -162,6 +214,10 @@ Settings Interface Usage
 **Saving**
    Click **Save Settings** to write changes to disk. Resolve any validation
    errors first; their counts appear beside collapsed section titles.
+   A save changes only the settings you edited: other lines, comments, order
+   and formatting stay as they were, and a save without changes leaves the
+   files untouched. The ``omeroweb`` log records one line per save with who
+   saved and which options changed, without their values.
 
 **Undo**
    Use "Undo All Changes" to reset current modifications
@@ -174,6 +230,88 @@ Settings Interface Usage
    Click **Slurm Init** or **Slurm Check Setup** in the settings guidance to open
    the same script dialog as the right-hand script cards. Save changed settings
    first, then review the script parameters and run it from that dialog.
+
+.. _cluster-status-check:
+
+Cluster Status Check
+--------------------
+
+The Run tab shows whether the Slurm cluster can be used. Its status is one of:
+
+- **Checking** - no recent answer yet; the cards stay in their checking state
+  and the page asks again every few seconds.
+- **Online** - the cluster answered. The installed workflow versions come from
+  the same check.
+- **Offline** - the cluster could not be reached within the check timeout, or
+  authentication failed (the message says which). Workflows cannot be started.
+- **Unknown** - the check gave no usable answer (for example a failure that is
+  neither unreachable nor authentication, or no answer after about 90 seconds).
+  Use the refresh button to try again. Unknown never blocks a start.
+
+A workflow card that shows **Description unavailable** could not load its
+descriptor (for example because its repository URL is wrong); the card cannot be
+opened and its tooltip gives the reason, while the other workflows work as usual.
+
+The check is shared. One stored result serves every user, so ten people opening
+the Run tab see the same answer and the cluster is checked by one check at a
+time, normally once per interval. Opening the page never waits for the cluster:
+when the stored result is too old, the page starts one background check. It
+shows **Checking** when there is no stored result or the last one was offline;
+an older online result is still shown as **Online** until the new one is stored.
+
+The stored result is marked stale, so the next read starts a new check, when:
+
+- an admin saves the Slurm or workflow settings;
+- a start is refused because the cluster is unreachable;
+- a workflow run, single or batched, loses its connection to the cluster;
+- images are installed with **Slurm Init**.
+
+Several triggers within one running check collapse into that single check. A
+change BIOMERO cannot see, such as an HPC outage or a version installed by hand,
+shows up at the next interval. So do the versions installed by **Slurm Init**,
+which marks the check when it submits the images, not when they are done.
+
+The server enforces the same rule as the cards: while the latest check says the
+cluster is unreachable or authentication fails, starting a workflow is refused
+(HTTP 503) for every user, so no one starts a run that is bound to fail. The
+refused start also triggers a new check, so the recovery is noticed without
+anyone opening the Run tab. Without a stored check, with an unreadable tracking database or without the
+check script on the worker, starts are not blocked.
+
+Two Runtime settings in ``[SLURM]``, also on the Slurm Settings page:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 14 58
+
+   * - Setting (environment override)
+     - Default
+     - Meaning
+   * - ``cluster_check_timeout`` (``BIOMERO_CLUSTER_CHECK_TIMEOUT``)
+     - 10 s (1-300)
+     - How long a check waits for the cluster before it reports offline. It
+       does not retry and is independent of the SSH recovery window.
+   * - ``cluster_check_interval`` (``BIOMERO_CLUSTER_CHECK_INTERVAL``)
+     - 60 s (5-3600)
+     - How old the stored check may be before a new one is made.
+
+A nonempty environment variable takes precedence over the saved value; values
+outside the range are clamped with a warning in the log.
+
+The check runs as the script **SLURM Cluster Status**, started automatically by
+the page. Members may see it in the Scripts menu. It needs no input and is
+harmless to run by hand: the only effect is a fresh stored check. It leaves one
+job row per run and no output files.
+
+.. note::
+   **Upgrading to 1.9:** the table ``biomero_cluster_snapshot`` that holds the
+   stored check is created automatically and is a cache: it is safe to drop and
+   the next check recreates it. No action is needed. Before 1.9, every status
+   request left a stdout and a stderr file in OMERO; they are not removed
+   automatically (cleanup is tracked in
+   `OMERO.biomero#145 <https://github.com/NL-BioImaging/OMERO.biomero/issues/145>`_).
+   Without the new script on the worker (or when the tracking database cannot be
+   read), the Run tab falls back to the previous per-request check.
 
 Settings Categories
 -------------------
@@ -464,6 +602,14 @@ Jobs disabled, the batching control stays within 2–10 jobs. This caps the user
 batch selection, not total cluster concurrency. Set a limit appropriate for your
 cluster and OMERO capacity. These options apply after saving without Slurm Init.
 
+**Descriptor lookup timeout**: How long the web waits for a workflow descriptor
+from GitHub before it uses its cached copy (1–60 seconds; blank uses the
+default of 5). It looks up descriptors only for the repositories of configured
+workflows, plus, for administrators, a repository typed into this form before
+it is saved. Without a cached copy, a lookup that times out shows an error;
+raise the timeout if GitHub is slow from your network. Applies after saving
+without Slurm Init.
+
 Analytics Settings
 ~~~~~~~~~~~~~~~~~~
 
@@ -484,9 +630,9 @@ their individual switches are on. Missing events cannot be reconstructed later.
    * - **Enable Job Accounting**
      - Associates Slurm jobs with OMERO users for resource accounting.
    * - **Enable Job Progress**
-     - Builds job-progress views used by the Status dashboard.
+     - Builds job-progress views used by the Status page.
    * - **Enable Workflow Analytics**
-     - Builds workflow timing and performance views for the dashboard.
+     - Builds workflow timing and performance views for the Status page.
 
 These settings apply to new clients at runtime. Enabling a listener later can
 replay recorded events; it cannot recover events from periods without tracking.
@@ -495,7 +641,28 @@ replay recorded events; it cannot recover events from periods without tracking.
 **Slurm Init** rebuilds analytics views. Days Ago takes precedence when both
 are set; leaving both blank gives a full rebuild. A limited rebuild excludes
 older jobs from those views. It does not change the SACCT query window.
-See :doc:`metabase-admin` for dashboard access and deployment configuration.
+See :ref:`monitor-status-dashboards` for the dashboards these views feed.
+
+A rebuild (**Rebuild Analytics Views** in **Slurm Init**, on by default) drops
+these views and replays the recorded workflow events into them; the events
+themselves are kept. On a long history this takes a long time, and the script's
+result reports how long it took. Until it finishes, the dashboards and run
+history show only part of the history, filling from the oldest runs. Untick it
+when you only add workflows; Init then keeps the views as they are, and they
+catch up at the next workflow event.
+
+Run a rebuild when no workflows run, in a quiet window. If any workflow is
+unfinished, **Slurm Init** still pulls images, updates scripts and validates,
+but skips the rebuild and lists the unfinished workflows in its result. Tick
+**Rebuild Views Even With Unfinished Workflows** to rebuild anyway; those
+workflows then pause at their next status update until the views have caught
+up.
+
+A workflow whose process stopped without recording a result, or a view left by
+an interrupted rebuild, can also show as unfinished. Check the listed workflows;
+if none of them still runs, tick **Rebuild Views Even With Unfinished
+Workflows**. This is also how to complete the views after an interrupted
+rebuild: run **Slurm Init** again with both options ticked.
 
 Converters Settings
 ~~~~~~~~~~~~~~~~~~~
@@ -539,7 +706,10 @@ Adding New Workflows
    
    - **Model Name**: Unique lowercase workflow identifier; also used as its
      container folder under Slurm Images Path
-   - **GitHub Repository**: Versioned URL to workflow code
+   - **GitHub Repository**: Versioned URL to workflow code. BIOMERO caches
+     its descriptor for 7 days for a version tag or commit and for 5 minutes
+     for a branch (`how descriptors are cached
+     <https://nl-bioimaging.github.io/biomero/slurm-configuration.html>`_).
    - **Slurm Job Script**: Job script path (usually auto-generated)
    - **Additional Slurm Parameters**: Custom SBATCH options for this workflow
    - **GPU Workflow**: Enables the shared GPU defaults for this workflow.
@@ -556,6 +726,31 @@ Adding New Workflows
      input uses Zarr v2 / OME-Zarr 0.4. Hover a disabled switch for its prerequisite.
 
 3. **Save Settings** to store the configuration
+
+.. _workflow-descriptor-cache:
+
+Workflow Descriptor Cache
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The Run tab reads each workflow's descriptor from GitHub and keeps the answer
+in a cache, so a page load or a restart does not ask GitHub again. OMERO.biomero
+picks the cache in this order:
+
+1. A cache you configured in ``omero.web.caches`` (for example Redis or a file
+   cache), when it stores anything.
+2. Otherwise a file cache in ``<OMERODIR>/var/biomero-descriptor-cache``. It is
+   shared by the web workers and survives a restart of OMERO.web, so the first
+   Run load after a restart makes no GitHub request. ``<OMERODIR>/var`` must be
+   writable by the web user. A cache directory that other users can write to is
+   refused, because its entries are read back as pickles.
+3. Otherwise a per-worker memory cache, which is empty after every restart. This
+   is the fallback when the file cache cannot be used; the web log says why.
+
+Lifetimes are fixed and apply to any of these caches: a descriptor of a versioned repository URL (``/tree/vX.Y.Z``)
+is kept for 24 hours, an unversioned URL for 1 hour. A second copy is kept for
+30 days and is served when GitHub cannot be reached (for example on a rate
+limit). Changing a workflow's version in the settings reads a new entry at once.
+Deleting the directory is safe: the next load fills it again.
 
 .. _workflow-sbatch-parameters:
 
@@ -584,6 +779,12 @@ The **up to date** count compares configured versions with GitHub releases; it
 does not indicate whether their containers are installed on HPC. **Refresh**
 rechecks that information, subject to GitHub rate limits. Use **Slurm Check
 Setup** for actual installation status.
+
+The parameters in the run form and in the generated job script follow the
+version in the configured URL. Users can still pick another installed version;
+the container then follows their choice, and the form warns when that version's
+parameters differ. To use those parameters, change the URL and run **Slurm
+Init**.
 
 **Parameter Management**: Add, edit, or delete Additional Slurm Parameters
 
@@ -707,7 +908,63 @@ The "Slurm Check Setup" script provides:
 - ``RUNNING`` - the array task is queued or building
 - ``FAILED`` - the task ended with a concise permanent or exhausted-retry reason
 
+.. _monitor-status-dashboards:
 
+Monitor and Status dashboards
+-----------------------------
+
+**Import > Monitor** and **Analyze > Status** are native OMERO.biomero pages
+that read the BIOMERO tracking database. They need no extra service. A member
+sees their own imports and runs; an administrator can switch to all users and
+open a bounded log excerpt for an import or a run. Metabase is an optional
+legacy backup of these two tabs and is not updated.
+
+Summary for system administrators
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 68
+
+   * - Setting (OMERO.web environment)
+     - Effect
+   * - ``BIOMERO_STATUS_DASHBOARD``
+     - ``native`` or unset: native pages (default; the demo sets ``native``).
+       ``metabase``: the Metabase dashboards. Other values count as unset.
+       With ``metabase`` and incomplete ``METABASE_*`` settings OMERO.web
+       logs a warning and shows the native pages. Changing it needs a
+       recreate of ``omeroweb``.
+   * - ``BIOMERO_IMPORTER_LOGS_PATH``, ``BIOMERO_WORKER_LOGS_PATH``
+     - Folders with the importer's logs and the worker's ``biomero.log*``,
+       mounted read-only into ``omeroweb``. Where unset, the log section says
+       logs are not available. The demo mounts both under
+       ``/opt/biomero-logs`` from ``LOGS_HOST_PATH``.
+
+Only administrators can read the log excerpts. The ``omeroweb`` user must be
+able to read the mounted files; if it cannot, the page says logs are not
+available and the OMERO.web log has a warning.
+
+Keep Metabase
+~~~~~~~~~~~~~
+
+The Metabase service of the compose files sits behind the ``metabase`` profile
+and starts only with it. A site that uses the Metabase dashboards, or
+its own, keeps them with two lines in ``.env``, then recreates ``omeroweb``:
+
+.. code-block:: bash
+
+   BIOMERO_STATUS_DASHBOARD=metabase
+   COMPOSE_PROFILES=IMPORTER_ENABLED,metabase   # keep your other profiles
+
+``COMPOSE_PROFILES`` is a comma-separated list that your line **replaces**, so
+write the profiles you already use plus ``metabase``. A site that runs the
+importer (``COMPOSE_PROFILES=IMPORTER_ENABLED``) sets
+``COMPOSE_PROFILES=IMPORTER_ENABLED,metabase``; setting only ``metabase`` would
+drop the importer from the stack.
+
+The ``METABASE_*`` values stay in ``.env`` as before. On the SSL scenario, also
+uncomment the Metabase server block in ``nginx/nginx.conf``. See
+:doc:`metabase-admin` for the legacy setup.
 
 Interface Troubleshooting
 -------------------------
@@ -727,7 +984,7 @@ the mounted storage, service permissions and the picker's dot-name filter.
 
 For SLURM connection, SSH, and deployment issues, see :doc:`slurm-integration`.
 
-For Metabase-specific troubleshooting (e.g., "Message seems corrupt" errors),
+For the legacy Metabase backup (e.g., "Message seems corrupt" errors),
 see :doc:`metabase-admin`.
 
 Related Documentation
@@ -738,7 +995,7 @@ Related Documentation
 * :doc:`remote-shallower` - Shallow storage deployment, helper setup and performance
 * :doc:`resumable-uploader` - Browser upload storage, formats and reverse-proxy setup
 * `BIOMERO configuration reference <https://nl-bioimaging.github.io/biomero/slurm-configuration.html>`_ - INI keys, environment overrides and submission precedence
-* :doc:`metabase-admin` - Metabase dashboards, embedding and troubleshooting
+* :doc:`metabase-admin` - Legacy Metabase backup: dashboards, embedding and troubleshooting
 * :doc:`../developer/containers/omeroweb` - OMERO.web container setup
 * :doc:`deployment` - Initial deployment configuration
 * :doc:`docker-compose-scenarios` - Container orchestration examples

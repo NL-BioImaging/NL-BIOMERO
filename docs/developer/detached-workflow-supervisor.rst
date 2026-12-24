@@ -128,8 +128,21 @@ submitted (``SlurmClient.cancel_slurm_jobs``), closes their tasks and marks the
 workflow failed with the reason. While an OMERO sub-script (such as the data
 export) runs, ``polling_script_runner`` checks every ``CANCEL_CHECK_SECONDS`` and
 cancels the sub-script's OMERO process. A batched parent passes the request on
-to each unfinished child and fails once they ended. A cancelled workflow
-appears as ``FAILED`` in the workflow overview, with the reason as its message.
+to each unfinished child and fails once they ended; a batched run that runs
+inline (not detached) does the same through the batches' parent workflow ID.
+An abort while the results are imported stops the result script where it is:
+results already imported or queued for the importer stay in OMERO (queued ones
+may still arrive after the workflow ended, and the reason says so), and the
+other results stay on the cluster.
+A cancelled workflow appears as ``CANCELLED`` in the workflow overview, with the reason as its message.
+A child workflow cancelled on its own, while its parent was not cancelled,
+counts as a failed batch, so the parent fails; its batch task gets the status
+``CANCELLED`` and is then failed with "Batch cancelled.".
+The tasks the cancel closed record the status ``CANCELLED`` before they fail, and their Slurm jobs show as
+``CANCELLED`` too. A job that Slurm did not accept the cancel for keeps its last state, and its task keeps its
+last status. A Slurm job that had already
+ended when the request arrived is recorded with the state Slurm reports: a
+completed job closes its step as done, and its results are not imported.
 The BIOMERO script **Cancel BIOMERO Workflow** (``admin/SLURM_Cancel_Workflow.py``)
 sends the request for a workflow ID; it is allowed for the workflow's owner and
 for administrators and logs who asked. An OMERO.biomero button can call the same
@@ -159,7 +172,9 @@ it after its startup grace period. Pipeline failures are recorded through the
 same workflow tracker used by inline execution.
 
 For a batched request, the parent periodically reads the child workflow
-projections. It completes when every child reaches a terminal state, and it
+projections. A batch ends when its child reaches a final status
+(``workflow_status.FINAL``): ``DONE`` completes it and any other final status
+fails it. The parent ends when every batch has ended, and it
 adopts already-created children after a restart rather than creating duplicate
 batches.
 
@@ -178,8 +193,8 @@ for example:
 .. code-block:: yaml
 
    CONFIG_omero_server_nodedescriptors: >-
-     master:Blitz-0
-     omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+     master:Blitz-0,Storm
+     omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
      biomeroworker:Processor-0
 
 When upgrading the implementation, pull or rebuild and recreate

@@ -175,6 +175,10 @@ if ($targetPath) {
             $configSource = "none - manual config required"
         }
     }
+    # Ask the server's start-up hook to restore the snapshot once
+    if ($hasConfig) {
+        New-Item -ItemType File -Path (Join-Path $finalTarget "backup\RESTORE_CONFIG") -Force | Out-Null
+    }
     
     # Show result summary
     Write-Output ""
@@ -191,7 +195,7 @@ if ($targetPath) {
     Write-Output "Configuration restoration:"
     Write-Output "  Config source: $configSource"
     if ($hasConfig) {
-        Write-Output "  [OK] 00-restore-config.sh will automatically load config on container start"
+        Write-Output "  [OK] 55-restore-config.sh fills in settings nothing else sets on the next container start (marker RESTORE_CONFIG)"
         Write-Output "  [OK] No manual configuration required!"
     } else {
         Write-Output "  [WARN] No config available - you'll need to configure manually"
@@ -337,6 +341,12 @@ try {
             $configSource = "none - manual config required"
         }
     }
+    # Ask the server's start-up hook to restore the snapshot once; the marker
+    # must belong to the OMERO user so that the hook can remove it
+    if ($hasConfig) {
+        docker exec $tempContainer sh -c 'touch /target/backup/RESTORE_CONFIG && chown "$(stat -c %u:%g /target)" /target/backup /target/backup/RESTORE_CONFIG' 2>$null
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not create the RESTORE_CONFIG marker in /OMERO/backup" }
+    }
     
     # Cleanup temporary backup file
     docker exec $tempContainer rm "/tmp/backup.tar.gz" 2>$null
@@ -378,7 +388,7 @@ Write-Output ""
 Write-Output "Configuration restoration:"
 Write-Output "  Config source: $configSource"
 if ($hasConfig) {
-    Write-Output "  [OK] 00-restore-config.sh will automatically load config on container start"
+    Write-Output "  [OK] 55-restore-config.sh fills in settings nothing else sets on the next container start (marker RESTORE_CONFIG)"
     Write-Output "  [OK] No manual configuration required!"
 } else {
     Write-Output "  [WARN] No config available - you'll need to configure manually"

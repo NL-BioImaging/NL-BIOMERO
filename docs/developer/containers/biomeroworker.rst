@@ -11,9 +11,20 @@ BIOMERO needs.
 
     # docker-compose.yml, omeroserver service
     CONFIG_omero_server_nodedescriptors: >-
-      master:Blitz-0
-      omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+      master:Blitz-0,Storm
+      omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
       biomeroworker:Processor-0
+
+Where IceStorm runs
+-------------------
+
+``Storm`` (OMERO.IceStorm) is on the ``master`` node, next to Blitz. The server
+finds a processor by publishing ``willAccept`` on an IceStorm topic, so a
+stopped Storm node means no script can start, even while ``Processor-0`` is
+active. On ``master``, recreating ``omeroworker-1`` leaves scripts running, and
+a restarted Blitz gives processors a new session, so they register again. A
+site with its own ``nodedescriptors`` keeps its layout; move ``Storm`` to the
+``master`` line to get this.
 
 The split deployment in ``deployment_scenarios/docker-compose-biomero-client.yml``
 runs the same image on another host as ``biomeroworker-external``, with
@@ -123,6 +134,26 @@ the shared file and the legacy layered configuration behave is in
 :ref:`analyzer-configuration-management`. ``SQLALCHEMY_URL`` connects the
 workflow tracking database and takes precedence over the INI value.
 
+Restart of a failed processor
+-----------------------------
+
+``Processor-0`` is deployed with ``activation="always"``. If it exits with a
+failure before its adapter is active (for example when it cannot register with
+the OMERO server right after a worker restart), the IceGrid node disables it,
+and by default nothing enables it again: scripts then fail with
+``No processor available`` until an admin runs ``server enable Processor-0``.
+The worker therefore sets ``IceGrid.Node.DisableOnFailure`` in ``worker.cfg``,
+so the node enables and starts a failed server again after that many seconds,
+for as long as it keeps failing. A processor that crashes while running is
+restarted after the same delay.
+
+``OMERO_WORKER_RESTART_DELAY_SECONDS`` (optional, default ``10``) sets the
+delay. The start script accepts only a positive integer and otherwise stops
+with a message. Sites that mount their own ``worker.cfg`` template or start
+script need to add the ``IceGrid.Node.DisableOnFailure`` line themselves.
+Tested by ``scripts/tests/test_worker_restart.py`` (a real ``icegridnode``
+with a server that always fails to start).
+
 Developing and inspecting
 -------------------------
 
@@ -185,6 +216,18 @@ SSH, Slurm and configuration problems are covered in
    Check the ``nodedescriptors`` above and the grid with
    ``omero admin diagnostics``. Run one worker per tracking database
    (:doc:`../../sysadmin/detached-workflows`).
+
+**Scripts fail with "No processor available" after a worker restart**
+   ``server state Processor-0`` shows ``inactive (disabled)``. Current images
+   retry by themselves (`Restart of a failed processor`_). On older images run
+   ``omero admin ice server enable Processor-0`` and
+   ``omero admin ice server start Processor-0`` on the OMERO server.
+
+**Scripts fail with "No processor available! [0 response(s)]" but Processor-0 is active**
+   Check ``omero admin ice server state OMERO.IceStorm`` (inside
+   ``omeroserver``; under ``master``) and the ``No topic manager`` lines in
+   ``Blitz-0.log``. A ``Storm`` on another node that is down causes both; move
+   it to the ``master`` line.
 
 **A script does not see an environment variable**
    See *Environment forwarding* under `Custom processor`_.

@@ -235,7 +235,7 @@ Run a test analysis workflow. Afterwards check:
 
      SELECT uuid, stage, created_at FROM imports ORDER BY created_at DESC LIMIT 5;
 
-* Both the importer and the analyzer tabs from metabase show successful operations.
+* **Import > Monitor** and **Analyze > Status** show the successful operations.
 * You can find the imported images in OMERO.web using either UUID from the importer or analyzer.
 * The imported images have Fileset Info in OMERO with info about `Imported with: --transfer=ln_s` `Imported from:`` and `Paths on server:`.
 
@@ -288,6 +288,22 @@ OMERO images not created after import succeeds
 Import polling times out
   The worker waits up to 24 hours for each import order. If an import takes
   longer, check the importer logs; the limit is fixed in ``SLURM_Import_Results.py``.
+
+.. _importer-stop-grace-period:
+
+Stopping the importer
+---------------------
+
+On stop, BIOMERO.importer finishes running imports and exits cleanly
+("Shutdown complete"). This needs BIOMERO.importer 1.6.0-beta.2 or later
+(not 1.5.1 or earlier). Docker kills the container once
+``stop_grace_period`` runs out (10 s by default, 3 s on Docker Desktop), and the
+restart fails the interrupted import ("Submit the order again").
+
+* The compose files read ``BIOMERO_IMPORTER_STOP_GRACE_PERIOD`` (default ``5m``).
+  Set it to about your longest normal import, for example ``15m`` for large
+  screens; a stop waits that long for running imports.
+* Rootless Podman with systemd: set ``TimeoutStopSec`` to at least the same value.
 
 Related documentation
 ---------------------

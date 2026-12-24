@@ -31,9 +31,14 @@ What the image adds
    * - OMERO apps
      - OMERO.figure, OMERO.iviewer, OMERO.fpbioimage, OMERO.mapr,
        OMERO.parade and the webtagging autotag/tagsearch apps, with
-       ``whitenoise`` and ``django-cors-headers``. Versions are pinned in
-       ``web/Dockerfile``; ``01-default-webapps.omero`` registers them, except
-       the webtagging apps, which are installed but not enabled.
+       ``whitenoise``. Versions are pinned in ``web/Dockerfile``;
+       ``01-default-webapps.omero`` registers them, except the webtagging
+       apps, which are installed but not enabled. Cross-origin access (CORS)
+       is not enabled: a site that needs another origin, such as a React
+       development server, can install ``django-cors-headers`` itself (OMERO.web already
+       depends on it), enable its app and middleware, and set
+       ``omero.web.cors_origin_whitelist`` to that exact origin, never
+       allow-all.
 
 Template changes
 ----------------
@@ -103,23 +108,30 @@ OMERO.biomero, then enters the normal importer route:
        I->>D: poll for new orders
        I->>I: preprocess if needed, import in place
 
-1. **Handshake.** ``TusUploadView`` checks the OMERO session, creates a
-   ``resource_id`` (UUID) with a temporary chunk file and a
-   ``<resource_id>.meta`` file holding the metadata (file name, active group,
+1. **Handshake.** ``TusUploadView`` checks the OMERO session and resolves the
+   destination. With **Upload to group folder** on and no folder mapped for the
+   active group, it answers ``403`` with the reason, which the uploader shows.
+   Otherwise it creates a ``resource_id`` (UUID) with a temporary chunk file and
+   a ``<resource_id>.meta`` file holding the metadata (file name, active group,
    user name). The chunk size comes from ``UPLOADER.chunk_size``.
 2. **Chunks.** The server checks each ``Upload-Offset`` and streams the bytes
    to the chunk file in 1 MB steps, updating the stored offset.
 3. **Assembly.** When the offset reaches the file length, the file moves to the
    destination: the group folder's ``uploads/<username>/`` when **Upload to
-   group folder** applies, otherwise the uploader destination. A duplicate name
-   gets a numeric suffix (``_1``). Chunk and metadata files are deleted.
+   group folder** is on, the uploader destination when it is off. If the
+   group's mapping was removed meanwhile, the upload is discarded with a
+   ``403``. The file name is reduced to its bare name, and the destination must
+   lie inside the upload folder or the group folder. A duplicate name gets a
+   numeric suffix (``_1``). Chunk and metadata files are deleted.
 4. **Order.** The frontend sends the file name, target ``datasetId``,
    ``datasetType`` (Dataset or Project) and ``group``/``groupId``. The backend
-   checks write access to the target, finds the file and queues the order with
-   ``log_ingestion_step``.
+   checks write access to the target, finds the file in the allowed folder and
+   queues the order with ``log_ingestion_step``.
 5. **Import.** BIOMERO.importer picks up the order, runs any preprocessing
    container (for example an Incucyte conversion with Podman) and imports the
-   files in place.
+   files in place. The importer accepts only files inside its allowed import
+   folders, which must include the same ``UPLOADER_DESTINATION_DIR`` as
+   ``omeroweb`` (see :ref:`importer-allowed-folders`).
 
 Related Documentation
 ---------------------

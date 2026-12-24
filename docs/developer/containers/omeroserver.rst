@@ -39,10 +39,11 @@ The container automatically installs three sets of scripts during build:
 Configuration
 ~~~~~~~~~~~~~
 
-``/startup/00-restore-config.sh`` loads the snapshot
-``/OMERO/backup/omero.config`` (or ``$CONFIG_BACKUP_PATH``) with
-``omero config load`` when it exists, before the image applies mounted
-``*.omero`` files and ``CONFIG_*`` variables. The deprecated
+``/startup/55-restore-config.sh`` runs after the image's own configuration
+step (which drops and rebuilds the configuration) and, only when the marker
+``RESTORE_CONFIG`` exists next to the snapshot ``/OMERO/backup/omero.config``
+(or ``$CONFIG_BACKUP_PATH``), loads the snapshot settings that nothing else
+set, then removes the marker. The deprecated
 ``backup_and_restore/`` scripts write that snapshot; ``scripts/backup.sh``
 keeps it in its recovery material instead. The order and the restore steps
 are in :ref:`backup-omero-config`.
@@ -63,7 +64,7 @@ Dockerfile Key Changes
        https://github.com/NL-BioImaging/biomero-scripts.git biomero
 
    # Configuration restoration on startup
-   ADD server/00-restore-config.sh* /startup/
+   ADD server/55-restore-config.sh /startup/
    # LDAP configuration (commented out until configured)
    # ADD server/01-ldap-config.omero /opt/omero/server/config/
 
@@ -88,6 +89,22 @@ Configuration Changes
      CONFIG_omero_db_host: "${POSTGRES_HOST}"
      CONFIG_omero_db_name: "${POSTGRES_DB}"
 
+Zarr reader jars and the Glencoe repository
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``zarr-deps`` build stage resolves ``omero-zarr-pixel-buffer`` and its runtime
+dependencies with Maven (``server/zarr-pixel-buffer/pom.xml``). Version 0.7.2 is only
+published on the Glencoe Software repository. If Maven fails (for example because that host
+is down), the build prints a warning with Maven's output and copies the jars listed in
+``server/zarr-pixel-buffer/fallback-0.7.2.sha256`` from the pinned
+``cellularimagingcf/omeroserver:1.9.0-beta.8`` image, verifying each checksum. Any Maven failure triggers it, not only a network error. The
+build output is hidden when the step succeeds unless you use ``--progress=plain``, so check
+``/opt/omero/server/zarr-deps-source`` in the image: it says ``maven`` or names the fallback image.
+For 0.7.2 the reader jar is checked against its known sha256 on both paths. The fallbackonly works for 0.7.2; when you bump ``OMERO_ZARR_PIXEL_BUFFER_VERSION``, a Maven failure fails
+the build, and you should update or remove the fallback (checksum list, image digest and the
+version checks in ``server/Dockerfile``). Regenerate the list with ``sha256sum`` over the jars the
+replacement image adds to ``lib/server``.
+
 Adding New Scripts
 ~~~~~~~~~~~~~~~~~~
 
@@ -106,6 +123,20 @@ To add additional OMERO scripts:
 
    RUN curl -o /opt/omero/server/OMERO.server/lib/scripts/path/script.py \
        https://raw.githubusercontent.com/your-org/repo/main/script.py
+
+Script IDs and Upgrades
+~~~~~~~~~~~~~~~~~~~~~~~
+
+OMERO.server registers the scripts under ``lib/scripts`` itself; the image
+clones biomero-scripts at ``BIOMERO_SCRIPTS_VERSION`` when it is built. When the
+content of a script file changes, OMERO gives it a new id and keeps the old row
+(with its repository unset), because past jobs link to it. So every
+biomero-scripts upgrade adds new script ids, and the old rows stay in the
+database.
+
+Never store or hard-code a script id. Find scripts by name through
+``getScripts()``, which returns only the current row. Recreating the container
+from the same image keeps the ids.
 
 Testing Changes
 ~~~~~~~~~~~~~~~

@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: [master]
     paths: ["scripts/backup.sh", "scripts/backup.conf.example", "scripts/tests/**",
+            "server/55-restore-config.sh", "server/Dockerfile",
+            "docker-compose*.yml", "deployment_scenarios/**", "docs/developer/**",
             ".github/workflows/backup-script-tests.yml"]
   workflow_dispatch:
 
@@ -21,8 +23,10 @@ jobs:
           python-version: "3.11"
 
       # shellcheck is preinstalled on the GitHub Ubuntu runners.
-      - name: Lint the script
-        run: shellcheck scripts/backup.sh
+      - name: Lint the scripts
+        run: shellcheck scripts/backup.sh server/55-restore-config.sh
 
-      - name: Run offline tests
+      # The restore-hook test runs the OMERO.server base image (Docker is on
+      # the runner); the other tests need no container.
+      - name: Run tests
         run: python -m unittest discover -s scripts/tests -v

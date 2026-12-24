@@ -21,8 +21,8 @@ services:
       CONFIG_omero_sessions_timeout: ${OMERO_SESSIONS_TIMEOUT}
       CONFIG_omero_logging_level: ${OMERO_LOGGING_LEVEL}
       CONFIG_omero_server_nodedescriptors: >-
-        master:Blitz-0
-        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+        master:Blitz-0,Storm
+        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
         biomeroworker-external:Processor-0
       CONFIG_omero_master_host: omeroserver
       ROOTPASS: ${OMERO_ROOT_PASSWORD}
@@ -44,6 +44,7 @@ services:
     environment:
       CONFIG_omero_master_host: omeroserver
       OMERO_WORKER_NAME: omeroworker-1
+      OMERO_WORKER_RESTART_DELAY_SECONDS: ${OMERO_WORKER_RESTART_DELAY_SECONDS:-10}
       CONFIG_omero_scripts_timeout: ${OMERO_SCRIPTS_TIMEOUT}
     volumes:
       - "${HOST_OMERO_DATA_PATH}:/OMERO"  # Same host-mounted shared storage

@@ -16,8 +16,13 @@ services:
       - "4443:4443" # HTTPS for omeroweb
       - "3000:3000" # HTTP for metabase
       - "3443:3443" # HTTPS for metabase
+    environment:
+      # Resolve omeroweb and metabase at request time (the conf is an nginx image template).
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+      NGINX_ENVSUBST_FILTER: NGINX_LOCAL_RESOLVERS
     volumes:
-      - "../nginx/nginx.conf:/etc/nginx/nginx.conf:ro" # TODO: Make sure to have SSL certs match the location in nginx.conf, and change the server URL in the nginx.conf
+      - "../nginx/nginx.conf:/etc/nginx/templates/nginx.conf.template:ro" # TODO: Make sure to have SSL certs match the location in nginx.conf, and change the server URL in the nginx.conf
       - "../web/L-Drive:/data:ro" # Same in-place store as OMERO.web
       - "/etc/letsencrypt/:/etc/letsencrypt:ro" # TODO: Make sure to have SSL certs in this folder
 
@@ -68,8 +73,8 @@ services:
       CONFIG_omero_db_pass: ${POSTGRES_PASSWORD}
       CONFIG_omero_db_name: ${POSTGRES_DB}
       CONFIG_omero_server_nodedescriptors: >-
-        master:Blitz-0
-        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer,Storm
+        master:Blitz-0,Storm
+        omeroworker-1:Tables-0,Indexer-0,PixelData-0,DropBox,MonitorServer,FileServer
         biomeroworker:Processor-0
       CONFIG_omero_master_host: omeroserver
       CONFIG_omero_scripts_timeout: ${OMERO_SCRIPTS_TIMEOUT}
@@ -103,6 +108,7 @@ services:
     environment:
       CONFIG_omero_master_host: omeroserver
       OMERO_WORKER_NAME: omeroworker-1
+      OMERO_WORKER_RESTART_DELAY_SECONDS: ${OMERO_WORKER_RESTART_DELAY_SECONDS:-10}
       CONFIG_omero_scripts_timeout: ${OMERO_SCRIPTS_TIMEOUT}
     # Named network to communicate with other containers
     networks:
@@ -128,6 +134,7 @@ services:
     environment:
       CONFIG_omero_master_host: omeroserver
       OMERO_WORKER_NAME: biomeroworker
+      OMERO_WORKER_RESTART_DELAY_SECONDS: ${OMERO_WORKER_RESTART_DELAY_SECONDS:-10}
       BIOMERO_SLURM_CONFIG_FILE: /opt/omero/server/slurm-config.ini
       CONFIG_omero_logging_level: ${OMERO_LOGGING_LEVEL}
       CONFIG_omero_sessions_timeout: ${OMERO_SESSIONS_TIMEOUT}
@@ -184,10 +191,11 @@ services:
       CONFIG_omero_web_session__cookie__age: ${OMERO_WEB_SESSION_COOKIE_AGE}
       ENV: ${OMERO_WEB_ENV}
       OMERO_BIOMERO_CONFIG_FILE: /opt/omero/web/OMERO.web/var/biomero-config.json
-      METABASE_SITE_URL: ${METABASE_SITE_URL}
-      METABASE_SECRET_KEY: ${METABASE_SECRET_KEY}
-      METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID: ${METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID}
-      METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID: ${METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID}
+      BIOMERO_STATUS_DASHBOARD: ${BIOMERO_STATUS_DASHBOARD:-}
+      METABASE_SITE_URL: ${METABASE_SITE_URL:-}
+      METABASE_SECRET_KEY: ${METABASE_SECRET_KEY:-}
+      METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID: ${METABASE_IMPORTS_DB_PAGE_DASHBOARD_ID:-}
+      METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID: ${METABASE_WORKFLOWS_DB_PAGE_DASHBOARD_ID:-}
       INGEST_TRACKING_DB_URL: postgresql+psycopg2://${BIOMERO_POSTGRES_USER}:${BIOMERO_POSTGRES_PASSWORD}@database-biomero:5432/${BIOMERO_POSTGRES_DB}
       IMPORT_MOUNT_PATH: ${IMPORT_MOUNT_PATH}
       FORMS_MASTER_USER: ${FORMS_MASTER_USER}
@@ -199,6 +207,7 @@ services:
       BIOMERO_DETACHED_WORKFLOWS: ${BIOMERO_DETACHED_WORKFLOWS:-false}
       ANALYZER_ENABLED: ${ANALYZER_ENABLED}
       UPLOADER_DESTINATION_DIR: /tus_destination
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
     # Named network to communicate with other containers
     networks:
       - omero
@@ -215,6 +224,8 @@ services:
 
   metabase:
     image: metabase/metabase@sha256:f7b5dc52c21aaa2dca910a450e7e6119a975090ce9fc80726aa0742882ca176c
+    profiles:
+      - "metabase"
     container_name: metabase
     hostname: metabase
     environment:
@@ -246,6 +257,10 @@ services:
       BIOMERO_SHALLOW_ZARR: ${BIOMERO_SHALLOW_ZARR:-false}
       BIOMERO_REMOTE_SHALLOW_ZARR: ${BIOMERO_REMOTE_SHALLOW_ZARR:-true}
       BIOMERO_SHALLOW_ZARR_WORKERS: ${BIOMERO_SHALLOW_ZARR_WORKERS:-4}
+      UPLOADER_DESTINATION_DIR: /tus_destination
+      ALLOWED_IMPORT_ROOTS: ${ALLOWED_IMPORT_ROOTS:-}
+    # Let running imports finish on stop; keep in step with systemd TimeoutStopSec on Podman.
+    stop_grace_period: ${BIOMERO_IMPORTER_STOP_GRACE_PERIOD:-5m}
     networks:
       - omero
     volumes:

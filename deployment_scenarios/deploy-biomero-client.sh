@@ -49,6 +49,7 @@ podman run -d --rm --name ${CONTAINER_BIOMEROWORKER} \
   -e CONFIG_omero_master_host="${EXTERNAL_OMERO_HOST}" \
   -e CONFIG_omero_master_port="${EXTERNAL_OMERO_PORT}" \
   -e OMERO_WORKER_NAME="${CONTAINER_BIOMEROWORKER}" \
+  -e OMERO_WORKER_RESTART_DELAY_SECONDS="${OMERO_WORKER_RESTART_DELAY_SECONDS:-10}" \
   -e CONFIG_omero_logging_level=10 \
   -e CONFIG_omero_scripts_timeout="${CONFIG_OMERO_SCRIPTS_TIMEOUT}" \
   -e PERSISTENCE_MODULE="eventsourcing_sqlalchemy" \

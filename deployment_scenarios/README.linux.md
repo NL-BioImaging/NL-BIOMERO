@@ -108,7 +108,7 @@ METABASE_SECRET_KEY=...
 
 ⚠️ `.env` is committed in the repo—override before first run. *And don't commit those changes ;)*
 
-For Metabase:
+Metabase is an opt-in legacy backup (see `docs/sysadmin/omero-biomero-admin.rst`, "Monitor and Status dashboards"). If you keep it:
 1. Log in to `localhost:3000` with default credentials
 2. Go to (admin) settings to reset your password and to the database embed settigns for a new secret key
 3. Update `.env` and redeploy
@@ -126,10 +126,14 @@ nginx:
   ports:
     - "4080:4080"  # OMERO HTTP
     - "4443:4443"  # OMERO HTTPS
-    - "3000:3000"  # Metabase HTTP
-    - "3443:3443"  # Metabase HTTPS
+    # - "3000:3000"  # Metabase HTTP (only with the legacy Metabase backup)
+    # - "3443:3443"  # Metabase HTTPS (only with the legacy Metabase backup)
+  environment:
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+    NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx
+    NGINX_ENVSUBST_FILTER: NGINX_LOCAL_RESOLVERS
   volumes:
-    - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    - ./nginx/nginx.conf:/etc/nginx/templates/nginx.conf.template:ro
     - /etc/letsencrypt/:/etc/letsencrypt:ro
 ```
 
@@ -181,7 +185,7 @@ chmod -R 777 /opt/omero/NL-BIOMERO/web/slurm-config.ini
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml up -d --build
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml logs -f
 
-# Change metabase secrets at :3000 / :3443 and update .env
+# If you keep Metabase: change its secrets at :3000 / :3443 and update .env
 # restart 
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml down
 docker-compose -f /opt/omero/docker-compose-for-ubuntu-with-SSL.yml up -d --build
