@@ -5,42 +5,13 @@ This guide sets up NL-BIOMERO locally for demonstrations, training and
 evaluation. To develop OMERO.biomero or other components, see
 :doc:`../developer/getting-started`.
 
-.. note::
-   For Linux deployments, see :doc:`linux-deployment`. For detailed technical architecture, see :doc:`../developer/architecture`. For advanced deployment scenarios, see :doc:`deployment`.
-
 Quick Links to Other Guides
 ----------------------------
 
-.. grid:: 2
-   :gutter: 3
-
-   .. grid-item-card:: 🏗️ System Architecture
-      :link: ../developer/architecture
-      :link-type: doc
-      :class-card: sd-border-1
-      
-      Understand the complete BIOMERO 2.0 architecture with visual diagrams
-
-   .. grid-item-card:: 🐧 Linux Production Setup  
-      :link: linux-deployment
-      :link-type: doc
-      :class-card: sd-border-1
-      
-      Full Ubuntu/Linux deployment with SSL support
-
-   .. grid-item-card:: 🔧 Advanced Deployment
-      :link: deployment  
-      :link-type: doc
-      :class-card: sd-border-1
-      
-      Multiple deployment scenarios and configurations
-
-   .. grid-item-card:: 🖥️ HPC Integration
-      :link: slurm-integration
-      :link-type: doc
-      :class-card: sd-border-1
-      
-      Connect to SLURM clusters for scalable analysis
+* :doc:`System Architecture <../developer/architecture>` — Understand the complete BIOMERO 2.0 architecture with visual diagrams
+* :doc:`Linux Production Setup <linux-deployment>` — Full Ubuntu/Linux deployment with SSL support
+* :doc:`Advanced Deployment <deployment>` — Multiple deployment scenarios and configurations
+* :doc:`HPC Integration <slurm-integration>` — Connect to SLURM clusters for scalable analysis
 
 Windows Development Setup
 -------------------------
@@ -91,31 +62,32 @@ Key container names: ``omeroserver``, ``omeroweb``, ``biomeroworker``
 Configuration Overview  
 ----------------------
 
-.. tabs::
+SSH/HPC Setup
+~~~~~~~~~~~~~
 
-   .. tab:: 🔑 SSH/HPC Setup
-   
-      Configure SLURM cluster access via :doc:`slurm-integration`
-      
-      - SSH keys and aliases
-      - SLURM job submission
-      - Storage path configuration
+Configure SLURM cluster access via :doc:`slurm-integration`
 
-   .. tab:: 🎨 UI Customization
-   
-      Brand the interface via :doc:`ui-customization`
-      
-      - Login page branding
-      - Logo replacement
-      - Custom styling
+- SSH keys and aliases
+- SLURM job submission
+- Storage path configuration
 
-   .. tab:: 🖥️ Admin Interface
-   
-      Manage settings via :doc:`omero-biomero-admin`
-      
-      - Workflow configuration  
-      - Import/analyzer settings
-      - User group management
+UI Customization
+~~~~~~~~~~~~~~~~
+
+Brand the interface via :doc:`ui-customization`
+
+- Login page branding
+- Logo replacement
+- Custom styling
+
+Admin Interface
+~~~~~~~~~~~~~~~
+
+Manage settings via :doc:`omero-biomero-admin`
+
+- Workflow configuration
+- Import/analyzer settings
+- User group management
 
 BIOMERO 101 Installation Guide
 -------------------------------
