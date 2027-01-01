@@ -5,9 +5,6 @@ This guide sets up NL-BIOMERO locally for demonstrations, training and
 evaluation. To develop OMERO.biomero or other components, see
 :doc:`../developer/getting-started`.
 
-.. note::
-   For Linux deployments, see :doc:`linux-deployment`. For detailed technical architecture, see :doc:`../developer/architecture`. For advanced deployment scenarios, see :doc:`deployment`.
-
 Quick Links to Other Guides
 ----------------------------
 
